@@ -1,11 +1,11 @@
 # eliVibe
 
-After your coding agent presents a technical handoff, use `$elivibe:elivibe` in Codex or `/elivibe:elivibe` in Claude Code to ask for a plain-language explanation. eliVibe explains how the parts fit together, why the change matters, and what the available evidence does not establish. It leaves the original report intact. To go deeper, ask a follow-up in the same conversation without invoking the skill again.
+**Build with AI. Understand what you build.** eliVibe is an open-source learning companion for AI coding agents. It explains how the parts fit together, why a change matters, and what the available evidence does not establish. It leaves the original report intact and does not verify the work.
 
-The plugin adds one prompt-only skill. It does not run scripts, start servers, change permissions, or send data on its own. The host handles the explanation in the current conversation using its normal processing and settings.
+After your coding agent presents a technical handoff, use `$elivibe:elivibe` in Codex or `/elivibe:elivibe` in Claude Code. To go deeper, ask a focused follow-up in the same conversation without invoking the skill again.
 
-eliVibe v1.1.0 is [available on GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0). See [current availability](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) for other routes.
+The plugin adds one prompt-only skill. It does not run scripts, start servers, change permissions, or send data on its own. The host handles the explanation as an ordinary turn using its normal processing and settings. The skill does not enforce tool isolation.
 
-See the [quickstart for Codex, Claude Code, and Oh My Pi](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/README.md#try-it) or the [installation guide](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/installation.md) for first use, privacy, updates, and removal.
+See the [quickstart](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/README.md#try-it), [installation guide](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md), and [privacy notes](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md).
 
-Copyright (c) 2026 Tai Benvenuti. This plugin source is licensed under [GPL-3.0-only](LICENSE) for the unpublished 2.0.0 candidate. Published v1.1.0 remains MIT-licensed.
+Copyright (c) 2026 Tai Benvenuti. The current source and releases from v2.0.0 are [GPL-3.0-only](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/skills/LICENSE). The v0.1.0, v1.0.0, and v1.1.0 releases remain MIT-licensed.

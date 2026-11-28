@@ -1,6 +1,8 @@
 # Release status and evidence
 
-**Unpublished 2.0.0 candidate:** This branch moves project-owned material to [GPL-3.0-only](../LICENSE). It does not relabel or replace published versions: v0.1.0, v1.0.0, and v1.1.0 remain MIT-licensed. The installation routes and release evidence below concern published versions, not the candidate.
+**As of 2026-11-28:** GPL-3.0-only source for v2.0.0 is on `main` ([PR #10 merge `636f7c3d244b16add110078cf1e3a2c684453f07`](https://github.com/taibenvenuti/elivibe/commit/636f7c3d244b16add110078cf1e3a2c684453f07), [main CI](https://github.com/taibenvenuti/elivibe/actions/runs/46188031811)). v1.1.0 is the latest published version on GitHub and npm. Merging source does not create a tagged GitHub release or publish to npm, and neither grants vendor-directory acceptance. eliVibe has no vendor-directory listing. Release evidence for v2.0.0 will be recorded after publication. The historical v0.1.0, v1.0.0 and v1.1.0 releases remain MIT-licensed.
+
+No intentional change to teaching instructions, invocation behavior or tool permissions. Codex includes the added licensing frontmatter (`license` and copyright lines) in its model-facing skill content; Claude Code strips frontmatter, and OMP's source indicates it does too.
 
 **eliVibe 1.1.0 is public on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) and [npm](https://www.npmjs.com/package/elivibe/v/1.1.0).** The three GitHub release assets and npm tarball were downloaded anonymously and matched the reviewed build. npm's [pinned version](https://registry.npmjs.org/elivibe/1.1.0) and `latest` both resolved to `1.1.0` at verification. Start with the [installation guide](installation.md).
 

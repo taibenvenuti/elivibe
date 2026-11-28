@@ -1,17 +1,17 @@
 # Install, update, roll back, or remove
 
-This guide installs **eliVibe v1.1.0**. Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
+Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-The [GitHub tag and release downloads](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) and the [OMP npm package](https://www.npmjs.com/package/elivibe/v/1.1.0) are public under MIT. For the previous OMP-only release, use the [v1.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md).
+GPL-3.0-only source on `main`, a tagged GitHub release, and publication to npm are separate; none is a vendor-directory listing.
 
-The GPL-3.0-only **2.0.0 candidate is not published**. Do not install it via an assumed tag, npm version or `latest`. To review it, use the [exact local candidate artifacts and scratch profiles](development.md) instead of replacing your working installation.
+These commands install v2.0.0; until it is listed on the [releases page](https://github.com/taibenvenuti/elivibe/releases), follow the [v1.1.0 installation guide](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/installation.md) instead.
 
 ## Codex
 
 From your shell:
 
 ```sh
-codex plugin marketplace add taibenvenuti/elivibe@v1.1.0 &&
+codex plugin marketplace add taibenvenuti/elivibe@v2.0.0 &&
   codex plugin add elivibe@elivibe
 ```
 
@@ -22,7 +22,7 @@ Open a fresh session in that Codex profile. In the `$` picker, choose **elivibe 
 From your project directory:
 
 ```sh
-claude plugin marketplace add 'taibenvenuti/elivibe#v1.1.0' --scope local &&
+claude plugin marketplace add 'taibenvenuti/elivibe#v2.0.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
@@ -30,8 +30,10 @@ The `local` scope applies to this project on your machine (`.claude/settings.loc
 
 ## Oh My Pi (OMP)
 
+Check the [v2.0.0 npm registry entry](https://registry.npmjs.org/elivibe/2.0.0) before using the registry command; GitHub assets do not depend on npm publication.
+
 ```sh
-omp plugin install elivibe@1.1.0
+omp plugin install elivibe@2.0.0
 ```
 
 If you're replacing an existing install, [check its source first](#check-the-installation) and [migrate a v0.1.0 link](#move-from-a-v010-linked-install) before installing. Open a new OMP session and use `/elivibe` for [your first explanation](#try-your-first-explanation).
@@ -42,22 +44,22 @@ Use OMP 19.2.1 in the intended profile and pick **one** source.
 
 | Source | How to install |
 |---|---|
-| GitHub release tag | `omp plugin install 'github:taibenvenuti/elivibe#v1.1.0'` |
+| GitHub release tag | `omp plugin install 'github:taibenvenuti/elivibe#v2.0.0'` |
 | Offline native archive | [Verify and extract the release archive, then link its `elivibe-omp/` directory](#verify-and-link-an-offline-archive). |
-| Pinned npm release | `omp plugin install elivibe@1.1.0` |
+| Pinned npm release | `omp plugin install elivibe@2.0.0` |
 
 OMP's standalone binary embeds the package-manager runtime; no separate Python, uv, Node or Bun installation is needed. OMP can share its user plugin directory across profiles. Check the active profile and installation path before changing an existing registration.
 
 ## Verify and link an offline archive
 
-Download [elivibe-omp-1.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v1.1.0/elivibe-omp-1.1.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v1.1.0/SHA256SUMS). Keep both files together, including if you transfer them to an offline machine. On Linux/WSL, open a shell in that download directory and run:
+Download [elivibe-omp-2.0.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v2.0.0/elivibe-omp-2.0.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v2.0.0/SHA256SUMS). Keep both files together, including if you transfer them to an offline machine. On Linux/WSL, open a shell in that download directory and run:
 
 ```sh
-checksum=$(awk '$2 == "elivibe-omp-1.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
+checksum=$(awk '$2 == "elivibe-omp-2.0.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
   printf '%s\n' "$checksum" | sha256sum --check --strict - &&
   mkdir -p "$HOME/.local/share/elivibe" &&
   install_dir=$(mktemp -d "$HOME/.local/share/elivibe/install.XXXXXXXX") &&
-  tar -xzf elivibe-omp-1.1.0.tar.gz -C "$install_dir" &&
+  tar -xzf elivibe-omp-2.0.0.tar.gz -C "$install_dir" &&
   omp plugin link "$install_dir/elivibe-omp"
 ```
 
@@ -72,8 +74,8 @@ Before updating, look at `dependencies.elivibe` in the **plugin manager's** `pac
 
 | Source | What identifies it |
 |---|---|
-| npm | A version or range such as `1.1.0` or `^1.1.0`. The listing gives the version actually installed. |
-| GitHub | A value such as `github:taibenvenuti/elivibe#v1.1.0`; keep this ref separately from the version shown in the listing. |
+| npm | A version or range such as `2.0.0` or `^2.0.0`. The listing gives the version actually installed. |
+| GitHub | A value such as `github:taibenvenuti/elivibe#v2.0.0`; keep this ref separately from the version shown in the listing. |
 | Linked directory | No dependency entry **and** the listed path is a symlink. On Linux/WSL, `readlink -f -- "/path/from/the/listing"` gives the actual directory to keep. |
 
 If the evidence doesn't match one of these cases, don't force a reinstall over it.
@@ -99,7 +101,7 @@ Return a short technical handoff for a fictional API that stages an inventory ba
 
 The explanation should be distinct from the unchanged handoff, not another verification. To go deeper, ask an ordinary follow-up: “If two batches are activated at once, what can't we conclude from this report?” Then continue working normally, for example: “Write one acceptance criterion for concurrent activation. Return only the criterion.”
 
-OMP's `/elivibe more` is an alternative when the preceding explanation **and its original handoff** are still available. If the original is gone, use a self-contained question, such as `/elivibe explain The fictional handoff says staging and activation occur in one database transaction; it doesn't report a concurrent activation test. Why does that distinction matter?` Then ask another focused question in the same conversation; `more` does not retrieve the old handoff. See [OMP modes and commands](../README.md#omp-commands).
+OMP's `/elivibe more` is an alternative when the preceding explanation **and its original handoff** are still available. If the original is gone, use a self-contained question, such as `/elivibe explain The fictional handoff says staging and activation occur in one database transaction; it doesn't report a concurrent activation test. Why does that distinction matter?` Then ask another focused question in the same conversation; `more` does not retrieve the old handoff. See [OMP modes and commands](commands.md).
 
 These are ordinary host turns. Use only material you can share through your active host and model setup; see [what reaches the model](privacy.md).
 
@@ -115,7 +117,7 @@ A resumed branch keeps its saved mode and depth. In particular, a saved **Light*
 
 Record the installed version, source, and scope before changing anything. Change the pin deliberately to update or roll back; a marketplace refresh alone doesn't advance a pinned tag. Use the same profile or project where you installed eliVibe, and leave unrelated registrations and caches alone.
 
-If you tested the 2.0.0 candidate, remove its local registration or copied skill, then restore your retained, verified v1.1.0 copy or reinstall from the v1.1.0 pin below. Start a fresh session and check the restored version, source and invocation. Keep the old copy until you've checked the replacement; do not overwrite linked directories. The restored v1.1.0 bytes remain MIT.
+To roll back from v2.0.0, remove its registration or copied skill, then restore your retained, verified v1.1.0 copy or follow the [v1.1.0 guide](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/installation.md). Start a fresh session and check the restored version, source and invocation. Keep the old copy until you've checked the replacement; do not overwrite linked directories. v1.1.0 remains MIT-licensed.
 
 ### Codex plugin
 
@@ -132,7 +134,7 @@ If you tested the 2.0.0 candidate, remove its local registration or copied skill
 
 ### OMP plugin
 
-- **Registry source only:** confirm this is an npm install before running `omp plugin install elivibe@1.1.0 --force`. To roll back to the previous release, run `omp plugin install elivibe@1.0.0 --force`. These are pinned reinstalls, not `omp plugin upgrade`. Never force over a GitHub install, local link, or unknown source.
+- **Registry source only:** confirm this is an npm install before running `omp plugin install elivibe@2.0.0 --force`. To roll back to the previous release, run `omp plugin install elivibe@1.1.0 --force`. These are pinned reinstalls, not `omp plugin upgrade`. Never force over a GitHub install, local link, or unknown source.
 - **GitHub source:** record the installed tag or commit. Uninstall the current registration and install from the exact tag in the target release's guide. To roll back, reinstall the previous verified ref.
 - **Linked directory:** keep the previous verified directory outside skill discovery. Unregister the current link and `omp plugin link` the new extracted directory, or link the previous directory to roll back. Don't overwrite a linked path or use `omp plugin upgrade` on a link. A rollback to v0.1.0 restores its old side-request behavior.
 - **Remove:** run `omp plugin uninstall elivibe` in the profile that owns the registration. Confirm it's gone with `omp plugin list --json`. Unregistering a link doesn't delete its target: keep it for rollback or delete just that directory after confirming nothing else uses it. Restore a former standalone copy only if you want skill-only use.
@@ -143,19 +145,19 @@ Close the old OMP session before switching or removing. To change sources, unreg
 
 ### Standalone ZIP
 
-Download [elivibe-1.1.0.zip](https://github.com/taibenvenuti/elivibe/releases/download/v1.1.0/elivibe-1.1.0.zip) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v1.1.0/SHA256SUMS). Keep both files for reinstall. On Linux/WSL, run this from the download directory, outside skill discovery:
+Download [elivibe-2.0.0.zip](https://github.com/taibenvenuti/elivibe/releases/download/v2.0.0/elivibe-2.0.0.zip) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v2.0.0/SHA256SUMS). Keep both files for reinstall. On Linux/WSL, run this from the download directory, outside skill discovery:
 
 ```sh
-checksum=$(awk '$2 == "elivibe-1.1.0.zip" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
+checksum=$(awk '$2 == "elivibe-2.0.0.zip" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
   printf '%s\n' "$checksum" | sha256sum --check --strict - &&
-  staging=$(mktemp -d "$PWD/elivibe-1.1.0.XXXXXXXX") &&
-  unzip -q elivibe-1.1.0.zip -d "$staging" &&
+  staging=$(mktemp -d "$PWD/elivibe-2.0.0.XXXXXXXX") &&
+  unzip -q elivibe-2.0.0.zip -d "$staging" &&
   printf 'Skill source: %s/elivibe\n' "$staging"
 ```
 
-Stop if the manifest entry is missing, duplicated or doesn't verify. Use only the extracted `elivibe/` folder as the skill source. Leave the ZIP's root `README.md` and `LICENSE` in staging, and retain the MIT license and copyright notice if you redistribute this v1.1.0 skill. When reviewing the newer GPL-3.0-only candidate, keep its nested `LICENSE` with the copied skill.
+Stop if the manifest entry is missing, duplicated or doesn't verify. Use only the extracted `elivibe/` folder as the skill source. Leave the ZIP's root `README.md` and `LICENSE` in staging; keep the nested `elivibe/LICENSE` and copyright notice with the copied skill.
 
-**If the release ZIP isn't available:** use the pinned plugin path for your host, or, if the tag is available, download the [v1.1.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v1.1.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; if you require a checksum-verified bundle, wait for the release ZIP and its manifest. Neither source needs a clone or build.
+**If the release ZIP isn't available:** use the pinned plugin path for your host, or, if the tag is available, download the [v2.0.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v2.0.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; if you require a checksum-verified bundle, wait for the release ZIP and its manifest. Neither source needs a clone or build.
 
 For the older OMP-only release, follow the [v1.0.0 standalone skill instructions](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md#standalone-skill). **Do not install that ZIP in Codex:** it lacks `agents/openai.yaml`, the file that keeps Codex invocation explicit-only.
 
@@ -169,13 +171,14 @@ From the project root, choose the destination for your host:
 | Claude Code | `.claude/skills/elivibe/` | `/elivibe` |
 | OMP | `.agents/skills/elivibe/` | `/skill:elivibe` (skill commands enabled) |
 
-Copy only the whole `elivibe/` skill folder from the release ZIP or tagged source archive, including `SKILL.md` and `agents/openai.yaml`. The commands below stop if either file is missing. Set `source` to the extracted skill folder's absolute path and use `.claude/skills` instead of `.agents/skills` for Claude Code:
+Copy only the whole `elivibe/` skill folder from the release ZIP or tagged source archive, including `SKILL.md`, `agents/openai.yaml` and `LICENSE`. The commands below stop if any file is missing. Set `source` to the extracted skill folder's absolute path and use `.claude/skills` instead of `.agents/skills` for Claude Code:
 
 ```sh
 source=/absolute/path/to/extracted/elivibe
 destination=.agents/skills
 test -f "$source/SKILL.md" &&
   test -f "$source/agents/openai.yaml" &&
+  test -f "$source/LICENSE" &&
   mkdir -p "$destination" &&
   mkdir "$destination/elivibe" &&
   cp -R "$source/." "$destination/elivibe/"

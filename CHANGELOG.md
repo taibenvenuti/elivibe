@@ -1,9 +1,14 @@
 # Changelog
 
-## v2.0.0 (unreleased)
+## v2.0.0
 
-- License project-owned code, skill, artwork, documentation, tests, and tools under GPL-3.0-only. Distributions include the license and copyright notice.
-- No runtime behavior changes. The published v0.1.0, v1.0.0, and v1.1.0 releases remain under MIT.
+The release date is recorded on the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0).
+
+- eliVibe is free and open source. Current source and releases from v2.0.0 are GPL-3.0-only. Published v0.1.0, v1.0.0, and v1.1.0 remain MIT-licensed.
+- When distributing covered work, comply with the GPL, including preserving notices and making Corresponding Source available as required. Keep `elivibe/LICENSE` with a copied skill.
+- Personal, educational, internal and commercial use remain permitted. Internal use alone does not require publishing modifications. The installation routes and commands remain the same; use the new version pin.
+- No intentional change to teaching instructions, invocation behavior or tool permissions. Codex includes the added licensing frontmatter (`license` and copyright lines) in its model-facing skill content; Claude Code strips frontmatter, and OMP's source indicates it does too.
+- Refreshed the documentation to explain eliVibe's role as a learning companion, how to get started, and what the available evidence supports.
 
 ## [v1.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) — 2026-11-28
 

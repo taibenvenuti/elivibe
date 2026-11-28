@@ -10,4 +10,4 @@ What did you run, against which version or commit and host? If applicable, disti
 
 Call out privacy, compatibility, and packaging changes, plus any needed approval. Link the affected docs. Do not include credentials, private reports, or raw transcripts. Report suspected vulnerabilities privately via `SECURITY.md`, not in a PR.
 
-If this adds material, state its provenance and confirm you have permission to contribute it under this branch's GPL-3.0-only terms. For substantive external contributions, follow [the contribution policy](../CONTRIBUTING.md#licensing-contributions) before starting work.
+Does this PR contain externally authored copyrightable material (code, documentation, examples or artwork)? If it adds material, state its provenance and confirm your permission to contribute it under GPL-3.0-only. Follow the [contributor-rights gate](../CONTRIBUTING.md#licensing-contributions); permission to submit alone does not satisfy it.
