@@ -160,12 +160,12 @@ def test_package_round_trip(source, tmp_path):
         assert (plugin / relative).read_bytes() == (ROOT / relative).read_bytes()
     skill = plugin / "skills/elivibe/SKILL.md"
     assert skill.read_bytes() == (install / "elivibe/SKILL.md").read_bytes()
-    assert skill.read_bytes().splitlines()[3:7] == [
+    frontmatter = skill.read_bytes().splitlines()
+    assert frontmatter[3:5] == [
         b"disable-model-invocation: true",
         b"license: GPL-3.0-only",
-        b"# Copyright (c) 2026 Tai Benvenuti",
-        b"---",
     ]
+    assert frontmatter[6] == b"---"
     manifest = json.loads((plugin / "package.json").read_bytes())
     assert manifest["license"] == "GPL-3.0-only"
 

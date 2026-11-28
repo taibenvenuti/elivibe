@@ -15,6 +15,10 @@ Describe what changed, the relevant checks you ran, what they establish, and wha
 
 ## Licensing contributions
 
-This branch's project-owned material is [GPL-3.0-only](LICENSE); the published MIT releases are unchanged. There is no commercial licensing program. Feedback and issue reports are welcome. Check with the maintainer before starting substantive external work.
+Current eliVibe source and releases from v2.0.0 are [GPL-3.0-only](LICENSE); the published v0.1.0, v1.0.0 and v1.1.0 releases remain MIT-licensed. There is no commercial licensing program. Feedback, issues and discussion are welcome.
 
-To preserve the option of licensing future versions on different terms, the maintainer should put a separate, reviewed nonexclusive contributor license agreement (CLA) in place before substantive external work starts. The contributor would retain copyright while granting the necessary rights to sublicense on other terms and transfer the license. Copyright assignment would instead transfer ownership. A Developer Certificate of Origin (DCO) attests to the right to submit; it does not itself grant separate relicensing rights. Inbound-equals-outbound accepts contributions under the project's GPL terms only and does not preserve that separate option. A CLA adds review and signing friction; opening a PR is not assent to one.
+Until a separate contributor-rights mechanism is approved, the maintainer will not merge externally authored copyrightable code, documentation, examples or artwork without separately verified rights adequate for the project's intended future licensing options. Small changes are not exempt. Record the rights basis for any approved exception.
+
+A reviewed, nonexclusive contributor license agreement (CLA) is an option for future, separately owner-approved governance: contributors could retain copyright while granting separate relicensing rights. A Developer Certificate of Origin (DCO) attests to the right to submit; it does not grant proprietary relicensing rights. Inbound-equals-outbound licenses contributions on the project's existing terms and alone does not grant those rights either. Opening a PR is not assent to an agreement.
+
+The maintainer's ownership confirmation and Git/PR authorship records are not independently verified provenance or professional legal clearance. AI-assisted output is not automatically copyrightable, and provider terms do not establish exclusivity. Professional ownership clearance has not been obtained and is required before consequential future commercial licensing transactions.

@@ -86,13 +86,15 @@ def validate_skill(data: bytes) -> None:
         and lines[:2] == ["---", "name: elivibe"]
         and lines[2].startswith("description: ")
         and lines[2].removeprefix("description: ").strip()
-        and lines[3:7]
-        == [
-            "disable-model-invocation: true",
-            f"license: {LICENSE_ID}",
-            "# Copyright (c) 2026 Tai Benvenuti",
-            "---",
-        ]
+        and lines[3:5] == ["disable-model-invocation: true", f"license: {LICENSE_ID}"]
+        and (
+            copyright_years := re.fullmatch(
+                r"# Copyright \(c\) ([0-9]{4})(?:-([0-9]{4}))? Tai Benvenuti",
+                lines[5],
+            )
+        )
+        and (copyright_years[2] is None or copyright_years[2] >= copyright_years[1])
+        and lines[6] == "---"
     ):
         raise ValueError("invalid native skill metadata")
     if not any(line.strip() for line in lines[7:]):

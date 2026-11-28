@@ -39,6 +39,12 @@ def test_package_reports_current_bytes(skill, tmp_path):
     assert skill_digest(tmp_path) == hashlib.sha256(skill.read_bytes()).hexdigest()
 
 
+def test_package_accepts_copyright_year_range(skill, tmp_path):
+    data = skill.read_bytes().replace(b"(c) 2026 ", b"(c) 2026-2027 ")
+    skill.write_bytes(data)
+    assert skill_digest(tmp_path) == hashlib.sha256(data).hexdigest()
+
+
 @pytest.mark.parametrize(
     "layer", ["root", "directory", "file", "agents", "policy", "license"]
 )
@@ -92,6 +98,8 @@ def test_package_rejects_executable_skill(skill, tmp_path):
             b"",
             "invalid native skill metadata",
         ),
+        (b"(c) 2026 ", b"(c) 2026-27 ", "invalid native skill metadata"),
+        (b"(c) 2026 ", b"(c) 2026-2025 ", "invalid native skill metadata"),
         (b"# Handoff\n", b"", "empty skill body"),
     ],
 )

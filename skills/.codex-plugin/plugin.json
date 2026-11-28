@@ -1,7 +1,7 @@
 {
   "name": "elivibe",
   "version": "2.0.0",
-  "description": "Conceptual explanations for technical handoffs in Codex.",
+  "description": "Learning companion for AI coding agents: conceptual explanations of Codex handoffs.",
   "author": {
     "name": "Tai Benvenuti"
   },
@@ -9,14 +9,14 @@
   "skills": "./elivibe",
   "interface": {
     "displayName": "eliVibe",
-    "shortDescription": "Explain technical handoffs",
-    "longDescription": "Ask eliVibe to explain a coding handoff in plain language. It shows how the parts fit together, why a change matters, and what the evidence does not establish, without replacing the original report or independently verifying its claims.",
+    "shortDescription": "Learn from coding handoffs",
+    "longDescription": "Invoke eliVibe after a Codex handoff to learn how the parts fit together, why a change matters, and what the evidence leaves open. It keeps the original report intact and does not independently verify the work.",
     "developerName": "Tai Benvenuti",
     "category": "Productivity",
     "capabilities": [],
     "websiteURL": "https://github.com/taibenvenuti/elivibe#readme",
     "supportURL": "https://github.com/taibenvenuti/elivibe/issues",
-    "privacyPolicyURL": "https://github.com/taibenvenuti/elivibe/blob/main/docs/privacy.md",
+    "privacyPolicyURL": "https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md",
     "composerIcon": "./icon.png",
     "logo": "./icon.png"
   }

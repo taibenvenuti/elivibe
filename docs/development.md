@@ -2,7 +2,7 @@
 
 Consumers use [installation](installation.md); they don't need this toolchain. Work from the public product checkout with full Git history. The [status ledger](status.md) names the reviewed baseline and the current evidence, not just the checks we intend to run.
 
-New 2.0.0 work is GPL-3.0-only; the public v1.1.0 artifacts remain MIT. Keep the GPLv3 text and copyright attribution in the actual files shipped, including the skill directory's `LICENSE` when copying the candidate skill into a scratch discovery root. See [release preparation](release.md#license-and-corresponding-source) before sharing artifacts outside the checkout.
+Current source and releases from v2.0.0 are GPL-3.0-only; the published v1.1.0 artifacts remain MIT. Keep the GPLv3 text and copyright attribution in the actual files shipped, including the skill directory's `LICENSE` when copying it into a scratch discovery root. See [release preparation](release.md#license-and-corresponding-source) before sharing artifacts outside the checkout.
 
 ## Product checks
 
@@ -46,7 +46,7 @@ The native sandbox checks its own non-root identity, dropped capabilities, disti
 
 ## Codex and Claude Code package checks
 
-Use Codex CLI **0.162.1** and Claude Code **2.1.291** on Linux x64; record their `--version` output, the exact source revision and archive identity, and the discovery scope. Use the [reviewed candidate build](release.md#version-and-contents) from an exact detached local checkout or the published v1.1.0 ZIP and tag. Test the ZIP and marketplace route in separate scratch projects/profiles; do not keep both copies visible. Keep extraction outside discovery roots and compare the installed skill and Codex policy with the reviewed bytes. For the GPL candidate, also check the nested license in the copied standalone directory and the license and notices in the packaged delivery. See [installation](installation.md) for public v1.1.0 commands.
+Use Codex CLI **0.162.1** and Claude Code **2.1.291** on Linux x64; record their `--version` output, the exact source revision and archive identity, and the discovery scope. Use an [exact reviewed build](release.md#version-and-contents) from a detached local checkout or the ZIP and tag for the release under test. Test the ZIP and marketplace route in separate scratch projects/profiles; do not keep both copies visible. Keep extraction outside discovery roots and compare the installed skill and Codex policy with the reviewed bytes. For GPL-licensed releases, also check the nested license in the copied standalone directory and the license and notices in packaged delivery. See [installation](installation.md) for version-specific commands.
 
 For local package validation, set `checkout` to the absolute path of the reviewed checkout. Run these from disposable host state, not your normal profile:
 
@@ -65,7 +65,7 @@ claude plugin install elivibe@elivibe-marketplace --scope local
 
 Repository checks validate manifest metadata, package boundaries and byte identity; they do not drive Codex/Claude inference. Local CLI validation and discovery are not hosted CI, anonymous GitHub acquisition, or vendor directory acceptance. For future submission review, compare the narrow package with [OpenAI's ZIP contract](https://developers.openai.com/plugins/deploy/submission) and Anthropic's [strict CLI and portal checklist](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory). Check the README, support and privacy URLs against the actual public ref. Do not upload or submit during development.
 
-No mandatory provider CI. An authorized optional walkthrough uses the host's existing route without new grants, endpoint overrides or credential copying. In the pinned development runs (Codex 0.162.1, Claude Code 2.1.291) in [product-qa.md](product-qa.md), the Codex live attempt stopped before output on HTTP 401; Claude Code had no authorized route and made no live request. Those access failures belong to those runs only; the accepted real-model results are in the [published 1.1.0 live walkthroughs](product-qa.md#published-110-live-walkthroughs). Neither failure is a reason to substitute scripted text for a real answer or work around the host's access controls.
+No mandatory provider CI. An authorized optional walkthrough uses the host's existing route without new grants, endpoint overrides or credential copying. In the pinned development runs (Codex 0.162.1, Claude Code 2.1.291) in [product-qa.md](product-qa.md), the Codex live attempt stopped before output on HTTP 401; Claude Code had no authorized route and made no live request. Those access failures belong to those runs only. The [published 1.1.0 live walkthroughs](product-qa.md#published-110-live-walkthroughs) used Codex 0.172.0 and Claude Code 2.1.332; they do not substitute for lifecycle checks on the pinned versions. Neither failure is a reason to substitute scripted text for a real answer or work around the host's access controls.
 
 ## Teaching and first-use review
 

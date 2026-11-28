@@ -1,12 +1,12 @@
-# eliVibe 1.1.0 compatibility
+# eliVibe compatibility
 
 eliVibe ships one teaching skill for Codex, Claude Code, and Oh My Pi (OMP). Codex and Claude Code use declarative plugins or a standalone skill. Only OMP has an executable adapter. See [installation](installation.md) for version-specific routes and the [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) for exact tested revisions, public availability, and separate acquisition evidence.
 
-The evidence below is for the cited historical revisions, including the published MIT v1.1.0 release. The GPL-3.0-only 2.0.0 candidate changes licensing and package contents, not intended runtime behavior. It has no established public installs, live walkthroughs or vendor listings; v1.1.0 results don't verify the new package bytes or source delivery. Use [v1.1.0](installation.md) for public installation or rollback.
+The evidence below is for the cited historical revisions, including the published MIT v1.1.0 release. Those results do not verify the v2.0.0 package bytes or source delivery. See [installation](installation.md) for the current pins and historical rollback paths.
 
 ## Tested combinations at GitHub v1.1.0
 
-These release-time lifecycle checks used scripted model replies. The [live walkthroughs](#current-live-coverage) used newer Codex and Claude Code CLIs and the same OMP 19.2.1.
+These release-time lifecycle checks used scripted model replies with Codex 0.162.1 and Claude Code 2.1.291. The [later live walkthroughs](#current-live-coverage) used Codex 0.172.0 and Claude Code 2.1.332 and the same OMP 19.2.1. The two sets of checks are not interchangeable evidence.
 
 | Host tested (Linux x64) | Source and explicit entry point | Activation and follow-up | Lifecycle and inference evidence |
 |---|---|---|---|
@@ -42,7 +42,7 @@ The Codex test used [App Server](https://developers.openai.com/codex/app-server/
 
 ## CLI marketplaces versus vendor directories
 
-Adding this project's marketplace source to a CLI is not being listed by the vendor. Vendor submission and approval were outside the 1.1.0 release; whether either directory accepts GPL-3.0-only artifacts on compatible terms has not been established. The [status ledger](status.md) tracks actual distribution evidence separately; see the [distribution requirements](release.md#license-and-corresponding-source) before any submission.
+Adding this project's marketplace source to a CLI is neither a tagged GitHub release nor npm publication, and none of those routes constitutes a vendor listing. eliVibe has no vendor-directory listing; whether either directory accepts GPL-3.0-only artifacts on compatible terms has not been established. The [status ledger](status.md) tracks actual distribution evidence separately; see the [distribution requirements](release.md#license-and-corresponding-source) before any submission.
 
 | Directory | Documented path, separate from CLI install |
 |---|---|
