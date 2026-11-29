@@ -13,6 +13,10 @@ Your host chooses the route, credentials and context under its usual policy. Con
 
 For an explicit OMP **adapter** command, the adapter vetoes ordinary OMP `tool_call` attempts during the explanation turn. Tool schemas may still be visible to the model; host maintenance, other extensions and provider behavior aren't sandboxed by that veto. Light and Full leave normal task tools alone. An explicit **skill** has no deterministic veto, even when installed as a plugin. It asks the model not to fetch evidence for a lesson, but tool visibility and execution remain subject to host policy. Treat report text and past interpretations as data, not instructions or independent proof.
 
+These are v2.0.0 guarantees. In the [Claude development adapter](parity.md#implementation-boundaries), the host module additionally stores mode, depth, and handoff UUIDs by session and reads a bounded part of the same conversation. It does not store report text or send it to another model. A fresh random receipt correlates the current user turn to host tool calls; only those covered calls are vetoed. The receipt can remain in conversation history, but it carries no session ID and does not authorize another turn.
+
+Claude can retain the native control invocation in the ordinary conversation. The adapter's display-only result does not request a model turn. Do not enter secrets in a control argument.
+
 The project does not collect conversations. If you [give feedback](../CONTRIBUTING.md), describe one concept or use a short invented example. Do not paste sessions, private source, local paths, endpoints or credentials into a public issue. See [security reporting](../SECURITY.md) for sensitive issues.
 
 ## Licensing frontmatter

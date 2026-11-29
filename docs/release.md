@@ -104,7 +104,7 @@ This OMP smoke uses controlled loopback inference and a disposable registry; act
 
 ### Directory preparation — local only
 
-OpenAI's [submission workflow](https://developers.openai.com/plugins/deploy/submission) has a skills-only ZIP path. Prepare an inspection ZIP from the reviewed cross-harness tree with Git supporting `archive --mtime`. It is **not upload-approved**, not the standalone GitHub release ZIP, not a fourth GitHub asset and not the npm tarball.
+OpenAI's [submission workflow](https://developers.openai.com/plugins/deploy/submission) has a skills-only ZIP path. The following recipe reproduces the **published v1.1.0 or v2.0.0** layout from the corresponding reviewed tag using Git supporting `archive --mtime`. The inspection ZIP is **not upload-approved**, not the standalone GitHub release ZIP, not a fourth GitHub asset and not the npm tarball. Future directory preparation requires a review of the current host root and submission contract; do not use this recipe for the parity branch.
 
 Set `version` and `sha` to the approved version and full release commit. For an existing tag, the recipe requires its peeled commit. The directory ZIP includes `icon.svg` and the skill's nested `LICENSE` when present in that revision, so the historical v1.1.0 member list remains unchanged.
 
@@ -145,7 +145,7 @@ PY
 sha256sum "$prep"
 ```
 
-For the [Claude Code submission portal](https://code.claude.com/docs/en/plugins/publish), the plugin's repository path is `skills` in `taibenvenuti/elivibe`, not the repository root or either ZIP. Review the checked-in `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`. For either directory, require separate owner approval and review the then-current submission, hosting and redistribution terms, including whether they let recipients retain GPLv3 rights and receive notices and any required source. Neither vendor acceptance of GPL-3.0-only uploads nor compatibility with those terms has been established. If the destination cannot meet those obligations, do not submit. Do not infer review, listing or publication from local CLI validation or successful ZIP construction.
+For the v2.0.0 [Claude Code submission portal](https://code.claude.com/docs/en/plugins/publish) preparation, the plugin path is `skills` **at the v2.0.0 tag**, not the repository root or either ZIP. Do not apply the historical directory recipe to the [parity development packages](parity.md). Require separate owner approval and review the destination's submission, hosting and redistribution terms, including GPLv3 rights, notices and access to Corresponding Source. Neither vendor acceptance of GPL-3.0-only uploads nor compatibility with those terms has been established. If the destination cannot meet those obligations, do not submit. Local CLI validation or ZIP construction is not directory approval, listing or publication.
 
 #### Plugin icon
 
@@ -428,11 +428,11 @@ Record any blocked first-use step rather than claiming success from the byte com
   ```bash
   (
     set -euo pipefail
-    shopt -s dotglob
+    shopt -s dotglob nullglob
     : "${version:?approved released version}"
     version_re=${version//./[.]}
     grep -hEo "https://[^[:space:]<>\"')\`]*(v${version_re}|elivibe/(v/)?${version_re})[^[:space:]<>\"')\`]*|taibenvenuti/elivibe[#@]v${version_re}|elivibe@${version_re}" \
-      README.md skills/README.md skills/*/plugin.json docs/installation.md |
+      README.md skills/README.md skills/*/plugin.json adapters/*/README.md adapters/*/.*-plugin/plugin.json docs/installation.md |
       sort -u |
       while IFS= read -r ref; do
         case "$ref" in

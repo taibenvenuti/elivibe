@@ -9,7 +9,7 @@
   "homepage": "https://github.com/taibenvenuti/elivibe#readme",
   "repository": "https://github.com/taibenvenuti/elivibe",
   "license": "GPL-3.0-only",
-  "skills": "./elivibe",
+  "skills": "./skills",
   "icon": "./icon.png",
   "documentationUrl": "https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md",
   "supportUrl": "https://github.com/taibenvenuti/elivibe/issues",

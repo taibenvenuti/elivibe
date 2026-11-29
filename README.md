@@ -60,7 +60,7 @@ That can be useful whether you build with AI and don't program professionally, a
 - Code review and verification or audit tools examine work and gather evidence. eliVibe explains what the reported evidence does and doesn't establish. The original report remains the source account; the explanation is not independent verification or approval.
 - Courses and tutorials teach a topic in a separate sequence. eliVibe starts with the change you just made and leaves room for focused follow-up questions.
 
-One canonical skill works in the host's existing conversation with its model, account, and permissions. An explicit request is an ordinary host turn. Codex and Claude Code load the skill without an adapter: there are no automatic modes, and the skill's instruction not to use tools does not enforce isolation. The OMP adapter vetoes tool calls during explicit explanations and offers optional Light and Full modes that add guidance to ordinary turns, not a separate model request.
+One canonical skill works in the host's existing conversation with its model, account, and permissions. An explicit request is an ordinary host turn. In v2.0.0, Codex and Claude Code load the skill without an adapter: there are no automatic modes, and the skill's instruction not to use tools does not enforce isolation. The OMP adapter vetoes tool calls during explicit explanations and offers optional Light and Full modes that add guidance to ordinary turns, not a separate model request.
 
 ## Research-informed
 

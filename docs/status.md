@@ -4,7 +4,7 @@
 
 No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter).
 
-**Next milestone: public adoption and feedback.** The prospective workstreams are an official website and product introduction; public demonstrations and outreach to early users; empirical evaluation of teaching effectiveness; contributor-rights governance before accepting external copyrightable contributions without separately verified rights; and vendor-directory submissions, subject to separate terms and compatibility review. None has started or is a condition of v2.0.0 acceptance. Use [feedback from actual readers](../CONTRIBUTING.md) to guide improvements.
+**Next milestone: [cross-harness parity](parity.md).** Keep public acquisition, vendor-directory submissions and new release activity separate until the full integration is accepted on all three hosts. This does not change the published v2.0.0 acceptance or the [contributor-rights requirements](../CONTRIBUTING.md#licensing-contributions).
 
 ## v2.0.0 release identity
 

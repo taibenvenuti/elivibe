@@ -28,11 +28,14 @@ DOCS = (
     "SECURITY.md",
     "CODE_OF_CONDUCT.md",
     ".github/PULL_REQUEST_TEMPLATE.md",
+    "adapters/claude/README.md",
+    "adapters/codex/README.md",
     "skills/README.md",
     "skills/elivibe/SKILL.md",
     "design/adr/0004-conceptual-explanation-and-native-integration.md",
     "design/adr/0005-host-managed-teaching-and-distribution.md",
     "design/adr/0006-one-skill-host-owned-invocation.md",
+    "design/adr/0007-equivalent-host-integrations.md",
 )
 
 

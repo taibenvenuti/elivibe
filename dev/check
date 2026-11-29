@@ -41,10 +41,11 @@ if ! "$actionlint" -version | grep -qx '1.7.12'; then
 fi
 "$actionlint" -no-color -shellcheck='' -pyflakes='' .github/workflows/*.yml .github/release-workflow.yml
 
-set -- dev/package.py dev/omp_smoke.py dev/check_dev.py dev/check_dev_test.py tests/product
+set -- dev/package.py dev/omp_smoke.py dev/check_dev.py dev/check_dev_test.py dev/native_codex.py dev/native_claude.py tests/product
 uv run --no-sync ruff format --check "$@"
 uv run --no-sync ruff check "$@"
 uv run --no-sync python -m pytest -q tests/product dev/check_dev_test.py
+node dev/generate-host-resources.mjs --check
 node node_modules/typescript/bin/tsc --project tsconfig.json
-node --test tests/plugin/*.test.ts
+node --test tests/plugin/*.test.ts tests/plugin/*.test.mjs
 node dev/release-rules.mjs

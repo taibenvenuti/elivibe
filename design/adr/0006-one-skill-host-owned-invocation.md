@@ -1,5 +1,7 @@
 # 0006 — One teaching skill; each host owns invocation
 
+**Status:** released design through v2.0.0. [ADR 0007](0007-equivalent-host-integrations.md) supersedes the OMP-only boundary for future development.
+
 **Decision.** eliVibe is a conceptual explanation skill for coding agents. A reader can ask why a technical handoff matters without commissioning a second investigation. Keep the original account in place, including what was not checked. The explanation teaches from the available conversation; it is not a verification or approval.
 
 Edit the methodology once, in [`skills/elivibe/SKILL.md`](../../skills/elivibe/SKILL.md). Distribute those bytes, not rewrites or prompts maintained per host. Manifests, catalogs and invocation policy are discovery metadata, not places to teach. Start with explicit native skill invocation in the current conversation. An ordinary question can deepen an explanation. Do not introduce another model client, key, tool grant, hook, forked agent or mandatory settings to do this.

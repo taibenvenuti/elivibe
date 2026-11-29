@@ -955,8 +955,8 @@ def exercise(sink, peers, *, hosted, netns):
     for path, data in native_files.items():
         assert (source / path).read_bytes() == data, path
     for path in (
-        "skills/.codex-plugin/plugin.json",
-        "skills/.claude-plugin/plugin.json",
+        "adapters/codex/.codex-plugin/plugin.json",
+        "adapters/claude/.claude-plugin/plugin.json",
     ):
         assert json.loads((source / path).read_bytes())["license"] == LICENSE_ID, path
     for path in (
@@ -964,10 +964,19 @@ def exercise(sink, peers, *, hosted, netns):
         ".claude-plugin/marketplace.json",
         "skills/icon.png",
         "skills/icon.svg",
+        "adapters/codex/icon.png",
+        "adapters/codex/icon.svg",
+        "adapters/claude/icon.png",
+        "adapters/claude/icon.svg",
     ):
         assert (source / path).is_file(), path
     assert (source / CODEX_SKILL).read_bytes() == CODEX_POLICY
-    for path in (Path("skills/LICENSE"), SKILL.parent / "LICENSE"):
+    for path in (
+        Path("skills/LICENSE"),
+        SKILL.parent / "LICENSE",
+        Path("adapters/codex/LICENSE"),
+        Path("adapters/claude/LICENSE"),
+    ):
         assert (source / path).read_bytes() == native_files[Path("LICENSE")], path
     native("plugin", "link", str(source))
     assert assert_registration(npm_manifest["version"]).samefile(source)

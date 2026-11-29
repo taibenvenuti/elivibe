@@ -22,10 +22,6 @@ def skill(tmp_path):
     policy = path.parent / "agents/openai.yaml"
     policy.parent.mkdir()
     policy.write_bytes(b"policy:\n  allow_implicit_invocation: false\n")
-    (tmp_path / "skills/.codex-plugin").mkdir()
-    (tmp_path / "skills/.codex-plugin/plugin.json").write_text("{}")
-    (tmp_path / "skills/.claude-plugin").mkdir()
-    (tmp_path / "skills/.claude-plugin/plugin.json").write_text("{}")
     license_text = (Path(__file__).resolve().parents[2] / "LICENSE").read_bytes()
     for name in ("LICENSE", "skills/LICENSE", "skills/elivibe/LICENSE"):
         (tmp_path / name).write_bytes(license_text)

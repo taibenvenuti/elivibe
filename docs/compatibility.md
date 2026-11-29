@@ -1,6 +1,6 @@
 # eliVibe compatibility
 
-eliVibe ships one teaching skill for Codex, Claude Code, and Oh My Pi (OMP). Codex and Claude Code use declarative plugins or a standalone skill. Only OMP has an executable adapter. See [installation](installation.md) for version-specific routes and the [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) for exact tested revisions, public availability, and separate acquisition evidence.
+eliVibe v2.0.0 ships one teaching skill for Codex, Claude Code, and Oh My Pi (OMP). In that release, Codex and Claude Code use declarative plugins or a standalone skill; only OMP has an executable adapter. See [installation](installation.md) for version-specific routes and [status](status.md) for exact revisions and public acquisition evidence. The [parity development ledger](parity.md) separately tracks newer host capabilities and unresolved gaps.
 
 The [published v2.0.0 release](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) is GPL-3.0-only. Its installation and lifecycle evidence is below; the MIT v1.1.0 and earlier results apply only to those revisions.
 

@@ -6,7 +6,7 @@
     "name": "Tai Benvenuti"
   },
   "license": "GPL-3.0-only",
-  "skills": "./elivibe",
+  "skills": "./skills",
   "interface": {
     "displayName": "eliVibe",
     "shortDescription": "Learn from coding handoffs",

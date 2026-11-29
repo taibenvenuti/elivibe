@@ -2,7 +2,7 @@
 
 See [ADR 0005](../design/adr/0005-host-managed-teaching-and-distribution.md) for the decision and [privacy](privacy.md) for what a normal host turn can disclose. This is a teaching layer, not a second agent that verifies the work.
 
-The [portable skill](../skills/elivibe/SKILL.md) supplies the same teaching guidance to Oh My Pi (OMP), Codex and Claude Code. Only the OMP adapter runs eliVibe code. Codex and Claude Code packages register the skill with the host; they don't implement the OMP command, mode/depth settings, source tracking or tool veto.
+The [portable skill](../skills/elivibe/SKILL.md) supplies one teaching methodology to Oh My Pi (OMP), Codex and Claude Code. In v2.0.0, only the OMP adapter runs eliVibe code. The other packages register a skill, without the OMP command, mode/depth settings, source tracking or tool veto. [ADR 0007](../design/adr/0007-equivalent-host-integrations.md) defines the future integration target; see the [parity ledger](parity.md) for development implementation and verification.
 
 | Owner | Responsibility |
 |---|---|

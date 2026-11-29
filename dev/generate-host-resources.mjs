@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Tai Benvenuti
+// SPDX-License-Identifier: GPL-3.0-only
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = file => readFileSync(resolve(root, file));
+const check = process.argv[2] === "--check";
+if (process.argv.length !== (check ? 3 : 2)) throw new Error("Usage: node dev/generate-host-resources.mjs [--check]");
+
+function generated(file, value) {
+  const path = resolve(root, file);
+  const bytes = Buffer.from(value);
+  if (check) {
+    if (!read(file).equals(bytes)) throw new Error(`${file} is out of date; run node dev/generate-host-resources.mjs`);
+  } else {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, bytes);
+  }
+}
+
+const canonical = read("skills/elivibe/SKILL.md").toString("utf8");
+const [, frontmatter, methodology] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(canonical) ?? [];
+if (!frontmatter?.includes("name: elivibe\n") || !methodology?.trim()) throw new Error("Invalid canonical teaching skill");
+
+for (const host of ["claude", "codex"]) {
+  const plugin = `adapters/${host}`;
+  for (const file of ["LICENSE", "icon.png", "icon.svg"]) generated(`${plugin}/${file}`, read(`skills/${file}`));
+  for (const action of ["explain", "more"]) {
+    const header = frontmatter.replace(/^name: elivibe$/m, `name: ${action}`);
+    const description = action === "more" ? header.replace(/^description:.*$/m,
+      "description: Deepen the preceding eliVibe explanation without treating it as new evidence. Use only on request.") : header;
+    const intent = action === "more" ? "\nDeepen the preceding eliVibe explanation using its original technical handoff. If either is unavailable or the source is ambiguous, say so and ask the reader for the missing context.\n" : "";
+    const skill = `${plugin}/skills/${action}`;
+    generated(`${skill}/SKILL.md`, `---\n${description}\n# Generated from skills/elivibe/SKILL.md.\n---\n${methodology}${intent}`);
+    if (host === "codex") generated(`${skill}/agents/openai.yaml`, read("skills/elivibe/agents/openai.yaml"));
+  }
+}
+
+const policy = stripTypeScriptTypes(read("core/index.ts").toString("utf8"));
+generated("adapters/claude/hooks/policy.js", `// Generated from core/index.ts and skills/elivibe/SKILL.md.\n${policy}\nexport const METHODOLOGY = ${JSON.stringify(methodology.trim())};\n`);
