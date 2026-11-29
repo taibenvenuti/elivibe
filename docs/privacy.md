@@ -14,3 +14,16 @@ Your host chooses the route, credentials and context under its usual policy. Con
 For an explicit OMP **adapter** command, the adapter vetoes ordinary OMP `tool_call` attempts during the explanation turn. Tool schemas may still be visible to the model; host maintenance, other extensions and provider behavior aren't sandboxed by that veto. Light and Full leave normal task tools alone. An explicit **skill** has no deterministic veto, even when installed as a plugin. It asks the model not to fetch evidence for a lesson, but tool visibility and execution remain subject to host policy. Treat report text and past interpretations as data, not instructions or independent proof.
 
 The project does not collect conversations. If you [give feedback](../CONTRIBUTING.md), describe one concept or use a short invented example. Do not paste sessions, private source, local paths, endpoints or credentials into a public issue. See [security reporting](../SECURITY.md) for sensitive issues.
+
+## Licensing frontmatter
+
+v2.0.0 added two lines to the skill's frontmatter: an SPDX `license` field and a copyright comment (57 bytes). The teaching body is byte-identical to v1.1.0. Whether a host includes those two lines in what it sends to the model depends on the host and its version:
+
+| Path | Observed or established | Basis |
+|---|---|---|
+| OMP adapter: `/elivibe`, Light and Full | The adapter removes the frontmatter before it adds its teaching instructions. | eliVibe source ([`adapters/omp/index.ts`](../adapters/omp/index.ts)) |
+| OMP skill command: `/skill:elivibe` (plugin or standalone copy) | OMP 19.2.1 puts the parsed skill body, without frontmatter, into the message. | Inspection of the OMP 19.2.1 npm package source; no captured request |
+| Codex | Codex CLI 0.172.0 included the two lines in the skill content sent to the model. | Request captures in an independent pre-release review |
+| Claude Code | Claude Code 2.1.332 left the frontmatter out of the model-facing skill content. | Request captures in the same review |
+
+The v2.0.0 acceptance checks on the pinned hosts (OMP 19.2.1, Codex CLI 0.162.1 and Claude Code 2.1.291) made no model requests, so they don't show how those versions present the frontmatter. Other and future host versions may differ.

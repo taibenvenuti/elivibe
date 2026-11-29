@@ -4,8 +4,6 @@ Start with the host you already use and its usual model access. No separate eliV
 
 GPL-3.0-only source on `main`, a tagged GitHub release, and publication to npm are separate; none is a vendor-directory listing.
 
-These commands install v2.0.0; until it is listed on the [releases page](https://github.com/taibenvenuti/elivibe/releases), follow the [v1.1.0 installation guide](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/installation.md) instead.
-
 ## Codex
 
 From your shell:
@@ -29,8 +27,6 @@ claude plugin marketplace add 'taibenvenuti/elivibe#v2.0.0' --scope local &&
 The `local` scope applies to this project on your machine (`.claude/settings.local.json`), not your shared project settings or other projects. Open a fresh session in the same project and use `/elivibe:elivibe` for [your first explanation](#try-your-first-explanation).
 
 ## Oh My Pi (OMP)
-
-Check the [v2.0.0 npm registry entry](https://registry.npmjs.org/elivibe/2.0.0) before using the registry command; GitHub assets do not depend on npm publication.
 
 ```sh
 omp plugin install elivibe@2.0.0
@@ -67,7 +63,7 @@ If the manifest entry is missing, duplicated or doesn't verify, stop before extr
 
 ## Check the installation
 
-1. In your **shell**, run `omp plugin list --json`. Look for exactly one enabled `elivibe` with the expected version and path. The list does **not** identify the source: links, npm and GitHub can all appear in the `npm` group. Keep your install command and pin. Run `omp skill list --json` from the project root; move any standalone duplicate outside discovery to keep it for rollback.
+1. In your **shell**, run `omp plugin list --json`. Look for exactly one enabled `elivibe` with the expected version and path. The list does **not** identify the source: links, npm and GitHub can all appear in the `npm` group. Keep your install command and pin. From the project root, run `omp skill list --json` and check that there's only one eliVibe skill. OMP can find skills in parent directories even with an isolated `HOME`; see [Troubleshooting](#troubleshooting) if you find an unexpected copy.
 2. In a **new interactive OMP session** in that profile and project, enter `/elivibe status` and `/elivibe help`. With default settings, expect `manual` mode and usage for `more` and focused questions. `/elivibe status` checks adapter settings, not the installed version. These expectations do not apply to a standalone install or the v0.1.0 adapter.
 
 Before updating, look at `dependencies.elivibe` in the **plugin manager's** `package.json` (above `node_modules` in the listed path), not the installed plugin's manifest. In the tested installs:
@@ -134,10 +130,16 @@ To roll back from v2.0.0, remove its registration or copied skill, then restore 
 
 ### OMP plugin
 
-- **Registry source only:** confirm this is an npm install before running `omp plugin install elivibe@2.0.0 --force`. To roll back to the previous release, run `omp plugin install elivibe@1.1.0 --force`. These are pinned reinstalls, not `omp plugin upgrade`. Never force over a GitHub install, local link, or unknown source.
+- **Registry source only:** confirm this is an npm install before running `omp plugin install elivibe@2.0.0 --force`. To roll back, run `omp plugin install elivibe@1.1.0 --force`. These are pinned reinstalls, not `omp plugin upgrade`, which was not tested. Never force over a GitHub install, local link, or unknown source.
+
+  Tested on OMP 19.2.1 against the public npm registry: `omp plugin install elivibe@1.1.0` → `omp plugin install elivibe@2.0.0 --force` → `omp plugin install elivibe@1.1.0 --force` → `omp plugin install elivibe@2.0.0 --force` → `omp plugin uninstall elivibe`. v1.1.0 remains MIT; v2.0.0 is GPL-3.0-only.
 - **GitHub source:** record the installed tag or commit. Uninstall the current registration and install from the exact tag in the target release's guide. To roll back, reinstall the previous verified ref.
 - **Linked directory:** keep the previous verified directory outside skill discovery. Unregister the current link and `omp plugin link` the new extracted directory, or link the previous directory to roll back. Don't overwrite a linked path or use `omp plugin upgrade` on a link. A rollback to v0.1.0 restores its old side-request behavior.
+- **Disable:** run `omp plugin disable elivibe`. This keeps the registration and files, but `omp plugin list --json` shows `enabled: false` and a new session offers neither `/elivibe` nor `/skill:elivibe`. This was tested on OMP 19.2.1 with GitHub-tag, linked-archive, and npm installs.
+- **Re-enable:** run `omp plugin enable elivibe`. A new session offers both commands again.
 - **Remove:** run `omp plugin uninstall elivibe` in the profile that owns the registration. Confirm it's gone with `omp plugin list --json`. Unregistering a link doesn't delete its target: keep it for rollback or delete just that directory after confirming nothing else uses it. Restore a former standalone copy only if you want skill-only use.
+- **Standalone skill:** it has no plugin registration to disable or uninstall. [Move or remove just the copied skill](#standalone-skill) to take it out of discovery.
+- **Manual or Off:** `/elivibe manual` (the default) and `/elivibe off` turn off automatic explanations inside the active plugin. Explicit `/elivibe` requests still work. See [OMP commands](commands.md).
 
 Close the old OMP session before switching or removing. To change sources, unregister the old install before installing from the new source. [Check the resulting version and registration](#check-the-installation), then open a fresh session.
 
@@ -191,6 +193,7 @@ To disable or remove the standalone skill, move just the copied `elivibe/` direc
 ## Troubleshooting
 
 - **Command missing or duplicated:** check the active profile and project, and use the invocation matching your installation. Start a fresh session after changing a registration or file. For OMP, check `omp plugin list --json` and `omp skill list --json`; also check that standalone skill commands are enabled.
+- **Duplicate or unexpected skills (OMP):** OMP 19.2.1 searches the project directory's ancestors for `.agents/skills` and `.claude/skills`, even with an isolated `HOME`. Run `omp skill list --json` from the project root and inspect each entry's `filePath` and `source` (for example, `agents:project` or `claude:project`). An eliVibe copy in an ancestor directory can cause a second entry. Keep one intended copy per host: move only the extra eliVibe copy outside every discovery path, or delete only that copy. Leave unrelated skills and normal configuration alone. For test projects, use a location with no skill-bearing ancestors, such as a fresh directory under `/tmp`.
 - **No handoff or explanation to build on:** use the same session or include the relevant non-sensitive facts with a specific question. Do not expect `/elivibe more` to retrieve a missing OMP source, or any host to fetch a report from another conversation. OMP's Manual and Off modes don't add explanations automatically.
 - **Unexpected version or checksum:** stop. Compare the recorded source, verified bundle, and installed path; restore the previous verified copy if needed.
 - **A question contains an `@file` or `^model` mention:** OMP can expand these before sending the request. eliVibe refuses expanding mentions instead of reading a file or changing the request. Describe the file or model by name without the mention prefix, or paste a short non-sensitive excerpt.

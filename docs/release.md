@@ -1,6 +1,6 @@
 # Reviewing and releasing eliVibe
 
-Current source and releases from v2.0.0 are GPL-3.0-only. Historical releases [v1.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0), [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0) and [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0) each shipped two archives and `SHA256SUMS` under MIT. Keep their terms, tags, bytes and evidence unchanged; project policy forbids replacing tags or assets, regardless of GitHub's immutable-release settings. Source on `main`, a tagged GitHub release, and npm publication are separate; none is vendor-directory acceptance. eliVibe has no vendor-directory listing. [Status](status.md) records the evidence for each route.
+[v2.0.0 on GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) and [`elivibe@2.0.0` on npm](https://registry.npmjs.org/elivibe/2.0.0) are the stable release, published on 2026-11-28. Current source and releases from v2.0.0 are GPL-3.0-only. Historical releases [v1.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0), [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0) and [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0) each shipped two archives and `SHA256SUMS` under MIT. Keep their terms, tags, bytes and evidence unchanged; project policy forbids replacing tags or assets. This is not a claim that GitHub's immutable-release feature is enabled. Source on `main`, a tagged GitHub release, and npm publication are separate; none is vendor-directory acceptance. eliVibe has no vendor-directory listing. [Status](status.md) records the evidence for each route.
 
 ## Version and contents
 
@@ -8,7 +8,7 @@ Current source and releases from v2.0.0 are GPL-3.0-only. Historical releases [v
 
 The host-managed **v1.0.0 release** broke the v0.1.0 contract: it replaced report-only inference with ordinary OMP conversation and retired isolated model, judge and route-approval controls. The reviewed squash subject was `feat(omp)!: explain handoffs in the host conversation`; the disclosure change was recorded in the squash body, release notes and migration guide. Always check the policy decision on the actual final main history before tagging.
 
-**v2.0.0** changes the license for newly distributed eliVibe copies to GPL-3.0-only, not the terms of older copies. No intentional change to teaching instructions, invocation behavior or tool permissions. Codex includes the added licensing frontmatter (`license` and copyright lines) in its model-facing skill content; Claude Code strips frontmatter, and OMP's source indicates it does too. Record the license change in the approved squash message and release notes, including how to roll back to v1.1.0. A manifest version or fixture result alone is not a release-policy decision or publication approval.
+**v2.0.0** changes the license for newly distributed eliVibe copies to GPL-3.0-only, not the terms of older copies. No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter). For a license change, record it in the approved squash message and release notes, including how to roll back to the previous release (v1.1.0 for v2.0.0). A manifest version or fixture result alone is not a release-policy decision or publication approval.
 
 From a **clean checkout of the exact reviewed main commit** with its hosted checks complete, prepare artifacts outside the repository. The steps below use the same dedicated Bash shell (`set -euo pipefail`) and pinned tools from [development](development.md); stop on any failed command or unexpected remote result. Fill in review inputs from the approval record, not from a moving ref or an earlier build. Build before tagging and retain those exact artifacts for approval and any retry.
 
@@ -56,14 +56,14 @@ The [read-only rehearsal workflow](../.github/workflows/release-rehearsal.yml) f
 
 For **candidate** mode, select the reviewed branch and enter its full `candidate_sha`, with `published_tag` blank. The workflow requires the selected checkout to match that SHA. The helper uses the candidate's own builder and manifest and rejects any existing `v<version>` tag. If a docs-only checkout still carries an already tagged version, use published mode for reproduction; do not substitute `HEAD` for the tag's commit or call the rebuilt tag a candidate.
 
-To reproduce **published v1.1.0** locally, run from the repository root of a full clone with all release tags and the [pinned tools](development.md). The helper requires an existing empty output directory and uses the tagged revision's committed manifest and `npm@11.19.0`; there is no need to switch the checkout or install `node_modules` to run it. The hosted policy checks use the committed lock separately.
+To reproduce **published v2.0.0** locally, run from the repository root of a full clone with all release tags and the [pinned tools](development.md). The helper requires an existing empty output directory and uses the tagged revision's committed manifest and `npm@11.19.0`; there is no need to switch the checkout or install `node_modules` to run it. The hosted policy checks use the committed lock separately.
 
 ```bash
 replay=$(mktemp -d)
-sh dev/rehearse-release.sh published v1.1.0 "$replay"
+sh dev/rehearse-release.sh published v2.0.0 "$replay"
 ```
 
-Expect `published: v1.1.0 from 13b0cb94f66f6f9aa7793737201a5f95e2674997`. Compare the three files in `$replay/github` with the public downloads or approved digests in [status](status.md). Compare `$replay/elivibe-1.1.0.tgz` with its approved digest separately: this is a local reproduction, not a public npm download.
+Expect `published: v2.0.0 from a4a03c1aef44558dd27087fc31b5b61f0513870d`. Compare the three files in `$replay/github` and `$replay/elivibe-2.0.0.tgz` with the v2.0.0 digests in [status](status.md). The published-mode replay reproduced all three GitHub assets and the npm tarball byte for byte; rebuilding the tarball is not the same as downloading it from npm. Replay older tags the same way, using their own recorded digests.
 
 For a pre-tag GPL build, follow [Version and contents](#version-and-contents) with the approved version and SHA and a new empty output directory. The helper takes `candidate SHA EMPTY_OUTPUT_DIR` and refuses an existing `v<version>` tag even if the SHA differs from the tag's commit. Keep pre-tag digests separate from published records.
 
@@ -78,7 +78,7 @@ python3.14 dev/omp_smoke.py --omp "$(command -v omp)" \
   --npm-archive "$output/elivibe-$version.tgz" --source-archive "$output/reviewed-source.tar.gz"
 ```
 
-For published **1.0.0**, use that tag's own smoke driver and the **public** `elivibe-1.0.0.zip`, `elivibe-omp-1.0.0.tar.gz`, `SHA256SUMS` and `elivibe-1.0.0.tgz`. First compare each download to the corresponding published-mode rebuild (or the recorded SHA-256), then verify the archive manifest. The current candidate smoke driver expects newer archive contents; it is not a substitute for the tagged driver.
+For published **1.0.0**, use that tag's own smoke driver and the **public** `elivibe-1.0.0.zip`, `elivibe-omp-1.0.0.tar.gz`, `SHA256SUMS` and `elivibe-1.0.0.tgz`. First compare each download to the corresponding published-mode rebuild (or the recorded SHA-256), then verify the archive manifest. The current smoke driver expects newer archive contents; it is not a substitute for the tagged driver.
 
 ```bash
 stable=v1.0.0
@@ -157,7 +157,9 @@ For the [Claude Code submission portal](https://code.claude.com/docs/en/plugins/
 
 The owner separately authorizes the merge of the reviewed PR head. Require a ready, current PR targeting protected `main`, resolved review threads, the Conventional Commit title and passing required jobs: **Product checks (Linux, Python 3.14, Node 24)** and **Native OMP smoke (Linux x64)**. Document review; sole-maintainer review is not independent approval. Do not use admin bypass, auto-merge, force-push or branch deletion.
 
-Before merging, calculate the version on the **proposed squash history**, not the topic branch's individual commits or the fixtures. Install the pinned development dependencies in the reviewed checkout (`npm ci --ignore-scripts --no-audit --no-fund`). Get the intended base from `origin/main`, verify it and the PR head are the reviewed inputs, and use the actual approved subject and body (including any breaking footer). This constructs one disposable commit with the proposed parent, message and reviewed tree. It makes no remote call for semantic-release and never publishes or tags.
+Before merging, calculate the version on the **proposed squash history**, not the topic branch's individual commits or the fixtures. semantic-release considers every commit on `main` since the last release tag plus the proposed squash; the highest classification wins. A breaking commit already on `main` since that tag makes the next release major even if the final squash is `docs:`. A later non-breaking squash needs no additional breaking marker.
+
+Install the pinned development dependencies in the reviewed checkout (`npm ci --ignore-scripts --no-audit --no-fund`). Get the intended base from `origin/main`, verify it and the PR head are the reviewed inputs, and use the actual approved subject and body (including any breaking footer). This constructs one disposable commit with the proposed parent, message and reviewed tree. It makes no remote call for semantic-release and never publishes or tags.
 
 ```bash
 : "${base:?approved full main parent SHA}" "${head:?approved full PR head SHA}"
@@ -178,7 +180,9 @@ git clone --quiet --no-hardlinks -- "$PWD" "$review/source"
 )
 ```
 
-The helper runs the lockfile-pinned semantic-release and explicit policy on a disposable `main` and local upstream, enforces the candidate manifest version and checks that the dry-run leaves refs unchanged. Record the base tag and commit selected by the policy, proposed parent/tree/message, version and synthetic SHA. For **2.0.0**, expect `v1.1.0` as the base and require an approved breaking squash (`!` or a `BREAKING CHANGE` footer) that actually selects a major release. If the base, reviewed head, subject or body changes, repeat this calculation before merging.
+The helper runs the lockfile-pinned semantic-release and explicit policy on a disposable `main` and local upstream, enforces the proposed commit's manifest version and checks that the dry-run leaves refs unchanged. Record the base tag and commit selected by the policy, proposed parent/tree/message, version and synthetic SHA. Confirm that the selected version matches the approved manifest version. If the base, reviewed head, subject or body changes, repeat this calculation before merging.
+
+For **v2.0.0**, the relicensing squash `636f7c3` carried both `!` and a `BREAKING CHANGE:` footer. The later positioning squash `a4a03c1` was `docs:` and had neither. On the final `a4a03c1` history, `node dev/release-version.mjs` with that commit's full SHA selected v2.0.0 from v1.1.0.
 
 ```bash
 repo=taibenvenuti/elivibe
@@ -205,7 +209,7 @@ test "$(git rev-parse "$sha^{tree}")" = "$(git rev-parse "$head^{tree}")"
 gh run list -R "$repo" --workflow ci.yml --branch main --event push --commit "$sha" --status success
 ```
 
-Inspect the run's two required jobs. Compare the final squash body to the approved message (including any breaking footer), then repeat the decision **before tagging** from a clean checkout of the final SHA with its locked dependencies: `node dev/release-version.mjs "$sha"`. Record the final SHA and confirmed version; the synthetic decision is not proof of the final main history. Prepare the artifacts above. If the approved SHA is reachable at the intended GitHub source, install `omp plugin install "github:$repo#$sha"` in a clean consumer environment; a local detached checkout proves a different route. Record version, source, skill/command discovery and actual first use and removal; verify rollback with the retained v1.1.0 installation or verified artifact for that route. If trust, SSH or isolation blocks the test, report it rather than bypassing it. Authenticated preview is separate; do not activate the [parked privileged workflow](../.github/release-workflow.yml).
+Inspect the run's two required jobs. Compare the final squash body to the approved message (including any breaking footer), then repeat the decision **before tagging** from a clean checkout of the final SHA with its locked dependencies: `node dev/release-version.mjs "$sha"`. Record the final SHA and confirmed version; the synthetic decision is not proof of the final main history. Prepare the artifacts above. If the approved SHA is reachable at the intended GitHub source, install `omp plugin install "github:$repo#$sha"` in a clean consumer environment; a local detached checkout proves a different route. Record version, source, skill/command discovery and actual first use and removal; verify rollback with the retained previous release installation or verified artifact for that route. If trust, SSH or isolation blocks the test, report it rather than bypassing it. Authenticated preview is separate; do not activate the [parked privileged workflow](../.github/release-workflow.yml).
 
 ### Signed tag and GitHub draft
 
@@ -312,7 +316,7 @@ npm publish "$npm_tarball" --ignore-scripts --access public --tag latest --regis
 
 ### Subsequent npm publications
 
-This is an independent write to the existing public package. Use the final main SHA and policy result, package bytes and SHA-256 digests already approved above. Never repack from `main` or publish from a directory. Confirm the `origin` repository and recheck that the target Git tag is either **absent** or the **same signed annotated tag at the approved SHA**. Check the unpeeled and peeled remote refs (`git ls-remote` below) and verify a matching tag with the existing signing trust as above. A local or remote conflict, lightweight tag, missing matching local tag, or bad signature stops the gate; never create or repair a tag to get past npm preflight.
+This is an independent write to the existing public package. Use the final main SHA and policy result, package bytes and SHA-256 digests already approved above. Use the exact retained, approved tarball by absolute path from an empty working directory outside the checkout. Never repack from `main` or publish the repository directory. Confirm the `origin` repository and recheck that the target Git tag is either **absent** or the **same signed annotated tag at the approved SHA**. Check the unpeeled and peeled remote refs (`git ls-remote` below) and verify a matching tag with the existing signing trust as above. A local or remote conflict, lightweight tag, missing matching local tag, or bad signature stops the gate; never create or repair a tag to get past npm preflight.
 
 ```bash
 tag="v$version"
@@ -327,7 +331,7 @@ else
 fi
 ```
 
-Separately inspect the registry anonymously. Set `npm_latest_before` from the approved rollout baseline, not from this lookup. A v2.0.0 rollout directly after v1.1.0 expects `1.1.0`; the historical v1.1.0 publication used `1.0.0`. A 404 at the **version endpoint** is required before the first publish attempt; the existing package and `latest` are expected to resolve.
+Separately inspect the registry anonymously. Set `npm_latest_before` to the previous release's npm version from the approved rollout baseline, not from this lookup (`1.1.0` before v2.0.0 and `1.0.0` before v1.1.0). A 404 at the **version endpoint** is required before the first publish attempt; the existing package and `latest` are expected to resolve.
 
 ```bash
 registry=https://registry.npmjs.org
@@ -361,7 +365,9 @@ npm owner ls elivibe --registry="$registry" |
   awk -v publisher="$publisher" '$1 == publisher { found = 1 } END { exit !found }'
 ```
 
-After separate approval for this account, package/version, exact tarball digest, public visibility and `latest`, serialize the publish with other maintainers. Recheck the tag state, version absence and unchanged prior `latest` immediately before the write, and rehash the tarball. The registry does not offer an atomic compare-and-set of `latest`; a competing publish means stop and inspect. Run only the approved interactive publish; no `dist-tag add`, auth bypass, or parked-workflow activation.
+After separate approval for this account, package/version, exact tarball digest, public visibility and `latest`, serialize the publish with other maintainers. Recheck the tag state, version absence and unchanged prior `latest` immediately before the write, and rehash the tarball. The registry does not offer an atomic compare-and-set of `latest`; a competing publish means stop and inspect. Authentication can expire after preparation, so re-run `npm whoami` immediately before publishing. If npm no longer authenticates, the authorized publisher must sign in interactively and run **all** pre-write gates again, including the tag, registry, digest and owner checks.
+
+In WSL or another environment without a configured browser, use `npm login --browser=false` and the `--browser=false` publish option shown below. npm prints the login or authentication URL for the operator to open manually. With npm 11.19.0, pressing Enter at the prompt to open a browser aborted login when no browser was configured. Omit the option when using npm's normal browser flow. Keep the account's interactive 2FA prompt as part of the write; do not create or use tokens that bypass 2FA. Run only the approved interactive publish; no `dist-tag add`, auth bypass, or parked-workflow activation.
 
 ```bash
 test "$(curl -q -sS -H 'Cache-Control: no-cache' -o /dev/null -w '%{http_code}' \
@@ -369,10 +375,15 @@ test "$(curl -q -sS -H 'Cache-Control: no-cache' -o /dev/null -w '%{http_code}' 
 test "$(curl -q -fsS -H 'Cache-Control: no-cache' "$registry/elivibe/latest" |
   jq -er 'select(.name == "elivibe") | .version')" = "$npm_latest_before"
 sha256sum -c "$output/approved.sha256"
-npm publish "$npm_tarball" --ignore-scripts --access public --tag latest --registry="$registry"
+(
+  publish_dir=$(mktemp -d)
+  cd "$publish_dir"
+  test "$(npm whoami --registry="$registry")" = "$publisher"
+  npm publish "$npm_tarball" --ignore-scripts --access public --tag latest --registry="$registry" --browser=false
+)
 ```
 
-If npm accepts the tarball **for processing**, record that the write was accepted. An immediate public 404 or the previous `latest` does not authorize a second publish. Wait for the public registry to serve the version, then verify it below. If it remains unavailable, leave the distribution gate open and have the maintainer check npm's publication status.
+**After an ambiguous or interrupted response, determine the registry state before any retry.** If npm accepts the tarball **for processing**, record that the write was accepted. An immediate public 404 or the previous `latest` does not authorize a second publish. Wait for the public registry to serve the version, then verify it below. If it remains unavailable, leave the distribution gate open and have the maintainer check npm's publication status.
 
 ### Verify public npm bytes and first use
 
@@ -405,27 +416,29 @@ omp plugin list --json
 
 Record any blocked first-use step rather than claiming success from the byte comparison or the isolated fixture. Only then update [installation](installation.md), [compatibility](compatibility.md) and [status](status.md) with observed results. A published npm name/version cannot be reused for different bytes. A GitHub release does not publish to npm; neither destination grants marketplace acceptance.
 
-## v2.0.0 publication checklist
+## Publication sequence
 
-- Independently review the documentation PR. After merge, verify the final `main` SHA and successful `main` push CI. Select the version on that exact history with `node dev/release-version.mjs "$sha"`; verify that it selects v2.0.0. See [protected squash merge and Git source](#protected-squash-merge-and-git-source).
+- Independently review the release PR. After merge, verify the final `main` SHA and successful `main` push CI. Select the version on that exact history with `node dev/release-version.mjs "$sha"` and verify it matches the approved version. See [protected squash merge and Git source](#protected-squash-merge-and-git-source).
 - From that SHA, [build and approve the exact archives and digests](#version-and-contents). Run the [native OMP smoke](#smoke-the-intended-distribution) and the [Codex 0.162.1 and Claude Code 2.1.291 lifecycle checks](development.md#codex-and-claude-code-package-checks) with the reviewed packages. Results on newer CLI versions are separate evidence. Confirm the copied standalone skill retains `elivibe/LICENSE`.
 - Verify [Corresponding Source](#license-and-corresponding-source) for each destination: GitHub assets identify the exact signed tag and matching source archive; the actual npm tarball ships source; the narrow Git marketplace roots are source and include the editable icon. Where source is offered separately, check exact-version access anonymously and put the directions with the download.
-- Obtain [approval for the signed tag and GitHub draft](#signed-tag-and-github-draft), then separate approval to [publish the verified GitHub draft](#publish-the-verified-github-draft). Obtain independent authorization for the [npm publication](#subsequent-npm-publications). Do not activate the parked release workflow.
-- After each approved publication, verify the public bytes and perform fresh consumer installs, invocation and removal using that destination's pins: Codex and Claude Code marketplace installs, the standalone ZIP, OMP's GitHub and offline routes, and [OMP's npm route](#verify-public-npm-bytes-and-first-use) once npm is published. Record the observed results in [status](status.md).
+- Obtain [approval for the signed tag and GitHub draft](#signed-tag-and-github-draft), then separate approval to [publish the verified GitHub draft](#publish-the-verified-github-draft). Obtain independent authorization for the [npm publication](#subsequent-npm-publications). Do not activate the parked release workflow. Installation docs pin both destinations: keep the interval from merging version-pinned docs to pushing the signed tag short, since pinned `blob/v…` links return 404 until the tag exists.
+- After GitHub publication, verify its public bytes and perform fresh consumer installs, invocation and removal using the release pins: Codex and Claude Code marketplace installs, the standalone ZIP, and OMP's GitHub and offline routes. Then publish the approved npm tarball and [verify OMP's npm route](#verify-public-npm-bytes-and-first-use). Keep the interval from GitHub publication to npm publication short, since the pinned npm install fails before the version is published there. Verify each destination before moving on; record the observed results in [status](status.md) after both.
 - After both publications, from the released source checkout check the pinned URLs in the shipped readmes and manifests and the installation guide. The loop also checks the public endpoints behind the versioned install shorthands; the fresh installs confirm the hosts actually accept those pins. Check rendered Markdown anchors separately, since URL fragments are not sent to the server.
 
   ```bash
   (
     set -euo pipefail
     shopt -s dotglob
-    grep -hEo "https://[^[:space:]<>\"')\`]*(v2\.0\.0|elivibe/(v/)?2\.0\.0)[^[:space:]<>\"')\`]*|taibenvenuti/elivibe[#@]v2\.0\.0|elivibe@2\.0\.0" \
+    : "${version:?approved released version}"
+    version_re=${version//./[.]}
+    grep -hEo "https://[^[:space:]<>\"')\`]*(v${version_re}|elivibe/(v/)?${version_re})[^[:space:]<>\"')\`]*|taibenvenuti/elivibe[#@]v${version_re}|elivibe@${version_re}" \
       README.md skills/README.md skills/*/plugin.json docs/installation.md |
       sort -u |
       while IFS= read -r ref; do
         case "$ref" in
           https://*) url=$ref ;;
-          taibenvenuti/elivibe[#@]v2.0.0) url=https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0 ;;
-          elivibe@2.0.0) url=https://registry.npmjs.org/elivibe/2.0.0 ;;
+          taibenvenuti/elivibe[#@]"v$version") url="https://github.com/taibenvenuti/elivibe/releases/tag/v$version" ;;
+          elivibe@"$version") url="https://registry.npmjs.org/elivibe/$version" ;;
           *) continue ;;
         esac
         status=$(curl -q -sSL -o /dev/null -w '%{http_code}' -- "$url")
@@ -436,4 +449,6 @@ Record any blocked first-use step rather than claiming success from the byte com
   ```
 
 - Before any vendor-directory submission, obtain separate approval and review the then-current [directory terms and source obligations](#directory-preparation--local-only). No submission or listing is implied by CLI marketplace installation.
+
+v2.0.0 followed this sequence on 2026-11-28. See [status](status.md) for the observed results.
 

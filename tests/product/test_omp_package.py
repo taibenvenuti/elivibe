@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from dev import package
+from dev import omp_smoke, package
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = json.loads((ROOT / "package.json").read_bytes())["version"]
@@ -477,3 +477,38 @@ def test_verify_rejects_altered_archive_even_with_matching_checksums(source, tmp
     sums.write_text("\n".join(lines) + "\n")
     with pytest.raises(ValueError, match="asset differs from the canonical build"):
         package.verify(output, files)
+
+
+@pytest.mark.parametrize(
+    ("line", "valid"),
+    [
+        ("# Copyright (c) 2026 Tai Benvenuti", True),
+        ("# Copyright (c) 2026-2027 Tai Benvenuti", True),
+        ("# Copyright (c) 2026-2026 Tai Benvenuti", True),
+        ("# Copyright (c) 2027-2026 Tai Benvenuti", False),
+        ("# Copyright (c) 26 Tai Benvenuti", False),
+        ("# Copyright (c) 2026-27 Tai Benvenuti", False),
+        ("# Copyright (c) 2026 Someone Else", False),
+        ("# Copyright 2026 Tai Benvenuti", False),
+    ],
+)
+def test_native_smoke_and_packager_accept_the_same_copyright_lines(
+    tmp_path, line, valid
+):
+    for name in SOURCES:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((ROOT / name).read_bytes())
+    skill = tmp_path / "skills/elivibe/SKILL.md"
+    lines = skill.read_text(encoding="utf-8").split("\n")
+    assert lines[5].startswith("# Copyright (c) ")
+    lines[5] = line
+    skill.write_text("\n".join(lines), encoding="utf-8")
+    if valid:
+        omp_smoke.payload(tmp_path)
+        package.validate_skill(skill.read_bytes())
+    else:
+        with pytest.raises(AssertionError):
+            omp_smoke.payload(tmp_path)
+        with pytest.raises(ValueError, match="invalid native skill metadata"):
+            package.validate_skill(skill.read_bytes())

@@ -37,6 +37,8 @@ CODEX_SKILL = SKILL.parent / "agents/openai.yaml"
 CODEX_POLICY = b"policy:\n  allow_implicit_invocation: false\n"
 LICENSE_ID = "GPL-3.0-only"
 LICENSE_SHA256 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+# Same rule as dev/package.py validate_skill; the sandbox mounts only this script.
+COPYRIGHT = re.compile(r"# Copyright \(c\) ([0-9]{4})(?:-([0-9]{4}))? Tai Benvenuti")
 ADAPTER = Path("adapters/omp/index.ts")
 CORE = Path("core/index.ts")
 EXPLICIT = "eliVibe explicit explanation."
@@ -664,12 +666,10 @@ def payload(root):
     assert lines[:2] == ["---", "name: elivibe"]
     assert lines[2].startswith("description: ")
     assert lines[2].removeprefix("description: ").strip()
-    assert lines[3:7] == [
-        "disable-model-invocation: true",
-        f"license: {LICENSE_ID}",
-        "# Copyright (c) 2026 Tai Benvenuti",
-        "---",
-    ]
+    assert lines[3:5] == ["disable-model-invocation: true", f"license: {LICENSE_ID}"]
+    years = COPYRIGHT.fullmatch(lines[5])
+    assert years and (years[2] is None or years[2] >= years[1]), lines[5]
+    assert lines[6] == "---"
     assert any(line.strip() for line in lines[7:])
     return manifest, files
 

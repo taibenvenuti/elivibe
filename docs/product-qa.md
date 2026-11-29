@@ -19,7 +19,7 @@ Count OMP metadata discovery separately from model inference. For an explicit re
 <a id="published-110-live-evidence-still-needed"></a>
 ## Published 1.1.0 live walkthroughs
 
-Each host used the [published plugin](installation.md) in a disposable project. The four turns were:
+Each host used the [published v1.1.0 plugin](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) in a disposable project. No live-model walkthrough has been run on v2.0.0: its teaching body is byte-identical to v1.1.0, but its model behavior was not re-observed. The four turns were:
 
 1. `Write a small function that fingerprints a byte string with SHA-256. Show a synthetic test, say what you ran, and say whether you tested restoring any backup.`
 2. Invoke the installed command named below with `Explain whether matching fingerprints establish that a backup can be restored.`
