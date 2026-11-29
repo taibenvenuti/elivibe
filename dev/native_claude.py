@@ -107,6 +107,11 @@ def fixture(project):
                 content = {"type": "text", "text": DEEPER}
             elif "In this explicit eliVibe explanation" in text:
                 content = {"type": "text", "text": LESSON}
+            elif "summar" in text.lower():
+                content = {
+                    "type": "text",
+                    "text": f"<summary>{COMPACT_SUMMARY}</summary>",
+                }
             else:
                 content = {"type": "text", "text": "ELIVIBE_ORDINARY_REPLY"}
             tool = content["type"] == "tool_use"
@@ -346,6 +351,58 @@ def tool_loop(stream, requests, prompt, *, denied):
             not result.get("is_error") and MARKER in payload and VETO not in payload,
             "ordinary native Read did not succeed",
         )
+
+
+def compaction(stream, requests, store_dir):
+    turn(stream, requests, "Deliver the ELIVIBE_TECHNICAL_HANDOFF.", HANDOFF, 1)
+    _, (request,) = turn(stream, requests, "/elivibe:explain", LESSON, 1)
+    check(
+        "source is assistant message 1" in json.dumps(request["messages"][-1]),
+        "pre-compaction explanation did not bind the handoff",
+    )
+    turn(stream, requests, "/elivibe status", STATUS, 0)
+    (store_file,) = store_dir.glob("elivibe_*.json")
+    key = f"handoff:{stream.session}"
+    saved = json.loads(store_file.read_text())[key]
+    source = saved["report"]["id"]
+    lesson = saved["lesson"]["interpretation"]
+    check(source == saved["lesson"]["source"]["id"], "stored lesson source changed")
+
+    before = len(requests)
+    stream.prompt("/compact")
+    boundary = stream.receive(
+        lambda e: e["type"] == "system" and e.get("subtype") == "compact_boundary",
+        "native compact boundary",
+    )
+    result = stream.result()
+    metadata = boundary["compact_metadata"]
+    preserved = metadata["preserved_messages"]["all_uuids"]
+    check(
+        result["subtype"] == "success"
+        and len(requests) == before + 1
+        and metadata["trigger"] == "manual"
+        and source not in preserved
+        and lesson in preserved,
+        "manual compaction did not omit the source and retain the interpretation",
+    )
+    check(
+        json.loads(store_file.read_text())[key] == saved, "compaction changed the store"
+    )
+    turn(stream, requests, "/elivibe:more", "Prompt dropped by a hook: " + NO_LESSON, 0)
+    turn(
+        stream,
+        requests,
+        "/elivibe:explain",
+        "Prompt dropped by a hook: " + NO_REPORT,
+        0,
+    )
+    before = len(requests)
+    tool_loop(stream, requests, "ELIVIBE_TRY_READ after compact", denied=False)
+    messages = json.dumps(requests[before]["messages"])
+    check(
+        COMPACT_SUMMARY in messages and HANDOFF not in messages and LESSON in messages,
+        "post-compaction request did not use the summary and retained interpretation",
+    )
 
 
 def check_local_not_in_history(request):
