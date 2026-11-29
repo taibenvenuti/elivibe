@@ -74,13 +74,24 @@ async function run($, { args, origin }, pane) {
   }
 }
 
-export function registerControls(on) {
+export function registerControls(on, continuity) {
   const pane = {};
   on("session.start", async ($, event, next) => {
     await $.command.register({ name: "elivibe", description: "Show or change eliVibe preferences for this session", argumentHint });
     return next(event);
   });
-  on("command.run", { command: "elivibe" }, async ($, event) => ({ text: await run($, event, pane), isTextDisplayOnly: true }));
+  on("command.run", { command: "elivibe" }, async ($, event) => {
+    const control = { phase: 0 };
+    continuity.run = control;
+    if (event.origin?.kind === "composer" || event.origin?.kind === "sdk") {
+      try {
+        control.session = await $.session.id();
+      } catch {
+        // Unconfirmed sessions cannot extend a saved answer.
+      }
+    }
+    return { text: await run($, event, pane), isTextDisplayOnly: true };
+  });
 
   on("ui.close", async ($, event, next) => {
     if (event.id === settingsPane) pane.draft = undefined;

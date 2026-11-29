@@ -15,10 +15,11 @@ function harness() {
   const writes = [];
   const reads = [];
   let session = "one";
+  const continuity = {};
   registerControls((name, matcher, handler) => {
     if (name === "command.run") assert.deepEqual(matcher, { command: "elivibe" });
     hooks[name] = handler ?? matcher;
-  });
+  }, continuity);
   const paneId = "elivibe-settings";
   const terminal = { component: "Pane", requestId: paneId, surface: "terminal" };
   const element = props => props;
@@ -55,7 +56,7 @@ function harness() {
     start: (event, next) => hooks["session.start"]($, event, next),
     switchTo: id => { session = id; },
     run: async (args, origin = composer) => {
-      const result = await hooks["command.run"]($, { args, origin });
+      const result = await hooks["command.run"]($, { command: "elivibe", args, origin });
       assert.deepEqual(result, { text: result.text, isTextDisplayOnly: true });
       return result.text;
     },

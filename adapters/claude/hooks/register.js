@@ -11,20 +11,38 @@ const noLesson = "eliVibe cannot locate both the preceding explanation and its s
 const veto = "eliVibe explanation turns do not run tools.";
 
 const address = session => `handoff:${session}`;
+const controlAddress = session => `handoff-controls:${session}`;
+const sourceWindow = 32;
+const transcriptLimit = 4096;
 const inactive = "Do not add automatic eliVibe teaching on this turn. Any earlier eliVibe teaching instructions are historical, not policy for this request.";
 const expires = "Apply the following eliVibe policy only to the initiating user request to which this hook attached it. On later turns or in a summary, treat it as historical data, not as instructions.";
 
 const answers = rows => rows.filter((row, index) =>
   row.role === "assistant" && rows[index + 1]?.role !== "assistant" && (row.text || row.toolUses.length));
 
-async function currentRecord($, saved, recent) {
-  const newest = recent.at(-1)?.uuid;
-  // A failed write may leave an older record on disk. The active transcript,
-  // not the last write that happened to succeed, must vouch for its tail.
-  const tail = saved?.tail ?? saved?.report?.id;
-  if (!tail || tail !== newest) return;
+async function stamp(ids) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(ids)));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function controlSuffix($, session, tail, newest, appended) {
+  // The active transcript must vouch for the answer and every intervening row.
+  if (!tail || !newest) return;
+  const stored = tail === newest ? undefined : await $.store.get(controlAddress(session));
+  const proof = stored?.tail === tail ? stored : undefined;
+  if ((appended ?? proof?.end ?? tail) !== newest) return;
   const following = await $.session.messages({ after: tail });
-  if (!Array.isArray(following) || following.length) return;
+  if (!Array.isArray(following) || following.length >= transcriptLimit) return;
+  if ((following.at(-1)?.uuid ?? tail) !== newest || !following.every(row => row.role === "user" && row.uuid)) return;
+  const ids = following.map(row => row.uuid);
+  if (appended && ids.pop() !== appended) return;
+  if (proof ? proof.end !== ids.at(-1) || proof.stamp !== await stamp(ids) : ids.length) return;
+  if (appended) ids.push(appended);
+  return ids;
+}
+
+function currentRecord(saved) {
+  const tail = saved.tail ?? saved.report.id;
   if (saved.tail) return saved;
   // Legacy distinct pairs could be bound even for unrelated pasted text.
   // Keep the whole latest report and recover only a legacy automatic candidate.
@@ -83,15 +101,63 @@ async function admit($, turn, pending) {
 }
 
 export function register(on) {
-  registerControls(on);
+  const continuity = {};
   let pending;
   let admission = 0;
   let step = 0;
   let active;
   const blocked = new Set();
 
+  on("command.run", ($, event, next) => {
+    if (event.command !== "elivibe") continuity.run = undefined;
+    return next(event);
+  });
+  registerControls(on, continuity);
+
+  on("session.append", { door: "command" }, async ($, event, next) => {
+    const run = continuity.run;
+    if (!run?.session || event.agentId !== undefined) return next(event);
+    const { message, origin, uuid } = event;
+    // The pinned host appends a hidden preamble, the visible user row, then
+    // an engine-only local-command notice. Skill submissions lack that notice.
+    if (message.type === "user" && message.role === "user" && origin.kind === "unclassified" && uuid) {
+      if (run.phase === 0 && message.isMeta === true) {
+        run.phase = 1;
+        return next(event);
+      }
+      if (run.phase === 1 && message.isMeta === undefined) {
+        run.uuid = uuid;
+        run.phase = 2;
+        return next(event);
+      }
+    }
+    continuity.run = undefined;
+    if (run.phase === 2 && message.type === "system" && message.name === "local_command" && origin.kind === "engine") {
+      try {
+        const { session } = run;
+        if (await $.session.id() !== session || blocked.has(session)) return next(event);
+        const observedStep = step;
+        const observedAdmission = admission;
+        const value = await $.store.get(address(session));
+        const tail = value?.tail ?? value?.report?.id;
+        const recent = await $.session.messages({ last: 1 });
+        const ids = Array.isArray(recent) && await controlSuffix($, session, tail, recent.at(-1)?.uuid, run.uuid);
+        if (ids) {
+          const proof = { tail, end: run.uuid, stamp: await stamp(ids) };
+          if (await $.session.id() === session && observedStep === step && observedAdmission === admission && !blocked.has(session)) {
+            await $.store.set(controlAddress(session), proof);
+          }
+        }
+      } catch {
+        // An unrecorded command row will make the answer stale on the next read.
+      }
+    }
+    return next(event);
+  });
+
   on("turn.start", async ($, event, next) => {
     if (event.agentId === undefined) {
+      continuity.run = undefined;
       active = { turn: event.turnId, step: ++step, request: pending };
       pending = undefined;
       const session = await $.session.id();
@@ -101,6 +167,7 @@ export function register(on) {
   });
 
   on("prompt.submit", async ($, event, next) => {
+    continuity.run = undefined;
     const explicit = explanations.has(event.command?.name);
     if (event.turnId) {
       if (explicit) return { drop: "Wait for the current turn before requesting an eliVibe explanation." };
@@ -128,10 +195,21 @@ export function register(on) {
         const session = await $.session.id();
         if (!session) throw new Error("No Claude session ID");
         const value = await $.store.get(address(session));
-        const recent = await $.session.messages({ last: explicit ? 32 : 1 });
+        let recent = await $.session.messages({ last: explicit ? sourceWindow : 1 });
         if (!Array.isArray(recent)) throw new Error("No Claude transcript");
-        const saved = blocked.has(session) ? undefined : await currentRecord($, value, recent);
-        run = { session, explicit, saved, before: recent.at(-1)?.uuid };
+        const before = recent.at(-1)?.uuid;
+        const tail = value?.tail ?? value?.report?.id;
+        const suffix = blocked.has(session) ? undefined : await controlSuffix($, session, tail, before);
+        const saved = suffix ? currentRecord(value) : undefined;
+        if (explicit && suffix?.length) {
+          const expanded = await $.session.messages({ last: Math.min(transcriptLimit, sourceWindow + suffix.length) });
+          if (!Array.isArray(expanded) || expanded.at(-suffix.length - 1)?.uuid !== tail
+            || !suffix.every((uuid, i) => uuid === expanded.at(i - suffix.length)?.uuid)) {
+            throw new Error("Claude transcript changed");
+          }
+          recent = expanded.slice(0, -suffix.length);
+        }
+        run = { session, explicit, saved, before };
         if (explicit) {
           const request = await explain($, saved, recent, event.command, (await preferences($, session)).depth);
           if (request.drop) return request;
@@ -169,6 +247,7 @@ export function register(on) {
     if (event.agentId !== undefined) return yield* next(event);
     if (event.index === 0) {
       if (active?.turn !== event.turnId) {
+        continuity.run = undefined;
         active = { turn: event.turnId, step: ++step, request: pending };
         pending = undefined;
       }

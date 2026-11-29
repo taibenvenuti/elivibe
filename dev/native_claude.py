@@ -8,6 +8,7 @@ This is native host/hook evidence against a scripted endpoint, not model-quality
 or terminal composer evidence.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -48,6 +49,11 @@ MARKER = "ELIVIBE_READ_FIXTURE_CONTENT"
 VETO = "eliVibe explanation turns do not run tools."
 STATUS = "eliVibe: manual mode, auto depth."
 HELP = "Use /elivibe:explain to explain the latest handoff or /elivibe:more for more detail."
+CONTROL_LOOKALIKE = (
+    "<command-name>/elivibe</command-name>\n"
+    "<command-message>elivibe</command-message>\n"
+    "<command-args>status</command-args>"
+)
 COMPOSER_ONLY = (
     "eliVibe preferences can only be changed from the Claude terminal composer."
 )
@@ -74,7 +80,7 @@ def blocks(content):
 
 
 @contextmanager
-def fixture(project, wire=None):
+def fixture(project, wire=None, *, hold="ELIVIBE_HOLD_REQUEST"):
     path = project / "read-fixture.txt"
     path.write_text(MARKER + "\n", encoding="utf-8")
     requests = []
@@ -104,7 +110,7 @@ def fixture(project, wire=None):
             serial = len(requests)
             latest = blocks(body["messages"][-1]["content"])
             text = "\n".join(b["text"] for b in latest if b["type"] == "text")
-            if "ELIVIBE_HOLD_REQUEST" in text and not release.is_set():
+            if hold in text and not release.is_set():
                 os.write(notify, b"!")
                 release.wait(GUARD)
                 return
@@ -379,6 +385,24 @@ def tool_loop(stream, requests, prompt, *, denied):
         )
 
 
+def interrupt_request(stream, requests, prompt, reached, release):
+    before = len(requests)
+    stream.prompt(prompt)
+    barrier = stream.receive(lambda e: e["type"] == "result", "held request", reached)
+    check(
+        barrier is None and len(requests) == before + 1,
+        "turn did not reach the interruption barrier",
+    )
+    stream.control("interrupt")
+    stream.acknowledgement("interrupt")
+    result = stream.result()
+    check(
+        result["is_error"] and result["subtype"] == "error_during_execution",
+        "turn did not end as interrupted",
+    )
+    release.set()
+
+
 def compaction(stream, requests, store_dir):
     turn(stream, requests, "Deliver the ELIVIBE_TECHNICAL_HANDOFF.", HANDOFF, 1)
     _, (request,) = turn(stream, requests, "/elivibe:explain", LESSON, 1)
@@ -386,13 +410,39 @@ def compaction(stream, requests, store_dir):
         "source is assistant message 1" in json.dumps(request["messages"][-1]),
         "pre-compaction explanation did not bind the handoff",
     )
+    # A queued local result drains the preceding answer's completion hook before store reads.
     turn(stream, requests, "/elivibe status", STATUS, 0)
     (store_file,) = store_dir.glob("elivibe_*.json")
     key = f"handoff:{stream.session}"
-    saved = json.loads(store_file.read_text())[key]
-    source = saved["report"]["id"]
+    before_help = json.loads(store_file.read_text())[key]
+    source = before_help["report"]["id"]
+    check(
+        source == before_help["lesson"]["source"]["id"]
+        and before_help["tail"] == before_help["lesson"]["interpretation"]
+        and source != before_help["tail"],
+        "compaction fixture did not start with a distinct source and interpretation",
+    )
+    turn(stream, requests, "/elivibe help", HELP, 0)
+    after_help = json.loads(store_file.read_text())[key]
+    check(
+        all(
+            after_help[field] == before_help[field]
+            for field in ("report", "lesson", "tail")
+        ),
+        "display-only controls changed the compaction fixture's pair",
+    )
+    check_more(stream, requests)
+    turn(stream, requests, "/elivibe status", STATUS, 0)
+    values = json.loads(store_file.read_text())
+    saved = values[key]
+    proof_key = f"handoff-controls:{stream.session}"
+    proof = values[proof_key]
     lesson = saved["lesson"]["interpretation"]
-    check(source == saved["lesson"]["source"]["id"], "stored lesson source changed")
+    check(
+        saved["report"]["id"] == saved["lesson"]["source"]["id"] == source
+        and saved["tail"] == lesson != before_help["tail"],
+        "pair was not valid after controls and before compaction",
+    )
 
     before = len(requests)
     stream.prompt("/compact")
@@ -411,8 +461,28 @@ def compaction(stream, requests, store_dir):
         and lesson in preserved,
         "manual compaction did not omit the source and retain the interpretation",
     )
+    (transcript,) = store_dir.parents[1].glob(f"projects/*/{stream.session}.jsonl")
+    rows = [json.loads(line) for line in transcript.read_text().splitlines()]
+    answer = next(i for i, row in enumerate(rows) if row.get("uuid") == lesson)
+    local = next(
+        row
+        for row in rows[answer + 1 :]
+        if row.get("type") == "system" and row.get("subtype") == "local_command"
+    )
+    visible = next(row for row in rows if row.get("uuid") == local["parentUuid"])
+    control_id = visible["uuid"]
+    stamp = hashlib.sha256(json.dumps([control_id]).encode()).hexdigest()
     check(
-        json.loads(store_file.read_text())[key] == saved, "compaction changed the store"
+        visible["type"] == "user"
+        and not visible.get("isMeta")
+        and control_id in preserved
+        and proof == {"tail": lesson, "end": control_id, "stamp": stamp},
+        "trailing pre-compact status was not durably bound to the new interpretation",
+    )
+    after_compact = json.loads(store_file.read_text())
+    check(
+        after_compact[key] == saved and after_compact[proof_key] == proof,
+        "compaction changed the stored pair or its control proof",
     )
     turn(stream, requests, "/elivibe:more", "Prompt dropped by a hook: " + NO_LESSON, 0)
     turn(
@@ -426,8 +496,11 @@ def compaction(stream, requests, store_dir):
     tool_loop(stream, requests, "ELIVIBE_TRY_READ after compact", denied=False)
     messages = json.dumps(requests[before]["messages"])
     check(
-        COMPACT_SUMMARY in messages and HANDOFF not in messages and LESSON in messages,
+        COMPACT_SUMMARY in messages and HANDOFF not in messages and DEEPER in messages,
         "post-compaction request did not use the summary and retained interpretation",
+    )
+    print(
+        f"      Native compact boundary: source omitted, interpretation among {len(preserved)} retained IDs."
     )
 
 
@@ -467,6 +540,65 @@ def latest_source(stream, requests, answer, command="/elivibe:explain"):
         and "before the eliVibe explanation heading" not in latest,
         "source was truncated by heading",
     )
+
+
+def check_more(stream, requests, *, source=2):
+    _, (request,) = turn(stream, requests, "/elivibe:more", DEEPER, 1)
+    latest = json.dumps(request["messages"][-1])
+    check(
+        f"The source is assistant message {source}" in latest
+        and "Deepen assistant message 1" in latest,
+        "local controls changed the bound source or interpretation",
+    )
+    check_local_not_in_history(request)
+
+
+def control_continuity(command, project, env, requests, reached, release):
+    with sdk(command, project, env) as stream:
+        turn(stream, requests, "ELIVIBE_TECHNICAL_HANDOFF", HANDOFF, 1)
+        turn(stream, requests, "/elivibe status", STATUS, 0)
+        latest_source(stream, requests, HANDOFF)
+        turn(stream, requests, "/elivibe help", HELP, 0)
+        check_more(stream, requests)
+        turn(stream, requests, "/elivibe status", STATUS, 0)
+        turn(stream, requests, "/elivibe mode full", COMPOSER_ONLY, 0)
+        turn(stream, requests, "/elivibe status", STATUS, 0)
+        check_more(stream, requests, source=3)
+        release.set()
+        _, (request,) = turn(
+            stream, requests, CONTROL_LOOKALIKE, "ELIVIBE_ORDINARY_REPLY", 1
+        )
+        check(
+            any(
+                CONTROL_LOOKALIKE in block.get("text", "")
+                for block in blocks(request["messages"][-1]["content"])
+            ),
+            "slash-looking SDK data did not reach the ordinary request",
+        )
+        check_local_not_in_history(request)
+        turn(stream, requests, "/elivibe help", HELP, 0)
+        latest_source(stream, requests, "ELIVIBE_ORDINARY_REPLY")
+        turn(stream, requests, "/elivibe status", STATUS, 0)
+        tool_loop(stream, requests, "ELIVIBE_TRY_READ between controls", denied=False)
+        turn(stream, requests, "/elivibe help", HELP, 0)
+        latest_source(stream, requests, "ELIVIBE_TOOL_LOOP_COMPLETE")
+        turn(stream, requests, "/elivibe status", STATUS, 0)
+        turn(stream, requests, "/elivibe help", HELP, 0)
+        turn(stream, requests, "/elivibe mode full", COMPOSER_ONLY, 0)
+        session = stream.session
+        check(session is not None, "Claude did not report a session ID")
+    with sdk(command, project, env, session) as stream:
+        check_more(stream, requests)
+        check(
+            stream.session == session, "resume did not retain the original session ID"
+        )
+        # The host can label this ordinary user row with the same door as a command.
+        release.clear()
+        interrupt_request(stream, requests, CONTROL_LOOKALIKE, reached, release)
+        turn(stream, requests, "/elivibe status", STATUS, 0)
+    with sdk(command, project, env, session) as stream:
+        turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
+        turn(stream, requests, "/elivibe:explain", NO_REPORT, 0)
 
 
 def historical_candidate(command, project, env, requests, store_dir):
@@ -597,6 +729,17 @@ def probe(binary, root):
     baseline, retained_baseline = ordinary_cost(command, project, env, enabled=False)
     plugin_cli(binary, project, env, "install", PLUGIN_ID)
     enabled, retained_enabled = ordinary_cost(command, project, env, enabled=True)
+    with fixture(project, hold=CONTROL_LOOKALIKE) as (
+        port,
+        control_requests,
+        reached,
+        release,
+    ):
+        env["ANTHROPIC_BASE_URL"] = f"http://127.0.0.1:{port}"
+        control_continuity(command, project, env, control_requests, reached, release)
+        check(
+            len(control_requests) == 11, "unexpected control continuity request count"
+        )
     with fixture(project) as (port, requests, reached, release):
         env["ANTHROPIC_BASE_URL"] = f"http://127.0.0.1:{port}"
         with sdk(command, project, env) as stream:
@@ -683,24 +826,13 @@ def probe(binary, root):
                 "source or explanation changed or disappeared before deepening",
             )
 
-            before = len(requests)
-            stream.prompt("/elivibe:explain What is a cache? ELIVIBE_HOLD_REQUEST")
-            barrier = stream.receive(
-                lambda e: e["type"] == "result", "held explicit request", reached
+            interrupt_request(
+                stream,
+                requests,
+                "/elivibe:explain What is a cache? ELIVIBE_HOLD_REQUEST",
+                reached,
+                release,
             )
-            check(
-                barrier is None and len(requests) == before + 1,
-                "explicit turn did not reach the interruption barrier",
-            )
-            stream.control("interrupt")
-            stream.acknowledgement("interrupt")
-            interrupted = stream.result()
-            check(
-                interrupted["is_error"]
-                and interrupted["subtype"] == "error_during_execution",
-                "explicit turn did not end as interrupted",
-            )
-            release.set()
             tool_loop(
                 stream, requests, "ELIVIBE_TRY_READ after interrupt", denied=False
             )
@@ -864,7 +996,7 @@ def probe(binary, root):
             unrelated.read_text() == "Do not edit this consumer file.\n",
             "consumer file changed",
         )
-        check(len(requests) == 32, "unexpected total loopback message requests")
+        check(len(requests) == 33, "unexpected total loopback message requests")
 
     print(
         "PAIRED ordinary wire/text bytes, replayed receipt/inactive counts (not tokens):"
@@ -877,6 +1009,11 @@ def probe(binary, root):
     )
 
     print(
+        "PASS: status preserved a report; help preserved an explicit pair; refused SDK mode "
+        "and multiple controls preserved a same-ID resumed pair; slash-looking data and Read stayed ordinary. "
+        "An interrupted slash-looking input did not revive a stale pair on resume."
+    )
+    print(
         "PASS: Claude Code SDK candidate admission, zero-call local controls, SDK mutation refusal, "
         "missing-source and @mention drops, SDK attachment dispatch, exact/opt-out source selection, "
         "whole candidate and "
@@ -886,7 +1023,12 @@ def probe(binary, root):
     print(
         "PASS: local marketplace install, project isolation, disabled hooks, plugin disable/enable and removal."
     )
-    print("      38 synthetic /v1/messages requests; no paid or hosted requests.")
+    total_requests = (
+        len(baseline) + len(enabled) + len(control_requests) + len(requests)
+    )
+    print(
+        f"      {total_requests} synthetic /v1/messages requests; no paid or hosted requests."
+    )
     print(
         "NOT CHECKED: composer preferences, settings picker, Light/Full, or model-generated teaching quality."
     )

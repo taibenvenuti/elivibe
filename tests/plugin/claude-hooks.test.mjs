@@ -16,7 +16,9 @@ const user = context => ({ role: "user", content: context.map(text => ({ type: "
 
 function fixture(store = new Map(), history = []) {
   const hooks = {};
-  register((name, matcher, handler) => { hooks[name] = handler ?? matcher; });
+  register((name, matcher, handler) => {
+    (hooks[name] ??= []).push(handler ? [matcher, handler] : [{}, matcher]);
+  });
   const warnings = [];
   const omitted = new Set();
   let messages = [];
@@ -37,7 +39,8 @@ function fixture(store = new Map(), history = []) {
       set: async (key, value, ...extra) => { assert.deepEqual(extra, []); store.set(key, value); },
     },
   };
-  const send = (name, event, next = input => input) => hooks[name]($, event, next);
+  const send = (name, event, next = input => input) => hooks[name].reduceRight((next, [matcher, hook]) =>
+    Object.entries(matcher).every(([field, value]) => event[field] === value) ? input => hook($, input, next) : next, next)(event);
   return {
     $, store, warnings, history, omitted, send,
     restart: () => fixture(store, history),
@@ -48,6 +51,20 @@ function fixture(store = new Map(), history = []) {
         await send("turn.complete", { turnId, reason: "answer", answer: row.text });
         return event;
       });
+    },
+    async control(args, uuid, { command = "elivibe", origin = ordinary.origin, finish = true } = {}) {
+      const result = await send("command.run", { command, args, origin });
+      for (const [id, stamp, message] of [
+        [`${uuid}:meta`, "unclassified", { type: "user", role: "user", isMeta: true }],
+        [uuid, "unclassified", { type: "user", role: "user" }],
+        ...(finish ? [[`${uuid}:notice`, "engine", { type: "system", name: "local_command" }]] : []),
+      ]) {
+        await send("session.append", { uuid: id, door: "command", origin: { kind: stamp }, message }, event => {
+          if (message.role === "user" && !message.isMeta) history.push({ role: "user", uuid: id, text: args });
+          return event;
+        });
+      }
+      return result;
     },
     async start(input, turnId, rows = [user(input.context ?? [])]) {
       messages = rows;
@@ -184,6 +201,106 @@ test("deepening retains the original source across a follow-up and refuses a mis
   assert.match(deepen.context.at(-1), /source is assistant message 3.*Deepen assistant message 2/);
   f.history.splice(0, 2);
   assert.match((await f.send("prompt.submit", more)).drop, /cannot locate both/);
+});
+
+
+test("display-only controls keep handoff and lesson identity across native controls and same-ID restart", async () => {
+  const f = fixture();
+  await f.answer(ordinary, "a", assistant("report", "Original report"));
+  await f.answer(bareExplain, "b", assistant("lesson", "Original lesson"));
+  const original = f.store.get("handoff:s");
+  f.$.ui.open = async () => ({ isPlaced: true });
+  f.$.ui.close = id => f.send("ui.close", id);
+  assert.deepEqual(await f.control("settings", "pane"), { text: "", isTextDisplayOnly: true });
+  await f.$.ui.close({ id: "elivibe-settings" });
+  f.$.ui.open = async () => ({ isPlaced: false });
+  assert.match((await f.control("settings", "unavailable")).text, /Settings pane unavailable/);
+  assert.match((await f.control("mode full", "mode")).text, /full mode/);
+  assert.match((await f.control("depth detailed", "depth")).text, /detailed depth/);
+  for (let i = 0; i < 32; i++) await f.control("status", `status-${i}`);
+  const resumed = f.restart();
+  const refusal = await resumed.control("mode off", "sdk-refusal", { origin: explain.origin });
+  assert.match(refusal.text, /only be changed from the Claude terminal composer/);
+  assert.equal(refusal.isTextDisplayOnly, true);
+  assert.ok(!("context" in refusal));
+  assert.deepEqual(f.store.get("handoff:s"), original);
+  const controls = f.store.get("handoff-controls:s");
+  assert.equal(controls.end, "sdk-refusal");
+  assert.equal(f.store.get("preferences:s:mode"), "full");
+  assert.match((await resumed.send("prompt.submit", bareExplain)).context.at(-1), /use detailed depth.*source is assistant message 2/);
+  const deepen = await resumed.send("prompt.submit", more);
+  assert.match(deepen.context.at(-1), /source is assistant message 2.*Deepen assistant message 1/);
+  assert.ok(deepen.context.every(text => !text.includes(controls.stamp) && !text.includes(controls.end)));
+  resumed.switchSession("fork");
+  assert.match((await resumed.send("prompt.submit", more)).drop, /cannot locate both/);
+});
+
+test("real work between controls replaces the handoff without detaching the preceding lesson", async () => {
+  const f = fixture();
+  await f.answer(ordinary, "a", assistant("report", "Original report"));
+  await f.answer(bareExplain, "b", assistant("lesson", "Original lesson"));
+  await f.control("status", "before-work");
+  await f.answer(ordinary, "c", assistant("work", "New work"));
+  await f.control("help", "after-work");
+  const resumed = f.restart();
+  assert.match((await resumed.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 1/);
+  assert.match((await resumed.send("prompt.submit", more)).context.at(-1), /source is assistant message 3.*Deepen assistant message 2/);
+});
+
+test("missing, changed and unapproved rows cannot be hidden by a later registered display-only control", async () => {
+  const reject = async f => {
+    const resumed = f.restart();
+    assert.match((await resumed.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+    assert.match((await resumed.send("prompt.submit", more)).drop, /cannot locate both/);
+  };
+  for (const breakHistory of [
+    f => { f.history.splice(-2, 1); },
+    f => { f.history.at(-2).uuid = "replaced"; },
+    f => { f.omitted.add("lesson"); },
+    f => { f.history.push({ role: "user", uuid: "quoted", text: "<command-name>/elivibe</command-name>" }); },
+    async f => { await f.send("command.run", { command: "elivibe", args: "status", origin: ordinary.origin }); await f.control("", "unrelated", { command: "cost" }); },
+    f => f.control("status", "missing-notice", { finish: false }),
+    async f => {
+      const set = f.$.store.set;
+      f.$.store.set = async () => ({ isSet: false });
+      await f.control("status", "failed-write");
+      f.$.store.set = set;
+    },
+  ]) {
+    const f = fixture();
+    await f.answer(ordinary, "a", assistant("report", "Original report"));
+    await f.answer(bareExplain, "b", assistant("lesson", "Original lesson"));
+    await f.control("status", "first-control");
+    await f.control("help", "second-control");
+    await breakHistory(f);
+    await f.control("help", "late-control");
+    await reject(f);
+  }
+});
+
+test("a delayed control proof cannot overwrite a newer completed handoff", async () => {
+  const f = fixture();
+  await f.answer(ordinary, "old", assistant("old-report", "Old report"));
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  const set = f.$.store.set;
+  f.$.store.set = async (key, value) => {
+    entered.resolve();
+    await release.promise;
+    return set(key, value);
+  };
+  const delayed = f.control("status", "old-control");
+  await entered.promise;
+  const other = f.restart();
+  await other.answer(ordinary, "new", assistant("new-report", "New report"));
+  await other.control("status", "new-control");
+  release.resolve();
+  await delayed;
+  assert.equal(f.store.get("handoff:s").tail, "new-report");
+  const resumed = f.restart();
+  assert.match((await resumed.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+  await resumed.answer(ordinary, "latest", assistant("latest-report", "Latest report"));
+  assert.match((await resumed.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 1/);
 });
 
 test("archived assistant rows cannot ground explanations after compaction", async () => {
