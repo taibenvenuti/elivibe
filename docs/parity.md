@@ -2,7 +2,7 @@
 
 **Published: [v2.0.0](status.md). Unreleased: [PR #13](https://github.com/taibenvenuti/elivibe/pull/13) and this candidate work.** [ADR 0008](../design/adr/0008-capability-based-integrations.md) sets the current goal: cover more surfaces and use the richest verified native capabilities on each, without requiring feature parity. This page is the feature-level record for the three tested CLI integrations. [Compatibility](compatibility.md) records published routes; [the roadmap](harness-roadmap.md) covers unverified surfaces.
 
-**Review status:** the independent re-review of [`bf4f905`](https://github.com/taibenvenuti/elivibe/commit/bf4f905c12cf68468bd324fee8c3bfae35a181a1) closed both original high findings and returned **approve subject to a bounded correction**. Only [Claude source freshness across eliVibe's local controls](review-corrections.md#independent-re-review-local-controls-and-source-freshness) is submitted for independent verification. The earlier [`ee3b153`](https://github.com/taibenvenuti/elivibe/commit/ee3b1532a32c065ad9c88d368fe08ef666817268) rejection and its evidence remain in the ledger.
+**Review status:** independent verification of [`4a322885`](https://github.com/taibenvenuti/elivibe/commit/4a322885e45913629b52b991ee8c61d35a2c1bd3) closed [CTRL-1](review-corrections.md#independent-re-review-local-controls-and-source-freshness) and returned **A — approve for version preparation**. Both original high findings and the other accepted dispositions remain closed. The earlier rejection and bounded correction evidence are retained. This approves engineering behavior, not merge or publication.
 
 ## Current feature matrix
 

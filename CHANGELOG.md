@@ -1,17 +1,21 @@
 # Changelog
 
-## Unreleased — host-specific integrations
+## v3.0.0 — prepared for release
+
+These notes describe the v3.0.0 candidate, not publication. [v2.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) remains the published release pending separate publication of each v3.0.0 distribution.
 
 - **Breaking for packaged Codex and Claude Code users:** use `$elivibe:explain` or `/elivibe:explain` instead of the qualified `elivibe:elivibe` action. `more` requests a deeper explanation. Standalone skill and OMP commands keep their names; install one route per host.
-- Claude Code adds local controls and optional in-turn teaching when its native mod is admitted. A new fork does not inherit preferences or a bound explanation source. Codex remains prompt-only: `more` cannot certify source identity or prevent tools. See [compatibility](docs/compatibility.md) and [migration](docs/installation.md).
+- Claude Code adds local controls, source binding, optional in-turn teaching, and a veto on covered tool calls during explicit turns when the host admits its native mod. Same-session resume restores preferences; a new fork does not inherit preferences or a bound explanation source. Without admission, only the host-exposed explicit skills remain. Codex stays prompt-only: `more` cannot certify source identity or prevent tools.
 - Native OMP and Claude deepening no longer treats a Markdown heading as evidence of where a lesson began. After a Light/Full handoff, `more` can discuss the entire answer, including caveats after a heading, without claiming a distinct lesson was generated. Separately identified explicit explanations still refer back to their source.
+- Teaching stays inline in the ordinary host conversation, without a separate model or account. See the [capability matrix](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/parity.md#current-feature-matrix) and [context and privacy notes](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md#does-elivibe-use-more-context).
+- [Migration and rollback](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#migrate-from-v200): record your current source and scope, remove the old registration or skill copy, and install one target version. Keep the previous verified source for rollback. On v2.0.0, restore the old packaged invocation names.
 
 ## [v2.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) — 2026-11-28
 
 - eliVibe is free and open source. Current source and releases from v2.0.0 are GPL-3.0-only. Published v0.1.0, v1.0.0, and v1.1.0 remain MIT-licensed.
 - When distributing covered work, comply with the GPL, including preserving notices and making Corresponding Source available as required. Keep `elivibe/LICENSE` with a copied skill.
 - Personal, educational, internal and commercial use remain permitted. Internal use alone does not require publishing modifications. The installation routes and commands remain the same; use the new version pin.
-- No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](docs/privacy.md#licensing-frontmatter).
+- No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model in v2.0.0](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md).
 - Refreshed the documentation to explain eliVibe's role as a learning companion, how to get started, and what the available evidence supports.
 
 ## [v1.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) — 2026-11-28
@@ -28,16 +32,16 @@ The standalone ZIP now ships Codex's explicit-only policy alongside the teaching
 
 **Tested scope:** Linux x64 CLI: Codex 0.162.1, Claude Code 2.1.291, and OMP 19.2.1. Real host runs with scripted replies exercised invocation and follow-up, not live-provider compatibility or explanation quality. No desktop, IDE, web, or mobile support is asserted, and no official vendor directory listing is included.
 
-[npm 1.1.0](https://www.npmjs.com/package/elivibe/v/1.1.0) · [Installation and removal](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/installation.md) · [Tested paths and limits](https://github.com/taibenvenuti/elivibe/blob/main/docs/compatibility.md) · [Release status and evidence](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md)
+[npm 1.1.0](https://www.npmjs.com/package/elivibe/v/1.1.0) · [Installation and removal](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/installation.md) · [Tested paths and limits](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/compatibility.md) · [Release status and evidence](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/docs/status.md)
 
 ## [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0) — 2026-11-27
 
-- **Breaking:** The ordinary conversation replaces v0.1.0's report-only routes. Manual and Light no longer use isolated requests; the host model can receive more than the report. Old route grants do not carry over. See [privacy and disclosure](docs/privacy.md).
+- **Breaking:** The ordinary conversation replaces v0.1.0's report-only routes. Manual and Light no longer use isolated requests; the host model can receive more than the report. Old route grants do not carry over. See [privacy and disclosure](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/privacy.md).
 - Manual explanations, focused questions, and `/elivibe more` use the active OMP conversation. Manual stays the default; explicit explanations also work in Off and Full.
 - Light and Full guide the ordinary task response, with no separate judgment or explanation transport. Light teaches selectively when a meaningful gap warrants it. Full asks for teaching with meaningful technical handoffs. The selected depth applies in both; neither replaces the report.
-- Depth is `auto`, `brief`, or `detailed`; `adaptive` still means `auto`. The adapter's `model`, `judge`, `consent`, and `judge-consent` controls now show a migration notice. See [moving from a v0.1.0 linked install](docs/installation.md#move-from-a-v010-linked-install).
+- Depth is `auto`, `brief`, or `detailed`; `adaptive` still means `auto`. The adapter's `model`, `judge`, `consent`, and `judge-consent` controls now show a migration notice. See [moving from a v0.1.0 linked install](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md#move-from-a-v010-linked-install).
 - The same regular `skills/elivibe/SKILL.md` supplies explicit portable use and native teaching guidance. The standalone skill is not advertised for automatic model invocation.
-- Published the standalone ZIP, offline native OMP archive, and checksums. [Install from the verified GitHub tag, npm version, or a release archive](docs/installation.md).
+- Published the standalone ZIP, offline native OMP archive, and checksums. [Install from the verified GitHub tag, npm version, or a release archive](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md).
 
 ## [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0)
 

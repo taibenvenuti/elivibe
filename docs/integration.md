@@ -52,7 +52,7 @@ The skill asks the model not to use tools just to explain. It adds neither permi
 | Codex CLI | `$elivibe:explain [question]` and `$elivibe:more` are two explicit skills. | Uses available conversation context, not native report binding. No hooks, automatic teaching, persisted preferences or deterministic veto. The separate hook experiment is not part of the plugin. |
 | Claude Code CLI | `/elivibe:explain [question]` and `/elivibe:more`; when admitted, the runtime mod adds local terminal settings, automatic guidance, retained source binding and an explicit-turn veto for covered host calls. | Skill discovery is not evidence of mod admission. Native policy may leave only the skills. Resume and fork are different: same-session settings restoration was observed, while forks start fresh and do not bind the parent report or lesson. The veto is not a sandbox. |
 
-See [candidate installation and lifecycle](installation.md#unreleased-candidate) for the breaking packaged names, native trust and rollback. The [development ledger](parity.md) keeps the pinned versions, observations and unresolved host boundaries; a synthetic reply, a real picker and a live model run answer different questions.
+See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged names. The [development ledger](parity.md) keeps the pinned versions, observations and unresolved host boundaries; a synthetic reply, a real picker and a live model run answer different questions.
 
 ## Adding another host
 

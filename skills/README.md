@@ -2,10 +2,10 @@
 
 **Build with AI. Understand what you build.** eliVibe is an open-source learning companion for AI coding agents. It explains how the parts fit together, why a change matters, and what the available evidence does not establish. It leaves the original report intact and does not verify the work.
 
-`elivibe/SKILL.md` is the canonical standalone skill. Use the skill explicitly after a technical handoff. The host handles the explanation as an ordinary turn using its normal processing and settings; the standalone skill does not enforce tool isolation.
+`elivibe/SKILL.md` is the canonical standalone skill. Use the skill explicitly after a technical handoff. The host handles the explanation as an ordinary turn using its normal processing and settings; the standalone skill does not bind a handoff or enforce tool isolation. If the relevant evidence is missing or unclear, supply a short, non-sensitive excerpt.
 
 The [v2.0.0 tag](https://github.com/taibenvenuti/elivibe/tree/v2.0.0/skills) also used this directory as the native Codex and Claude Code plugin root. Those tagged plugins used `$elivibe:elivibe` and `/elivibe:elivibe`, respectively.
 
-See the published v2.0.0 [quickstart](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/README.md#try-it), [standalone installation guide](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#standalone-skill), and [privacy notes](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md). For development, use `docs/installation.md` from the exact reviewed source checkout instead of mixing tagged and candidate files.
+For v3.0.0, see the [quickstart](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/README.md#try-it), [standalone installation and rollback](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#standalone-skill), [capabilities by host](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/parity.md#current-feature-matrix), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md). Use those distribution pins only after publication; until then, use the [published v2.0.0 standalone instructions](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#standalone-skill). Install one copy per host.
 
 Copyright (c) 2026 Tai Benvenuti. This copy and releases from v2.0.0 are [GPL-3.0-only](LICENSE). The v0.1.0, v1.0.0, and v1.1.0 releases remain MIT-licensed.

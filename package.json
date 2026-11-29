@@ -1,6 +1,6 @@
 {
   "name": "elivibe",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Learn while building with AI. An Oh My Pi extension for evidence-aware conceptual explanations of coding handoffs.",
   "license": "GPL-3.0-only",
   "keywords": ["agent-skills", "oh-my-pi", "coding-agents", "developer-education", "explanation"],
