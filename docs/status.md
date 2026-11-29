@@ -4,7 +4,7 @@
 
 No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter).
 
-**Unreleased development uses [capability-based integration](../design/adr/0008-capability-based-integrations.md).** Aim for broad coverage and the richest verified native capabilities on each surface, not identical behavior across hosts. The [compatibility matrix](compatibility.md) is the support record; the [harness roadmap](harness-roadmap.md) is a research backlog. Nothing here changes published v2.0.0 or the [contribution policy](../CONTRIBUTING.md#licensing-contributions).
+**Unreleased development uses [capability-based integration](../design/adr/0008-capability-based-integrations.md).** The [feature matrix](parity.md#current-feature-matrix) records what the candidate supports; [compatibility](compatibility.md) records released routes, and the [harness roadmap](harness-roadmap.md) lists research leads. Nothing here changes published v2.0.0 or the [contribution policy](../CONTRIBUTING.md#licensing-contributions).
 
 ## Unreleased candidate and distribution boundaries
 

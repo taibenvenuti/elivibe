@@ -38,10 +38,10 @@ for (const host of ["claude", "codex"]) {
         ? "\nDeepen the preceding eliVibe explanation using its original technical handoff. Use the requested focus only if the conversation makes that pair identifiable. Do not substitute a newer unrelated reply, a summary, or the explanation itself for the handoff. If either message is unavailable or the pairing is ambiguous, ask for the missing context instead of answering as if this were `explain`.\n"
         : "\nExplain the handoff the reader identifies, or the latest clearly applicable ordinary technical handoff if none is named. An earlier eliVibe explanation is not a handoff. If no applicable report is identifiable, ask for it unless the reader supplied a self-contained conceptual question; answer that as general background.\n"
       : action === "more"
-        ? "\nDeepen the preceding eliVibe explanation using its original technical handoff. If either is unavailable or the source is ambiguous, say so and ask the reader for the missing context.\n"
+        ? "\nIf the native hook identifies a whole automatic candidate handoff, deepen that whole account while preserving its evidence, caveats, and uncertainty. Do not assume a separate lesson or infer its boundaries. Otherwise deepen the preceding eliVibe explanation using its original technical handoff only when both are identifiable. If not, ask for the missing context.\n"
         : "";
     const skill = `${plugin}/skills/${action}`;
-    generated(`${skill}/SKILL.md`, `---\n${description}\n# Generated from skills/elivibe/SKILL.md.\n---\n${methodology}${intent}`);
+    generated(`${skill}/SKILL.md`, `---\n${description}\n---\n${methodology}${intent}`);
     if (host === "codex") generated(`${skill}/agents/openai.yaml`, read("skills/elivibe/agents/openai.yaml"));
   }
 }

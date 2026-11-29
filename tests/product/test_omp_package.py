@@ -5,11 +5,13 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -94,6 +96,52 @@ def commit(root):
     return git(root, "rev-parse", "HEAD")
 
 
+def assert_readme_links(readme, members):
+    for match in re.finditer(r"\[[^\]]+\]\(([^\s)]+)\)", readme.decode("utf-8")):
+        target = match[1]
+        link = urlsplit(target)
+        path = unquote(link.path)
+        if link.scheme == "https":
+            if link.netloc == "github.com" and path.startswith(
+                ("/taibenvenuti/elivibe/blob/", "/taibenvenuti/elivibe/tree/")
+            ):
+                assert re.match(
+                    r"^/taibenvenuti/elivibe/(?:blob|tree)/(?:v\d+\.\d+\.\d+|[0-9a-f]{40})/",
+                    path,
+                ), f"Unpinned source link: {target}"
+        else:
+            assert (
+                not link.scheme
+                and not link.netloc
+                and not link.fragment
+                and path in members
+            ), f"Unshipped README link: {target}"
+
+
+@pytest.mark.parametrize(
+    ("target", "error"),
+    [
+        ("docs/missing.md", "Unshipped README link"),
+        ("README.md#absent", "Unshipped README link"),
+        (
+            "https://github.com/taibenvenuti/elivibe/blob/main/docs/install.md",
+            "Unpinned source link",
+        ),
+    ],
+)
+def test_package_readme_link_negative_controls(target, error):
+    with pytest.raises(AssertionError, match=error):
+        assert_readme_links(f"[instructions]({target})".encode(), {"README.md"})
+
+
+def test_host_and_standalone_source_readme_links(source):
+    root, sha = source
+    for directory in (CODEX_ROOT, CLAUDE_ROOT, "skills"):
+        readme = git(root, "show", f"{sha}:{directory}/README.md").encode()
+        members = git(root, "ls-tree", "-r", "--name-only", f"{sha}:{directory}")
+        assert_readme_links(readme, members.splitlines())
+
+
 @pytest.fixture
 def source(tmp_path):
     root = tmp_path / "source"
@@ -175,10 +223,15 @@ def test_package_round_trip(source, tmp_path):
         assert license_text == (ROOT / "LICENSE").read_bytes()
         assert archive.read("elivibe/LICENSE") == license_text
         assert archive.read("README.md") == (ROOT / "README.md").read_bytes()
+        assert_readme_links(archive.read("README.md"), archive.namelist())
         archive.extractall(install)
     with tarfile.open(checked / native) as archive:
         assert archive.getnames() == [f"elivibe-omp/{path}" for path in SOURCES]
         assert all(member.isfile() for member in archive.getmembers())
+        assert_readme_links(
+            archive.extractfile("elivibe-omp/README.md").read(),
+            {name.removeprefix("elivibe-omp/") for name in archive.getnames()},
+        )
         archive.extractall(install, filter="data")
     plugin = install / "elivibe-omp"
     for relative in SOURCES:
@@ -241,6 +294,10 @@ def test_offline_npm_pack_agrees_with_checkout_and_release(source, tmp_path):
             f"package/{path}" for path in (*SOURCES, "NOTICE")
         }
         assert all(member.isfile() for member in npm.getmembers())
+        assert_readme_links(
+            npm.extractfile("package/README.md").read(),
+            {name.removeprefix("package/") for name in npm.getnames()},
+        )
         for path in (*SOURCES, "NOTICE"):
             assert (
                 npm.extractfile(f"package/{path}").read()

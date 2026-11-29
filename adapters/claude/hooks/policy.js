@@ -82,14 +82,7 @@ function* proseLines(text        )                    {
 	}
 }
 
-export const EXPLANATION_HEADING = "## eliVibe explanation";
-
-export function hasExplanationHeading(answer        )          {
-	for (const line of proseLines(answer)) {
-		if (line.trimEnd() === EXPLANATION_HEADING) return true;
-	}
-	return false;
-}
+const EXPLANATION_HEADING = "## eliVibe explanation";
 
 export function letsReplyStand(input        )          {
 	const unquoted = input

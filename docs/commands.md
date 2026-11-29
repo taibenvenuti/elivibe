@@ -31,7 +31,7 @@ Light and Full add instructions to ordinary turns, not a separate judgment or mo
 
 ## Unreleased CLI actions
 
-These names apply to development packages, not v2.0.0. OMP's names stay the same.
+These names apply to development packages, not v2.0.0. OMP's names stay the same. In the corrected OMP and admitted Claude adapters, `more` after a separately identified explanation can deepen that interpretation against its own source. After an eligible automatic answer, it can deepen the **whole answer**, even if no lesson was generated. A heading in the report does not identify a lesson or end the evidence; later caveats still count. See the [correction record](review-corrections.md) for the difference from the earlier implementation.
 
 ### Codex CLI
 
@@ -41,6 +41,8 @@ These names apply to development packages, not v2.0.0. OMP's names stay the same
 
 ### Claude Code CLI
 
-- `/elivibe:explain [question]` explains an available handoff or answers a self-contained question. `/elivibe:more` deepens the preceding applicable explanation against its original handoff. With the Mod active, missing source identity can cause a local refusal even if some text still appears in the transcript. Paste the relevant non-sensitive text with `/elivibe:explain` instead; don't use `@file` on the admitted explanation path.
+- `/elivibe:explain` selects a retained native handoff. Use `/elivibe:explain --handoff Why does this check matter?` to focus on that identified report and keep the pair eligible for `more`.
+- `/elivibe:explain QUESTION` can discuss a handoff, a pasted excerpt, or a source-free concept; the adapter cannot certify which source a free-form question meant. `/elivibe:explain source: The checksum matched. No restore was tested.` explicitly selects text you supplied, even if another handoff is visible. Neither form gives that excerpt an assistant-message identity. Ask the next question in ordinary conversation, or provide the excerpt again.
+- `/elivibe:more` requires an eligible native source; it doesn't inherit one on a fresh fork. If refused, paste non-sensitive text with `/elivibe:explain`. Keep it plain text: because `@`-prefixed terms can be file mentions, the admitted path may also refuse technical identifiers such as `@scope/package`. Spell it as “package under scope” rather than adding an attachment.
 - With the Mod active, `/elivibe mode manual|off|light|full` (or `/elivibe <mode>`), `/elivibe depth auto|brief|detailed`, and `/elivibe settings` change preferences from the **terminal composer**. The settings pane has Save and Escape; if it cannot be placed, use the text commands. `/elivibe status` and `/elivibe help` are local read-only controls; the SDK can use them but cannot mutate preferences. Light/Full automatic teaching applies to eligible composer requests, not SDK work.
 - Explicit requests run in the working conversation and remain available in Manual and Off. Same-session resume retains native settings; a fork starts at Manual/Auto and does not bind inherited reports. If host policy disables hooks, the prompt actions can still be present, but the local controls, binding, automatic teaching and native veto are unavailable.

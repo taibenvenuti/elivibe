@@ -169,6 +169,12 @@ test("store failures never report that preferences were saved", async () => {
   $.store.set = async () => { throw new Error("store locked"); };
   assert.match(await run("off"), /could not save/);
   assert.match(await run("status"), /manual mode, auto depth/);
+  $.store.set = async () => ({ isSet: false, version: 2 });
+  assert.match(await run("light"), /could not save/);
+  assert.match(await run("status"), /manual mode, auto depth/);
+  $.store.set = async () => {};
+  assert.match(await run("full"), /could not save/);
+  assert.match(await run("status"), /manual mode, auto depth/);
   $.store.get = async () => { throw new Error("store unreadable"); };
   assert.match(await run("light"), /could not save/);
   assert.match(await run("status"), /could not read/);

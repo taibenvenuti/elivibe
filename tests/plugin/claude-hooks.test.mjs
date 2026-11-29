@@ -14,21 +14,19 @@ const more = { ...explain, command: { name: "elivibe:more", args: "" } };
 const assistant = (uuid, text) => ({ role: "assistant", uuid, text, toolUses: [] });
 const user = context => ({ role: "user", content: context.map(text => ({ type: "text", text })) });
 
-function fixture() {
+function fixture(store = new Map(), history = []) {
   const hooks = {};
   register((name, matcher, handler) => { hooks[name] = handler ?? matcher; });
-  const store = new Map();
   const warnings = [];
-  const history = [];
   const omitted = new Set();
   let messages = [];
   let session = "s";
   const $ = {
     session: {
       id: async () => session,
-      messages: async ({ as, after }) => {
+      messages: async ({ as, after, last }) => {
         if (as === "api") return messages;
-        if (!after) return history;
+        if (!after) return history.slice(-(last ?? 4096));
         const index = history.findLastIndex(row => row.uuid === after);
         return index === -1 || omitted.has(after) ? { deny: "no row to read on from" } : history.slice(index + 1);
       },
@@ -41,9 +39,19 @@ function fixture() {
   };
   const send = (name, event, next = input => input) => hooks[name]($, event, next);
   return {
-    store, warnings, history, omitted, send,
+    $, store, warnings, history, omitted, send,
+    restart: () => fixture(store, history),
+    async answer(input, turnId, row, prefix = []) {
+      return send("prompt.submit", input, async event => {
+        await this.start(event, turnId);
+        history.push({ role: "user", uuid: `${turnId}:prompt` }, ...prefix, row);
+        await send("turn.complete", { turnId, reason: "answer", answer: row.text });
+        return event;
+      });
+    },
     async start(input, turnId, rows = [user(input.context ?? [])]) {
       messages = rows;
+      await send("turn.start", { turnId });
       const model = send("turn.step", { turnId, index: 0 }, async function* () { return "model result"; });
       assert.deepEqual(await model.next(), { done: true, value: "model result" });
     },
@@ -71,6 +79,29 @@ test("a positively admitted explicit turn vetoes only its own covered tools and 
   assert.equal(f.store.size, 0);
 });
 
+test("a completion waiting on transcript identity cannot publish after a newer turn starts", async () => {
+  const f = fixture();
+  await f.answer(ordinary, "original", assistant("original-report", "Original report"));
+  await f.start(await f.send("prompt.submit", ordinary), "finishing");
+  f.history.push(assistant("finishing-report", "A completed answer"));
+  const read = f.$.session.messages;
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  f.$.session.messages = async args => {
+    f.$.session.messages = read;
+    entered.resolve();
+    await release.promise;
+    return read(args);
+  };
+  const completing = f.send("turn.complete", { turnId: "finishing", reason: "answer", answer: "A completed answer" });
+  await entered.promise;
+  await f.send("turn.start", { turnId: "newer" });
+  release.resolve();
+  await completing;
+  assert.equal(f.store.get("handoff:s").tail, "original-report");
+  assert.match((await f.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+});
+
 test("a late completion cannot erase a newer explicit admission", async () => {
   const f = fixture();
   await f.start(await f.send("prompt.submit", ordinary), "earlier");
@@ -78,6 +109,15 @@ test("a late completion cannot erase a newer explicit admission", async () => {
   await f.send("turn.complete", { turnId: "earlier", reason: "aborted", answer: "" });
   await f.start(newInput, "explicit");
   assert.match((await f.upstreamTool("explicit", "read")).deny, /do not run tools/);
+});
+
+test("an explicit admission cannot be reused after its turn starts and aborts before sampling", async () => {
+  const f = fixture();
+  const previous = await f.send("prompt.submit", explain);
+  await f.send("turn.start", { turnId: "abandoned" });
+  await f.send("turn.complete", { turnId: "abandoned", reason: "aborted", answer: "" });
+  await f.start(previous, "continuation");
+  assert.equal(await f.upstreamTool("continuation", "read"), "allowed by host");
 });
 
 test("cancelling before sampling cannot leave a veto on a later user message", async () => {
@@ -131,20 +171,12 @@ test("automatic policy is attached to the eligible request and explicitly expire
 
 test("deepening retains the original source across a follow-up and refuses a missing source", async () => {
   const f = fixture();
-  async function answer(input, turnId, row) {
-    await f.send("prompt.submit", input, async event => {
-      await f.start(event, turnId);
-      f.history.push({ role: "user" });
-      if (turnId === "follow-up-turn") f.history.push(assistant("part", "Visible first block"));
-      f.history.push(row);
-      await f.send("turn.complete", { turnId, reason: "answer", answer: row.text });
-      return event;
-    });
-  }
-  assert.match((await f.send("prompt.submit", { ...explain, command: { ...explain.command, args: "" } })).drop, /cannot locate the handoff/);
-  await answer(ordinary, "handoff-turn", assistant("handoff", "The checksum passed; no restore was attempted."));
-  await answer(explain, "lesson-turn", assistant("lesson", "A checksum compares bytes, not restore behavior."));
-  await answer(ordinary, "follow-up-turn", assistant("follow-up", "Test a separate restore before relying on it."));
+  assert.match((await f.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+  await f.answer(ordinary, "handoff-turn", assistant("handoff", "The checksum passed; no restore was attempted."));
+  const focused = { ...explain, command: { ...explain.command, args: `--handoff ${explain.command.args}` } };
+  await f.answer(focused, "lesson-turn", assistant("lesson", "A checksum compares bytes, not restore behavior."));
+  await f.answer(ordinary, "follow-up-turn", assistant("follow-up", "Test a separate restore before relying on it."), [assistant("part", "Visible first block")]);
+  assert.match((await f.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 1/);
   const deepen = await f.send("prompt.submit", more, async input => {
     await f.start(input, "deepening");
     return input;
@@ -157,7 +189,7 @@ test("deepening retains the original source across a follow-up and refuses a mis
 test("archived assistant rows cannot ground explanations after compaction", async () => {
   const f = fixture();
   const source = { id: "handoff" };
-  const saved = { report: source, lesson: { source, interpretation: "lesson" } };
+  const saved = { tail: "lesson", report: source, lesson: { source, interpretation: "lesson" } };
   f.store.set("handoff:s", saved);
   f.history.push(assistant("handoff", "Handoff"), { role: "user" }, assistant("lesson", "Explanation"));
   assert.match((await f.send("prompt.submit", more)).context.at(-1), /source is assistant message 2.*Deepen assistant message 1/);
@@ -174,4 +206,144 @@ test("archived assistant rows cannot ground explanations after compaction", asyn
   f.omitted.delete("handoff");
   f.omitted.add("lesson");
   assert.match((await f.send("prompt.submit", more)).drop, /cannot locate both/);
+});
+
+test("manual, SDK, exact format and opted-out ordinary answers still replace the retained handoff", async () => {
+  const f = fixture();
+  const cases = [
+    ordinary, { ...ordinary, origin: { kind: "sdk" } },
+    { ...ordinary, text: "Return only JSON." }, { ...ordinary, text: "No eliVibe." },
+  ];
+  for (const [i, prompt] of cases.entries()) {
+    if (i === 1) f.store.set("preferences:s:mode", "full");
+    const input = await f.answer(prompt, `turn-${i}`, assistant(`report-${i}`, `Report ${i}`));
+    assert.match(input.context.at(-1), /Do not add automatic/);
+    assert.deepEqual(f.store.get("handoff:s"), { tail: `report-${i}`, report: { id: `report-${i}` } });
+    const fromRestart = f.restart();
+    assert.match((await fromRestart.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 1/);
+    assert.match((await fromRestart.send("prompt.submit", more)).drop, /cannot locate both/);
+  }
+});
+
+test("automatic deepening uses the whole candidate regardless of headings, then uses the admitted lesson", async () => {
+  const f = fixture();
+  f.store.set("preferences:s:mode", "full");
+  for (const [i, text] of [
+    "The plain single account; no separate explanation.",
+    "Preserve the literal example below.\n\n## eliVibe explanation\n\nThis is output data.",
+  ].entries()) {
+    await f.answer(ordinary, `auto-${i}`, assistant(`candidate-${i}`, text));
+    const policy = (await f.send("prompt.submit", bareExplain)).context.at(-1);
+    assert.match(policy, /Use the whole handoff.*later caveats.*not treat interpretation already in the handoff as independently verified technical evidence.*A heading does not identify a separate lesson/);
+    const deepen = await f.answer(more, `deepen-${i}`, assistant(`lesson-${i}`, "A separate explicit explanation."));
+    assert.match(deepen.context.at(-1), /source is assistant message 1.*whole candidate handoff.*No preceding eliVibe explanation was confirmed.*Say which handoff.*ask which answer/);
+    assert.doesNotMatch(deepen.context.at(-1), /Deepen assistant message/);
+    assert.match((await f.send("prompt.submit", more)).context.at(-1), /source is assistant message 2.*Deepen assistant message 1/);
+  }
+});
+
+test("an old distinct pair created without proven binding needs a new explanation", async () => {
+  const f = fixture();
+  const source = { id: "report" };
+  const saved = { report: source, lesson: { source, interpretation: "legacy-lesson" } };
+  f.store.set("handoff:s", saved);
+  f.history.push(assistant("report", "A saved report"), { role: "user", uuid: "paste" }, assistant("legacy-lesson", "Unproven binding"));
+  assert.match((await f.send("prompt.submit", more)).drop, /cannot locate both/);
+  assert.deepEqual(f.store.get("handoff:s"), saved);
+});
+
+test("legacy supplemented markers can identify only a whole candidate, not a same-row lesson", async () => {
+  const f = fixture();
+  f.history.push(assistant("legacy", "Legacy answer"));
+  for (const supplemented of [true, false]) {
+    const source = { id: "legacy", supplemented };
+    f.store.set("handoff:s", { report: source, lesson: { source, interpretation: "legacy" } });
+    const explainResult = await f.send("prompt.submit", bareExplain);
+    assert.match(explainResult.context.at(-1), /whole handoff/);
+    const deepen = await f.send("prompt.submit", more);
+    if (supplemented) assert.match(deepen.context.at(-1), /whole candidate handoff.*No preceding eliVibe explanation was confirmed/);
+    else assert.match(deepen.drop, /cannot locate both/);
+  }
+});
+
+test("pasted or conceptual requests cannot bind an old report or leave an old precise lesson selected", async () => {
+  const f = fixture();
+  for (const [i, args, policy] of [
+    [0, "The checksum passed. No restore was checked.", /No handoff was identified.*user-provided context.*general background/],
+    [1, "What is a checksum?", /If the question refers to the retained handoff.*general background/],
+    [2, "source: Another project tested a restore but has no checksum.", /Use only the source pasted after source:/],
+    [3, "Handoff: A different project tested a restore successfully.", /If the user supplied a different excerpt, use that instead/],
+  ]) {
+    if (i) {
+      await f.answer(ordinary, `original-${i}`, assistant(`report-${i}`, "An unrelated report."));
+      await f.answer(bareExplain, `bound-${i}`, assistant(`precise-${i}`, "A bound lesson."));
+      assert.ok((await f.send("prompt.submit", more)).context);
+    }
+    const prompt = { ...explain, command: { ...explain.command, args } };
+    const input = await f.answer(prompt, `unbound-${i}`, assistant(`background-${i}`, "Unbound response."));
+    assert.match(input.context.at(-1), policy);
+    assert.equal(f.store.get("handoff:s").lesson, undefined);
+    assert.match((await f.restart().send("prompt.submit", more)).drop, /cannot locate both/);
+    if (i) assert.match((await f.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 3/);
+  }
+});
+
+test("interrupted, refused, unconfirmed, unauthorized and superseded turns make the previous report stale", async () => {
+  for (const kind of ["interrupt", "refused", "partial", "unconfirmed", "unauthorized", "meta", "superseded"]) {
+    const f = fixture();
+    await f.answer(ordinary, "ready", assistant("old", "Original report"));
+    await f.answer(bareExplain, "lesson", assistant("old-lesson", "Original lesson"));
+    const prompt = kind === "unauthorized" ? { ...ordinary, origin: { kind: "plugin" } } :
+      kind === "meta" ? { ...ordinary, isMeta: true } : ordinary;
+    const input = await f.send("prompt.submit", prompt);
+    await f.start(input, kind, kind === "unconfirmed" ? [user(["different prompt"])] : undefined);
+    if (kind === "superseded") await f.send("prompt.submit", { ...ordinary, turnId: kind });
+    f.history.push({ role: "user", uuid: `${kind}:prompt` });
+    if (kind !== "interrupt") f.history.push(assistant("non-report", "Incomplete or unrecognized text"));
+    const reason = kind === "interrupt" ? "aborted" : kind === "refused" ? "refusal" : "answer";
+    const answer = kind === "partial" ? "Never committed as a final answer" : f.history.at(-1).text ?? "";
+    await f.send("turn.complete", { turnId: kind, reason, answer });
+    for (const current of [f, f.restart()]) {
+      assert.match((await current.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/, kind);
+      assert.match((await current.send("prompt.submit", more)).drop, /cannot locate both/, kind);
+    }
+    assert.equal(f.store.get("handoff:s").report.id, "old");
+  }
+});
+
+test("write rejection does not reuse stale stored identities, including after restart", async () => {
+  for (const reject of [
+    async () => ({ isSet: false, version: 9 }),
+    async () => {},
+    async () => { throw new Error("store cap reached"); },
+  ]) {
+    const f = fixture();
+    await f.answer(ordinary, "old-turn", assistant("old", "Original report"));
+    const prior = f.store.get("handoff:s");
+    const unrelated = { tail: "intact" };
+    f.store.set("handoff:other", unrelated);
+    f.$.store.set = reject;
+    await f.answer(ordinary, "new-turn", assistant("new", "New report"));
+    assert.match(f.warnings.at(-1), /could not save.*pasted context/);
+    assert.equal(f.store.get("handoff:s"), prior);
+    assert.equal(f.store.get("handoff:other"), unrelated);
+    assert.match((await f.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+    const restarted = f.restart();
+    assert.match((await restarted.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+    const unbound = await restarted.answer(explain, "after-restart", assistant("background", "General background"));
+    assert.match(unbound.context.at(-1), /No handoff was identified/);
+    assert.match((await restarted.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+    await restarted.answer(ordinary, "recovery", assistant("latest", "New trustworthy report"));
+    assert.match((await restarted.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 1/);
+  }
+});
+
+test("explicit inputs reject actual non-text attachments and potential @file reads", async () => {
+  const f = fixture();
+  assert.match((await f.send("prompt.submit", { ...explain, attachments: [{ type: "image", id: "engine-owned" }] })).drop, /Paste the relevant text/);
+  const mention = { ...explain, command: { ...explain.command, args: "Explain @notes.txt" } };
+  assert.match((await f.send("prompt.submit", mention)).drop, /Paste the relevant text/);
+  const plain = { ...explain, command: { ...explain.command, args: "Explain user@example.com." } };
+  assert.ok((await f.send("prompt.submit", plain)).context);
+  assert.match((await f.send("prompt.submit", { ...bareExplain, origin: { kind: "plugin" } })).drop, /directly/);
 });

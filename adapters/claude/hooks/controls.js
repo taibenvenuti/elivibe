@@ -5,7 +5,7 @@ import { DEPTHS, MODES, parseConfig } from "./policy.js";
 
 const options = { mode: MODES, depth: DEPTHS };
 const argumentHint = `[${MODES.join("|")} | mode <${MODES.join("|")}> | depth <${DEPTHS.join("|")}> | settings | status | help]`;
-const help = `/elivibe ${argumentHint}\nUse /elivibe:explain to explain the latest handoff or /elivibe:more for more detail.`;
+const help = `/elivibe ${argumentHint}\nUse /elivibe:explain to explain the latest handoff or /elivibe:more for more detail.\nUse /elivibe:explain --handoff <focus> to focus on that handoff, or /elivibe:explain source: <text> to supply your own.`;
 const status = ({ mode, depth }) => `eliVibe: ${mode} mode, ${depth} depth.`;
 const settingsPane = "elivibe-settings";
 
@@ -24,11 +24,13 @@ export async function preferences($, session) {
 }
 
 async function save($, session, { field, value }) {
-  const next = { ...await preferences($, session), [field]: value };
+  const key = `preferences:${session}:${field}`;
   if (await sessionId($) !== session) return "Claude session changed; eliVibe settings were not saved.";
   // Keep mode and depth in separate keys so changing one cannot overwrite the other.
-  await $.store.set(`preferences:${session}:${field}`, value);
-  return status(next);
+  const result = await $.store.set(key, value);
+  const config = await preferences($, session);
+  if (result === false || result?.isSet === false || config[field] !== value) throw new Error("Preference write refused");
+  return status(config);
 }
 
 async function run($, { args, origin }, pane) {

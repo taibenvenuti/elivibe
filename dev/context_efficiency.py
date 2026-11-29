@@ -14,6 +14,10 @@ def size(text):
 
 
 def measure(turn):
+    if "retained" not in turn or (
+        turn["retained"] is not None and not isinstance(turn["retained"], list)
+    ):
+        raise ValueError("retained must be an array or null (unobserved)")
     requests = turn["requests"]
     totals = Counter(
         requests=len(requests),
@@ -26,6 +30,7 @@ def measure(turn):
         replay_bytes=0,
         retrieval_bytes=0,
     )
+    unattributed_input = False
     for request in requests:
         instructions = set()
         for _, kind, identity, text in request["spans"]:
@@ -41,10 +46,26 @@ def measure(turn):
                 instructions.add(identity)
             elif kind in {"prompt", "replay", "retrieval"}:
                 totals[f"{kind}_bytes"] += count
+            elif kind == "unattributed":
+                unattributed_input = True
+    if unattributed_input:
+        for metric in (
+            "prompt_bytes",
+            "current_instruction_copies",
+            "duplicate_instruction_copies",
+            "instruction_bytes",
+            "historical_instruction_bytes",
+            "replay_bytes",
+            "retrieval_bytes",
+        ):
+            del totals[metric]
     for stage in ("generated", "retained"):
+        spans = turn[stage]
+        if spans is None and stage == "retained":
+            continue
         text_bytes = teaching_bytes = 0
         attributed = True
-        for _, kind, _, text in turn[stage]:
+        for _, kind, _, text in spans:
             count = size(text)
             text_bytes += count
             if kind == "lesson":
@@ -72,19 +93,23 @@ def compare(pair):
         for variant in ("unmodified", "enabled"):
             turn = case[variant]
             expected = case["expected"][variant]
+            observed = measure(turn)
             stages = {"generated": turn["generated"], "retained": turn["retained"]}
             for index, request in enumerate(turn["requests"], 1):
                 stages[f"request_{index}"] = request["spans"]
             for check in expected["evidence"]:
                 stage, role, kind, identity, text = check
+                if stages[stage] is None:
+                    raise ValueError(f"{name}/{variant}/{stage}: evidence not observed")
                 matches = [tuple(row) for row in stages[stage] if row[2] == identity]
                 if matches != ([] if text is None else [(role, kind, identity, text)]):
                     raise ValueError(
                         f"{name}/{variant}/{stage}: evidence mismatch for {identity}"
                     )
-            observed = measure(turn)
             for metric, baseline in expected["metrics"].items():
-                if observed.get(metric) != baseline:
+                if metric not in observed:
+                    raise ValueError(f"{name}/{variant}: {metric} not observed")
+                if observed[metric] != baseline:
                     raise ValueError(
                         f"{name}/{variant}: {metric} = {observed.get(metric)}, expected {baseline}"
                     )

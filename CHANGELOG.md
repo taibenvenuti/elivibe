@@ -4,6 +4,7 @@
 
 - **Breaking for packaged Codex and Claude Code users:** use `$elivibe:explain` or `/elivibe:explain` instead of the qualified `elivibe:elivibe` action. `more` requests a deeper explanation. Standalone skill and OMP commands keep their names; install one route per host.
 - Claude Code adds local controls and optional in-turn teaching when its native mod is admitted. A new fork does not inherit preferences or a bound explanation source. Codex remains prompt-only: `more` cannot certify source identity or prevent tools. See [compatibility](docs/compatibility.md) and [migration](docs/installation.md).
+- Native OMP and Claude deepening no longer treats a Markdown heading as evidence of where a lesson began. After a Light/Full handoff, `more` can discuss the entire answer, including caveats after a heading, without claiming a distinct lesson was generated. Separately identified explicit explanations still refer back to their source.
 
 ## [v2.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) — 2026-11-28
 

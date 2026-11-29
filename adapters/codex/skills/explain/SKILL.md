@@ -4,7 +4,6 @@ description: Explain the concepts, relationships, and consequences behind a tech
 disable-model-invocation: true
 license: GPL-3.0-only
 # Copyright (c) 2026 Tai Benvenuti
-# Generated from skills/elivibe/SKILL.md.
 ---
 
 # eliVibe

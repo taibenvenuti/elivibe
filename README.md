@@ -18,7 +18,7 @@ This is an authored illustration, not model output, an observation from a real r
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
 
-eliVibe brings the same teaching method to more coding surfaces and uses the native features each surface can verify. Features vary by host: explicit skill invocation, local controls, automatic teaching and scoped tool veto are separate capabilities. See the [compatibility matrix](docs/compatibility.md) for what was tested and the [harness roadmap](docs/harness-roadmap.md) for what's being investigated.
+eliVibe uses the native features available on each host. Explicit skill invocation, local controls, automatic teaching and scoped tool veto are separate capabilities; the [published v2.0.0 compatibility record](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/compatibility.md) describes the earlier release, not the candidate below.
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 
@@ -60,7 +60,7 @@ The candidate is separate from v2.0.0. Its commands change only for the packaged
 | Codex CLI | `$elivibe:explain [question]`, `$elivibe:more` | Replaces `$elivibe:elivibe`; both skills are prompt-only. |
 | Claude Code CLI | `/elivibe:explain [question]`, `/elivibe:more` | Replaces `/elivibe:elivibe`; terminal controls and automatic modes require native mod admission. |
 
-Standalone invocation names do not change. See [candidate installation and rollback](docs/installation.md#unreleased-candidate) and the [release status](docs/status.md) before switching. These are CLI routes, not IDE, desktop, web, mobile or vendor-directory installs.
+Standalone invocation names do not change. To review the candidate, use the exact reviewed source commit and read `docs/installation.md` for installation and rollback, `docs/parity.md` for the feature matrix, and `docs/status.md` for the release boundaries, all in that checkout. These files are not included in the standalone ZIP, npm tarball or native archive. The [earlier PR #13 checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) is historical development evidence, not the current instructions or a public release. Candidate evidence covers individual CLI routes, not IDE, desktop, web, mobile or vendor-directory installs.
 
 ## Why it exists
 
@@ -80,21 +80,21 @@ One canonical skill works in the host's existing conversation with its model, ac
 
 The design draws on research about cognitive load, explanation, mental models, and appropriate reliance on automation. These findings inform what eliVibe asks an agent to explain; they do not establish that eliVibe improves learning or oversight. The [research and methodology notes](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/research.md) separate the findings from the product's hypotheses and checks.
 
-## Learn more
+## Learn more about the published v2.0.0 release
 
 - [OMP commands and modes](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/commands.md)
 - [Installation, standalone skill, and removal](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md)
-- [Compatibility matrix](docs/compatibility.md), [integration design](docs/integration.md), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md)
+- [Compatibility record](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/compatibility.md) and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md)
 - [Research and methodology](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/research.md) and [constructed teaching examples](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/qa-examples.md)
 
 ## License
 
 Copyright (c) 2026 Tai Benvenuti.
 
-eliVibe is free and open source. The current source and releases from v2.0.0 are [GPL-3.0-only](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/LICENSE). The v0.1.0, v1.0.0, and v1.1.0 releases remain MIT-licensed.
+eliVibe is free and open source. This copy and releases from v2.0.0 are [GPL-3.0-only](LICENSE). The v0.1.0, v1.0.0, and v1.1.0 releases remain MIT-licensed.
 
 Personal, educational, internal, and commercial use are permitted. Internal use alone does not require publishing modifications. If you redistribute covered copies, including modified versions, the GPL requires preserving notices and providing corresponding source as applicable. The license does not automatically apply to your code, inputs, or generated explanations. If an output contains protected material from the project or elsewhere, the applicable rights and terms still matter.
 
 ## Feedback and contributions
 
-[Reader feedback](https://github.com/taibenvenuti/elivibe/issues/new?template=feedback.yml), issues, and discussion are welcome. Start with the [contributor guide](CONTRIBUTING.md), including its [contribution policy](CONTRIBUTING.md#licensing-contributions).
+[Reader feedback](https://github.com/taibenvenuti/elivibe/issues/new?template=feedback.yml), issues, and discussion are welcome. Contributors should read `CONTRIBUTING.md`, including its licensing policy, in the exact source checkout they intend to modify.

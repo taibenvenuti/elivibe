@@ -41,11 +41,14 @@
       },
       "expected": {
         "unmodified": {"metrics": {"requests": 1, "current_instruction_copies": 0, "instruction_bytes": 0, "generated_teaching_bytes": 0, "retained_teaching_bytes": 0, "replay_bytes": 0, "retrieval_bytes": 0}, "evidence": [
+          ["request_1", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
+          ["retained", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
           ["generated", "assistant", "answer", "answer", "No restore was observed."]
         ]},
         "enabled": {"metrics": {"requests": 1, "current_instruction_copies": 0, "instruction_bytes": 0, "generated_teaching_bytes": 0, "retained_teaching_bytes": 55, "replay_bytes": 55, "retrieval_bytes": 0}, "evidence": [
           ["request_1", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
           ["request_1", "assistant", "replay", "lesson", "\n\nA checksum compares bytes; it does not test recovery."],
+          ["retained", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
           ["generated", "assistant", "answer", "answer", "No restore was observed."]
         ]}
       }
@@ -63,11 +66,14 @@
       },
       "expected": {
         "unmodified": {"metrics": {"requests": 1, "current_instruction_copies": 0, "instruction_bytes": 0, "replay_bytes": 0, "retrieval_bytes": 0}, "evidence": [
+          ["request_1", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
+          ["retained", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
           ["generated", "assistant", "lesson", "deeper", "A restore test would exercise recovery; none was performed."]
         ]},
         "enabled": {"metrics": {"requests": 1, "current_instruction_copies": 1, "duplicate_instruction_copies": 0, "instruction_bytes": 50, "replay_bytes": 0, "retrieval_bytes": 55}, "evidence": [
           ["request_1", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
           ["request_1", "assistant", "retrieval", "lesson", "\n\nA checksum compares bytes; it does not test recovery."],
+          ["retained", "assistant", "report", "report", "SHA-256 matched.\n## eliVibe explanation\nLiteral heading from the check log.\nRestore was not tested."],
           ["generated", "assistant", "lesson", "deeper", "A restore test would exercise recovery; none was performed."]
         ]}
       }

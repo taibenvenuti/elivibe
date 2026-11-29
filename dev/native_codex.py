@@ -795,6 +795,19 @@ def main():
     if sys.platform != "linux" or not bwrap or not codex:
         print(f"SKIP: requires Linux, bubblewrap, and Codex CLI {VERSION}.")
         return 77
+    checkout = Path(__file__).resolve().parents[1]
+    inputs = Path("/tmp/elivibe-codex-inputs")
+    # /tmp is masked below, so mount only the driver and its read-only inputs.
+    mounts = [
+        option
+        for path in (
+            "dev/native_codex.py",
+            "tests/fixtures/technical-handoff.md",
+            ".agents/plugins/marketplace.json",
+            "adapters/codex",
+        )
+        for option in ("--ro-bind", str(checkout / path), str(inputs / path))
+    ]
     with tempfile.TemporaryDirectory(prefix="elivibe-codex-") as temporary:
         sandbox = [
             bwrap,
@@ -839,10 +852,11 @@ def main():
         return subprocess.run(
             [
                 *sandbox,
+                *mounts,
                 "--",
                 sys.executable,
                 "-Iu",
-                str(Path(__file__).resolve()),
+                str(inputs / "dev/native_codex.py"),
                 "--isolated",
                 str(Path(codex).absolute()),
                 temporary,

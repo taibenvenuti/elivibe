@@ -832,12 +832,17 @@ def exercise(sink, peers, *, hosted, netns):
         assert user.count(skill_body) == 1 and question in user, user
 
     def explicit(
-        rpc, prompt, reply, *, previous, deepen=None, combined=False, veto=False
+        rpc, prompt, reply, *, previous, deepen=None, automatic=False, veto=False
     ):
         prior = texts(rpc.request("get_messages"), "assistant")
         source_position = prior.index(previous[0]) + 1
         replies = (Path("must-not-write.txt"), reply) if veto else (reply,)
-        _, calls = step(rpc, prompt, *replies, policy=EXPLICIT, optional_veto=veto)
+        output, calls = step(rpc, prompt, *replies, policy=EXPLICIT, optional_veto=veto)
+        notice = (
+            "Deepening the whole latest automatic-eligible answer, not a confirmed prior lesson. "
+            "If you meant another handoff, ask a focused /elivibe question."
+        )
+        assert shows(output, notice) == automatic, (prompt, "wrong source notice")
         for call in calls:
             assistants = texts(call, "assistant")
             for text in previous:
@@ -855,10 +860,32 @@ def exercise(sink, peers, *, hosted, netns):
                     f"Deepen assistant message {position} without treating the explanation "
                     "as verified evidence." in instructions
                 ), (prompt, "eliVibe selected the wrong prior explanation")
-            assert (
-                "Use the report before the eliVibe heading as the source"
-                in instructions
-            ) == combined, (prompt, "wrong treatment of a combined answer")
+            assert "Use the report before the eliVibe heading" not in instructions
+            if automatic:
+                assert "Deepen assistant message" not in instructions
+                guidance = next(
+                    line
+                    for line in instructions.splitlines()
+                    if line.startswith("Deepen the whole selected candidate handoff")
+                )
+                caveats = next(
+                    line
+                    for line in instructions.splitlines()
+                    if line.startswith("Use the whole selected message as context")
+                )
+                assert "uncertain whether it contains an eliVibe supplement" in guidance
+                assert "do not assume a heading identifies one" in guidance
+                assert "including all caveats and unverified claims" in caveats
+                assert (
+                    "Do not treat any interpretation in it as verified evidence"
+                    in caveats
+                )
+                print(
+                    f"Automatic binding ({prompt}, assistant {source_position}): "
+                    f"{guidance} {caveats} Native final line: {previous[0].splitlines()[-1]} "
+                    f"Reader notice: {notice}",
+                    flush=True,
+                )
             assert texts(call, "user")[-1] == prompt, (
                 prompt,
                 "not the actual slash request",
@@ -1126,6 +1153,7 @@ def exercise(sink, peers, *, hosted, netns):
                 source
                 + SECTION
                 + f"SMOKE_{mode.upper()}_EXPLANATION: A write does not test the reader."
+                + "\n\nCaveat: no deployment was verified."
             )
             step(
                 rpc,
@@ -1136,13 +1164,45 @@ def exercise(sink, peers, *, hosted, netns):
             )
             assert (WORK / name).read_text() == "Synthetic fixture.\n"
             native_message(rpc, answer)
+        genuine = native_message(rpc, answer)
         explicit(
             rpc,
             "/elivibe more",
             SECTION.lstrip("\n") + "SMOKE_FULL_MORE",
             previous=(answer,),
-            deepen=answer,
-            combined=True,
+            automatic=True,
+        )
+        assert native_message(rpc, answer) == genuine
+        literal = (
+            "SMOKE_LITERAL_SOURCE: The heading below is part of a template."
+            + SECTION
+            + "Literal template text, not a lesson."
+            + "\n\nCaveat: the actual deployment was not verified."
+        )
+        step(rpc, "Report the template-fixture result.", literal, policy=FULL)
+        report = native_message(rpc, literal)
+        literal_more = SECTION.lstrip("\n") + "SMOKE_LITERAL_MORE"
+        explicit(
+            rpc, "/elivibe more", literal_more, previous=(literal,), automatic=True
+        )
+        explicit(
+            rpc,
+            "/elivibe more",
+            SECTION.lstrip("\n") + "SMOKE_LITERAL_MORE_AGAIN",
+            previous=(literal, literal_more),
+            deepen=literal_more,
+        )
+        assert native_message(rpc, literal) == report
+        report_only = (
+            "SMOKE_REPORT_ONLY: An unrelated check ran; deployment was not verified."
+        )
+        step(rpc, "Report the unrelated check.", report_only, policy=FULL)
+        explicit(
+            rpc,
+            "/elivibe more",
+            SECTION.lstrip("\n") + "SMOKE_REPORT_ONLY_MORE",
+            previous=(report_only,),
+            automatic=True,
         )
         step(rpc, "Only output JSON. No eliVibe.", '{"status":"SMOKE_FORMAT"}')
         auto = "Choose the level of detail appropriate to the actual concept."

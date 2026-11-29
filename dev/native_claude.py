@@ -10,6 +10,7 @@ or terminal composer evidence.
 
 import json
 import os
+import re
 import resource
 import select
 import shutil
@@ -34,7 +35,13 @@ LIMIT = 512 * 1024
 GUARD = 20
 EXACT = '{"handoff":"unchanged","check":"fixture only"}'
 HANDOFF = "The checksum matched the reference. No application restore was attempted."
+RESTORE = "The restore opened successfully in the staging application."
+CAVEAT = "The production restore was not tested."
+LITERAL_HEADING = f"Archived output follows.\n\n## eliVibe explanation\n\n{CAVEAT}"
 LESSON = "A matching checksum compares bytes; a restore test checks whether the application can use them."
+MIXED_HANDOFF = f"{HANDOFF}\n\n## eliVibe explanation\n\n{LESSON}\n\n{CAVEAT}"
+WHOLE_CANDIDATE = "No preceding eliVibe explanation was confirmed"
+MORE_INTENT = "If the native hook identifies a whole automatic candidate handoff"
 DEEPER = "A restore test needs the bytes, the recovery dependencies, and an observation in the target application."
 COMPACT_SUMMARY = "ELIVIBE_COMPACT_SUMMARY"
 MARKER = "ELIVIBE_READ_FIXTURE_CONTENT"
@@ -46,6 +53,15 @@ COMPOSER_ONLY = (
 )
 NO_REPORT = "eliVibe cannot locate the handoff in this context."
 NO_LESSON = "eliVibe cannot locate both the preceding explanation and its source."
+ATTACHMENT_REFUSAL = (
+    "Paste the relevant text instead of using attachments or @file mentions"
+)
+PIXEL = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQAB"
+    "DQottAAAAABJRU5ErkJggg=="
+)
+INACTIVE = "Do not add automatic eliVibe teaching"
+RECEIPT = re.compile(r"eliVibe:[0-9a-f-]{36}")
 
 
 def check(condition, message):
@@ -58,7 +74,7 @@ def blocks(content):
 
 
 @contextmanager
-def fixture(project):
+def fixture(project, wire=None):
     path = project / "read-fixture.txt"
     path.write_text(MARKER + "\n", encoding="utf-8")
     requests = []
@@ -74,7 +90,7 @@ def fixture(project):
             if (
                 self.path.split("?", 1)[0] != "/v1/messages"
                 or not 0 < length <= LIMIT
-                or len(requests) >= 21
+                or len(requests) >= 36
             ):
                 self.send_error(400)
                 return
@@ -83,6 +99,8 @@ def fixture(project):
                 self.send_error(400)
                 return
             requests.append(body)
+            if wire is not None:
+                wire.append(length)
             serial = len(requests)
             latest = blocks(body["messages"][-1]["content"])
             text = "\n".join(b["text"] for b in latest if b["type"] == "text")
@@ -103,10 +121,18 @@ def fixture(project):
                 content = {"type": "text", "text": EXACT}
             elif "ELIVIBE_TECHNICAL_HANDOFF" in text:
                 content = {"type": "text", "text": HANDOFF}
-            elif "Deepen assistant message" in text:
+            elif "ELIVIBE_RESTORE_REPORT" in text:
+                content = {"type": "text", "text": RESTORE}
+            elif "ELIVIBE_LITERAL_HEADING" in text:
+                content = {"type": "text", "text": LITERAL_HEADING}
+            elif "ELIVIBE_MIXED_HANDOFF" in text:
+                content = {"type": "text", "text": MIXED_HANDOFF}
+            elif WHOLE_CANDIDATE in text or "Deepen assistant message" in text:
                 content = {"type": "text", "text": DEEPER}
             elif "In this explicit eliVibe explanation" in text:
                 content = {"type": "text", "text": LESSON}
+            elif "ELIVIBE_SDK_ATTACHMENT" in text:
+                content = {"type": "text", "text": "ELIVIBE_ORDINARY_REPLY"}
             elif "summar" in text.lower():
                 content = {
                     "type": "text",
@@ -427,6 +453,85 @@ def check_local_not_in_history(request):
     )
 
 
+def latest_source(stream, requests, answer, command="/elivibe:explain"):
+    _, (request,) = turn(stream, requests, command, LESSON, 1)
+    history = request["messages"]
+    latest = json.dumps(history[-1])
+    assistant = next(m for m in reversed(history) if m["role"] == "assistant")
+    check(blocks(assistant["content"])[-1]["text"] == answer, "latest handoff changed")
+    check(
+        "The source is assistant message 1" in latest, "did not select latest handoff"
+    )
+    check(
+        "Use the whole handoff, including any later caveats" in latest
+        and "before the eliVibe explanation heading" not in latest,
+        "source was truncated by heading",
+    )
+
+
+def historical_candidate(command, project, env, requests, store_dir):
+    with sdk(command, project, env) as stream:
+        result, _ = turn(stream, requests, "ELIVIBE_MIXED_HANDOFF", MIXED_HANDOFF, 1)
+        check(result["result"] == MIXED_HANDOFF, "candidate handoff changed")
+        session = stream.session
+    # Seed only disposable fixture state: SDK origin cannot authorize Light/Full.
+    # Exercise the native resume/deepen path without claiming a composer activation.
+    (store_file,) = store_dir.glob("elivibe_*.json")
+    store = json.loads(store_file.read_text(encoding="utf-8"))
+    record = store[f"handoff:{session}"]
+    record["lesson"] = {"candidate": record["report"]["id"]}
+    store_file.write_text(json.dumps(store), encoding="utf-8")
+    with sdk(command, project, env, session) as stream:
+        _, (request,) = turn(stream, requests, "/elivibe:more", DEEPER, 1)
+    latest = json.dumps(request["messages"][-1])
+    assistant = next(
+        m for m in reversed(request["messages"]) if m["role"] == "assistant"
+    )
+    check(
+        blocks(assistant["content"])[-1]["text"] == MIXED_HANDOFF,
+        "candidate lost caveat",
+    )
+    check(
+        WHOLE_CANDIDATE in latest
+        and MORE_INTENT in latest
+        and "The source is assistant message 1" in latest
+        and "Deepen assistant message" not in latest,
+        "candidate was not deepened as one uncertain handoff",
+    )
+
+
+def ordinary_cost(command, project, env, *, enabled):
+    wire = []
+    with (
+        fixture(project, wire) as (port, requests, _, _),
+        sdk(
+            command,
+            project,
+            {**env, "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}"},
+            expected=COMMANDS if enabled else set(),
+        ) as stream,
+    ):
+        turn(stream, requests, "Deliver the ELIVIBE_TECHNICAL_HANDOFF.", HANDOFF, 1)
+        turn(stream, requests, "Return only JSON. ELIVIBE_EXACT_REPORT", EXACT, 1)
+        turn(stream, requests, "Continue normally.", "ELIVIBE_ORDINARY_REPLY", 1)
+        session = stream.session
+    result = []
+    for size, request in zip(wire, requests, strict=True):
+        entries = [request["system"], *(m["content"] for m in request["messages"])]
+        text = "\n".join(
+            b["text"] for entry in entries for b in blocks(entry) if b["type"] == "text"
+        )
+        result.append(
+            [size, len(text.encode()), len(RECEIPT.findall(text)), text.count(INACTIVE)]
+        )
+    files = list(Path(env["CLAUDE_CONFIG_DIR"]).glob(f"projects/*/{session}.jsonl"))
+    retained = None
+    if len(files) == 1:
+        text = files[0].read_text(encoding="utf-8")
+        retained = [len(RECEIPT.findall(text)), text.count(INACTIVE)]
+    return result, retained
+
+
 def plugin_cli(binary, project, env, *args):
     subprocess.run(
         [binary, "plugin", *args, "--scope", "local"],
@@ -476,7 +581,6 @@ def probe(binary, root):
         check=True,
     )
     plugin_cli(binary, project, env, "marketplace", "add", str(PLUGIN.parents[1]))
-    plugin_cli(binary, project, env, "install", PLUGIN_ID)
     unrelated = project / "unrelated.txt"
     unrelated.write_text("Do not edit this consumer file.\n")
     resource.setrlimit(resource.RLIMIT_FSIZE, (4 * LIMIT, 4 * LIMIT))
@@ -490,6 +594,9 @@ def probe(binary, root):
         "--allowedTools",
         "Read",
     ]
+    baseline, retained_baseline = ordinary_cost(command, project, env, enabled=False)
+    plugin_cli(binary, project, env, "install", PLUGIN_ID)
+    enabled, retained_enabled = ordinary_cost(command, project, env, enabled=True)
     with fixture(project) as (port, requests, reached, release):
         env["ANTHROPIC_BASE_URL"] = f"http://127.0.0.1:{port}"
         with sdk(command, project, env) as stream:
@@ -513,6 +620,13 @@ def probe(binary, root):
                 "Prompt dropped by a hook: " + NO_LESSON,
                 0,
             )
+            turn(
+                stream,
+                requests,
+                "/elivibe:explain @read-fixture.txt",
+                ATTACHMENT_REFUSAL,
+                0,
+            )
 
             tool_loop(
                 stream,
@@ -533,6 +647,15 @@ def probe(binary, root):
                 "Prompt dropped by a hook: " + NO_LESSON,
                 0,
             )
+            latest_source(stream, requests, EXACT)
+            turn(
+                stream,
+                requests,
+                "Deliver ELIVIBE_RESTORE_REPORT. No eliVibe.",
+                RESTORE,
+                1,
+            )
+            latest_source(stream, requests, RESTORE)
 
             turn(stream, requests, "Deliver the ELIVIBE_TECHNICAL_HANDOFF.", HANDOFF, 1)
             _, (request,) = turn(stream, requests, "/elivibe:explain", LESSON, 1)
@@ -613,6 +736,17 @@ def probe(binary, root):
         with sdk([*command, "--fork-session"], project, env, session) as stream:
             turn(stream, requests, "/elivibe:explain", NO_REPORT, 0)
             turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
+            _, (paste,) = turn(
+                stream, requests, f"/elivibe:explain Handoff: {CAVEAT}", LESSON, 1
+            )
+            policy = json.dumps(paste["messages"][-1])
+            check(
+                CAVEAT in policy
+                and "No handoff was identified" in policy
+                and "The source is assistant message" not in policy,
+                "plain text after fork did not remain user-supplied context",
+            )
+            turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
             _, (request,) = turn(
                 stream,
                 requests,
@@ -639,6 +773,75 @@ def probe(binary, root):
             )
         with sdk(command, project, env) as stream:
             compaction(stream, requests, root / "cfg" / "plugins" / "store")
+        with sdk(command, project, env) as stream:
+            result, _ = turn(
+                stream, requests, "ELIVIBE_LITERAL_HEADING", LITERAL_HEADING, 1
+            )
+            check(
+                result["result"] == LITERAL_HEADING, "literal heading or caveat changed"
+            )
+            turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
+            latest_source(stream, requests, LITERAL_HEADING)
+        with sdk(command, project, env) as stream:
+            result, _ = turn(
+                stream, requests, "ELIVIBE_MIXED_HANDOFF", MIXED_HANDOFF, 1
+            )
+            check(result["result"] == MIXED_HANDOFF, "mixed heading or caveat changed")
+            turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
+            latest_source(
+                stream,
+                requests,
+                MIXED_HANDOFF,
+                "/elivibe:explain --handoff What is missing?",
+            )
+            _, (request,) = turn(stream, requests, "/elivibe:more", DEEPER, 1)
+            latest = json.dumps(request["messages"][-1])
+            check(
+                "The source is assistant message 2" in latest
+                and "Deepen assistant message 1" in latest,
+                "more did not bind distinct explicitly admitted lesson and source",
+            )
+            check(
+                MORE_INTENT in latest,
+                "generated native more action is missing whole-candidate semantics",
+            )
+            _, (request,) = turn(
+                stream, requests, f"/elivibe:explain source: {CAVEAT}", LESSON, 1
+            )
+            latest = json.dumps(request["messages"][-1])
+            check(
+                "Use only the source pasted after source:" in latest
+                and "The source is assistant message" not in latest,
+                "pasted source did not override the current handoff",
+            )
+            turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
+        historical_candidate(
+            command, project, env, requests, root / "cfg" / "plugins" / "store"
+        )
+        with sdk(command, project, env) as stream:
+            _, (request,) = turn(
+                stream,
+                requests,
+                [
+                    {"type": "text", "text": "/elivibe:explain ELIVIBE_SDK_ATTACHMENT"},
+                    {
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "image/png",
+                            "data": PIXEL,
+                        },
+                    },
+                ],
+                "ELIVIBE_ORDINARY_REPLY",
+                1,
+            )
+            current = blocks(request["messages"][-1]["content"])
+            check(
+                any(b["type"] == "image" for b in current)
+                and "In this explicit eliVibe explanation" not in json.dumps(current),
+                "host SDK content blocks did not remain an ordinary multimodal prompt",
+            )
         with sdk(command, root / "tmp", env, expected=set()):
             pass
         with sdk(
@@ -661,17 +864,29 @@ def probe(binary, root):
             unrelated.read_text() == "Do not edit this consumer file.\n",
             "consumer file changed",
         )
-        check(len(requests) == 19, "unexpected total loopback message requests")
+        check(len(requests) == 32, "unexpected total loopback message requests")
+
+    print(
+        "PAIRED ordinary wire/text bytes, replayed receipt/inactive counts (not tokens):"
+    )
+    print("  unmodified:", baseline, "enabled:", enabled)
+    print(
+        "  retained transcript receipt/inactive counts:",
+        retained_baseline,
+        retained_enabled,
+    )
 
     print(
         "PASS: Claude Code SDK candidate admission, zero-call local controls, SDK mutation refusal, "
-        "missing-source drops, source-backed explain/more, scoped Read veto, interrupt recovery, "
-        "same-ID resume, fork isolation, native compaction, exact report retention, and no local output replay."
+        "missing-source and @mention drops, SDK attachment dispatch, exact/opt-out source selection, "
+        "whole candidate and "
+        "precise explain/more, scoped Read veto, interrupt recovery, same-ID resume, fork/paste "
+        "isolation, native compaction, exact report retention, and no local output replay."
     )
     print(
         "PASS: local marketplace install, project isolation, disabled hooks, plugin disable/enable and removal."
     )
-    print("      19 synthetic /v1/messages requests; no paid or hosted requests.")
+    print("      38 synthetic /v1/messages requests; no paid or hosted requests.")
     print(
         "NOT CHECKED: composer preferences, settings picker, Light/Full, or model-generated teaching quality."
     )
