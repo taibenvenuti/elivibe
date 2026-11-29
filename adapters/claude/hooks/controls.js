@@ -64,7 +64,6 @@ async function run($, { args, origin }) {
     // One stored key per setting; changing depth never overwrites mode.
     const field = "mode" in change ? "mode" : "depth";
     await $.store.set(`preferences:${session}:${field}`, change[field]);
-    $.ui.invalidate("prompt.section");
     return status(next);
   } catch {
     return "eliVibe could not save preferences.";

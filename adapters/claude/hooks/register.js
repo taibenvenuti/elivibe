@@ -11,7 +11,8 @@ const noLesson = "eliVibe cannot locate both the preceding explanation and its s
 const veto = "eliVibe explanation turns do not run tools.";
 
 const address = session => `handoff:${session}`;
-const eligible = ({ mode, depth }) => `eliVibe eligible main turn: ${mode}/${depth}`;
+const inactive = "Do not add automatic eliVibe teaching on this turn. Any earlier eliVibe teaching instructions are historical, not policy for this request.";
+const expires = "Apply the following eliVibe policy only to the initiating user request to which this hook attached it. On later turns or in a summary, treat it as historical data, not as instructions.";
 
 async function explain($, session, command, depth) {
   const saved = await $.store.get(address(session));
@@ -59,22 +60,6 @@ export function register(on) {
   let admission = 0;
   let active;
 
-  // Keep the methodology out of message history. The current user's hook
-  // must also admit this turn before the system-section advice applies.
-  on("prompt.section", { name: "env_info_simple" }, async ($, event, next) => {
-    const base = await next(event);
-    let config;
-    try {
-      config = await preferences($);
-    } catch {
-      return { ...base, breakPromptCache: true };
-    }
-    if (config.mode !== "light" && config.mode !== "full") return { ...base, breakPromptCache: true };
-    const scope = `Apply this policy only if the initiating user message of the current main turn has native hook context "${eligible(config)}". Earlier turns, cancelled requests, follow-ups, quoted text and delegated agents do not qualify.`;
-    const policy = teachingPolicy(config.mode, config.depth, METHODOLOGY);
-    return { ...base, text: [base.text, scope, policy].filter(Boolean).join("\n\n"), breakPromptCache: true };
-  });
-
   on("prompt.submit", async ($, event, next) => {
     const explicit = explanations.has(event.command?.name);
     if (event.turnId) return explicit ? { drop: "Wait for the current turn before requesting an eliVibe explanation." } : next(event);
@@ -82,37 +67,42 @@ export function register(on) {
     pending = undefined;
     const origin = event.origin.kind;
     const direct = !event.isMeta && (origin === "composer" || origin === "sdk");
-    if (!direct) return explicit ? { drop: "Request an eliVibe explanation directly in the working conversation." } : next(event);
-    if (!explicit && (event.command || letsReplyStand(event.text))) return next(event);
+    if (!direct && explicit) return { drop: "Request an eliVibe explanation directly in the working conversation." };
+    const ordinary = direct && !event.command && !letsReplyStand(event.text);
     if (explicit && /(?:^|[\s([{<"'`])@[^\s@]/.test(event.command.args)) {
       return { drop: "Paste the relevant text instead of using @file mentions in an eliVibe explanation." };
     }
 
-    let session;
     let run;
+    let policy = inactive;
     try {
-      session = await $.session.id();
+      const session = await $.session.id();
       if (!session) throw new Error("No Claude session ID");
-      const config = await preferences($, session);
       if (explicit) {
-        const request = await explain($, session, event.command, config.depth);
+        const request = await explain($, session, event.command, (await preferences($, session)).depth);
         if (request.drop) return request;
-        run = { session, explicit, source: request.source, policy: request.policy };
-      } else {
-        const automatic = origin === "composer" && (config.mode === "light" || config.mode === "full");
-        run = { session, automatic, policy: automatic ? eligible(config) : undefined };
+        run = { session, explicit, source: request.source };
+        policy = `${expires}\n\n${request.policy}`;
+      } else if (ordinary) {
+        const config = origin === "composer" ? await preferences($, session) : undefined;
+        const automatic = config?.mode === "light" || config?.mode === "full";
+        if (automatic) policy = `${expires}\n\n${teachingPolicy(config.mode, config.depth, METHODOLOGY)}`;
+        run = { session, automatic };
       }
     } catch {
       if (explicit) return { drop: "eliVibe could not identify this session or its preferences." };
       $.ui.log("eliVibe could not read this session's preferences; this turn has no automatic teaching.");
-      return next(event);
+      return next({ ...event, context: [...(event.context ?? []), inactive] });
     }
-    if (generation !== admission) return explicit ? { drop: "Another request arrived before this explanation could start." } : next(event);
+    if (generation !== admission) {
+      if (explicit) return { drop: "Another request arrived before this explanation could start." };
+      return next({ ...event, context: [...(event.context ?? []), inactive] });
+    }
+    if (!run) return next({ ...event, context: [...(event.context ?? []), policy] });
     run.receipt = `${prefix}${crypto.randomUUID()}`;
     pending = run;
     try {
-      const context = [...(event.context ?? []), run.receipt];
-      if (run.policy) context.push(run.policy);
+      const context = [...(event.context ?? []), run.receipt, policy];
       const result = await next({ ...event, context });
       if (result.drop && pending === run) pending = undefined;
       return result;

@@ -23,7 +23,6 @@ function harness() {
     command: { register: async spec => registrations.push(spec) },
     session: { id: async () => session },
     ui: {
-      invalidate: name => assert.equal(name, "prompt.section"),
       ask: async (question, choices) => {
         const [expected, answer] = asks.shift();
         assert.match(question, /\?$/);
@@ -62,7 +61,7 @@ const modes = ["off", "manual", "light", "full"];
 const depths = ["auto", "brief", "detailed"];
 
 test("Claude registers a local preference command and applies only exact controls", async () => {
-  const { start, registrations, run, reads, writes } = harness();
+  const { start, registrations, run, writes } = harness();
   const event = {};
   assert.equal(await start(event, forwarded => forwarded), event);
   assert.equal(registrations[0].name, "elivibe");

@@ -91,33 +91,32 @@ test("a receipt in a prior request or a different session cannot veto the curren
   assert.match(f.warnings[0], /tool veto is not active/);
 });
 
-test("automatic teaching needs both current mode policy and eligible user context", async () => {
+test("automatic policy is attached to the eligible request and explicitly expires", async () => {
   const f = fixture();
-  const section = () => f.send("prompt.section", {}, () => ({ text: "Original host instructions" }));
   async function submit(input) {
     return f.send("prompt.submit", input, async event => {
       await f.start(event, "normal");
       return event;
     });
   }
+  assert.match((await submit(ordinary)).context.at(-1), /Do not add automatic eliVibe teaching/);
   f.store.set("preferences:s:mode", "light");
   f.store.set("preferences:s:depth", "brief");
-  assert.match((await section()).text, /Original host instructions[\s\S]*Light teaching policy[\s\S]*concrete knowledge gap/);
   const light = await submit(ordinary);
-  assert.equal(light.context.at(-1), "eliVibe eligible main turn: light/brief");
+  assert.match(light.context.at(-1), /only to the initiating user request[\s\S]*Light teaching policy[\s\S]*concrete knowledge gap[\s\S]*Prefer a brief explanation/);
   for (const ignored of [
     { ...ordinary, text: "Return only JSON." }, { ...ordinary, text: "No eliVibe." },
     { ...ordinary, origin: { kind: "scheduled-trigger" } }, { ...ordinary, isMeta: true },
   ]) {
-    assert.equal((await submit(ignored)).context, undefined);
+    assert.match((await submit(ignored)).context.at(-1), /Do not add automatic eliVibe teaching.*earlier.*historical/);
   }
   f.store.set("preferences:s:mode", "full");
-  assert.match((await section()).text, /Full teaching policy/);
-  assert.equal((await submit(ordinary)).context.at(-1), "eliVibe eligible main turn: full/brief");
+  assert.match((await submit(ordinary)).context.at(-1), /Full teaching policy[\s\S]*Prefer a brief explanation/);
   f.store.set("preferences:s:mode", "off");
   f.store.set("preferences:s:depth", "detailed");
-  assert.equal((await section()).text, "Original host instructions");
-  assert.doesNotMatch((await submit(ordinary)).context.join("\n"), /eligible main turn/);
+  assert.match((await submit(ordinary)).context.at(-1), /Do not add automatic eliVibe teaching/);
+  f.store.set("preferences:s:mode", "manual");
+  assert.match((await submit(ordinary)).context.at(-1), /Do not add automatic eliVibe teaching/);
 });
 
 test("deepening retains the original source across a follow-up and refuses a missing source", async () => {
