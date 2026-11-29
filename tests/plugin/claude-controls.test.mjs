@@ -11,7 +11,7 @@ function harness() {
   const entries = new Map();
   const hooks = {};
   const registrations = [];
-  const asks = [];
+  const notices = [];
   const writes = [];
   const reads = [];
   let session = "one";
@@ -19,17 +19,19 @@ function harness() {
     if (name === "command.run") assert.deepEqual(matcher, { command: "elivibe" });
     hooks[name] = handler ?? matcher;
   });
+  const paneId = "elivibe-settings";
+  const terminal = { component: "Pane", requestId: paneId, surface: "terminal" };
+  const element = props => props;
+  const close = () => hooks["ui.close"]($, { id: paneId }, () => {});
   const $ = {
     command: { register: async spec => registrations.push(spec) },
     session: { id: async () => session },
     ui: {
-      ask: async (question, choices) => {
-        const [expected, answer] = asks.shift();
-        assert.match(question, /\?$/);
-        assert.deepEqual(choices, expected);
-        if (answer instanceof Error) throw answer;
-        return typeof answer === "function" ? answer() : answer;
-      },
+      open: async () => ({ isPlaced: true }),
+      close,
+      invalidate: () => {},
+      log: text => notices.push(text),
+      resolve: () => ({ Box: element, Text: element, Button: element }),
     },
     store: {
       get: async (key, ...extra) => {
@@ -45,7 +47,11 @@ function harness() {
     },
   };
   return {
-    $, asks, reads, writes, registrations,
+    $, notices, reads, writes, registrations, close,
+    button: key => {
+      const pane = hooks["ui.render"]($, terminal, () => undefined);
+      return pane?.children.flatMap(row => row.children ?? [row]).find(button => button.key === key);
+    },
     start: (event, next) => hooks["session.start"]($, event, next),
     switchTo: id => { session = id; },
     run: async (args, origin = composer) => {
@@ -55,10 +61,6 @@ function harness() {
     },
   };
 }
-
-const fields = ["mode", "depth"];
-const modes = ["off", "manual", "light", "full"];
-const depths = ["auto", "brief", "detailed"];
 
 test("Claude registers a local preference command and applies only exact controls", async () => {
   const { start, registrations, run, writes } = harness();
@@ -81,9 +83,9 @@ test("Claude registers a local preference command and applies only exact control
   ]);
 });
 
-test("only engine-stamped composer commands can write preferences or open the picker", async () => {
+test("only engine-stamped composer commands can write preferences or open settings", async () => {
   const { $, run, reads, writes } = harness();
-  $.ui.ask = async () => assert.fail("non-composer opened the picker");
+  $.ui.open = async () => assert.fail("non-composer opened settings");
   for (const origin of [{ kind: "sdk" }, { kind: "bridge" }, { kind: "plugin", name: "elivibe" }, { kind: "unclassified" }, {}]) {
     for (const args of ["off", "mode full", "depth brief", "settings"]) {
       assert.match(await run(args, origin), /only be changed/);
@@ -95,32 +97,37 @@ test("only engine-stamped composer commands can write preferences or open the pi
   assert.match(await run("help", { kind: "sdk" }), /\/elivibe:explain/);
 });
 
-test("settings accepts exact picker labels; dismissal and invalid answers never write", async () => {
-  const { asks, run, writes } = harness();
-  for (const answers of [
-    [[fields, new Error("dismissed")]], [[fields, "other"]],
-    [[fields, "depth"], [depths, new Error("dismissed")]],
-    [[fields, "mode"], [modes, "manual please"]],
-  ]) {
-    asks.push(...answers);
-    assert.match(await run("settings"), /unchanged/);
-    assert.deepEqual(asks, []);
-  }
+test("the settings pane writes only the chosen setting, and Escape invalidates its buttons", async () => {
+  const { button, close, notices, run, writes } = harness();
+  await run("settings");
+  button("depth-detailed").onPress();
+  const staleSave = button("save");
+  await close();
+  await staleSave.onPress();
+  assert.equal(button("save"), undefined);
   assert.deepEqual(writes, []);
-  asks.push([fields, "mode"], [modes, "off"]);
-  assert.match(await run("settings"), /off mode, auto depth/);
-  asks.push([fields, "depth"], [depths, "brief"]);
-  assert.match(await run("settings"), /off mode, brief depth/);
+
+  await run("settings");
+  await button("save").onPress();
+  assert.deepEqual(writes, []);
+  button("mode-off").onPress();
+  await button("save").onPress();
+  assert.match(notices.at(-1), /off mode, auto depth/);
+  await run("settings");
+  button("depth-brief").onPress();
+  await button("save").onPress();
+  assert.match(notices.at(-1), /off mode, brief depth/);
+  assert.equal(button("save"), undefined);
 });
 
 test("settings never writes across a session change and preferences stay session-local", async () => {
-  const { $, asks, run, switchTo, writes } = harness();
+  const { $, button, notices, run, switchTo, writes } = harness();
   await run("depth detailed");
-  asks.push([fields, "mode"], [modes, () => {
-    switchTo("two");
-    return "full";
-  }]);
-  assert.match(await run("settings"), /session changed.*not saved/);
+  await run("settings");
+  button("mode-full").onPress();
+  switchTo("two");
+  await button("save").onPress();
+  assert.match(notices.at(-1), /session changed.*not saved/);
   assert.equal(writes.length, 1);
   assert.deepEqual(await preferences($), { mode: "manual", depth: "auto" });
   await run("light");
@@ -130,14 +137,31 @@ test("settings never writes across a session change and preferences stay session
   assert.deepEqual(await preferences($), { mode: "light", depth: "auto" });
 });
 
-test("a pending mode picker does not overwrite a concurrent depth change", async () => {
-  const { $, asks, run } = harness();
-  asks.push([fields, "mode"], [modes, async () => {
-    assert.match(await run("depth brief"), /manual mode, brief depth/);
-    return "full";
-  }]);
-  assert.match(await run("settings"), /full mode, brief depth/);
+test("a pending mode change does not overwrite a concurrent depth change", async () => {
+  const { $, button, notices, run } = harness();
+  await run("settings");
+  button("mode-full").onPress();
+  assert.match(await run("depth brief"), /manual mode, brief depth/);
+  await button("save").onPress();
+  assert.match(notices.at(-1), /full mode, brief depth/);
   assert.deepEqual(await preferences($), { mode: "full", depth: "brief" });
+});
+
+test("an unplaced settings pane is withdrawn and direct controls stay available", async () => {
+  const { $, button, close, run } = harness();
+  let queued = false;
+  $.ui.open = async () => {
+    queued = true;
+    return { isPlaced: false };
+  };
+  $.ui.close = async () => {
+    queued = false;
+    await close();
+  };
+  assert.match(await run("settings"), /unavailable[\s\S]*mode.*depth/);
+  assert.equal(queued, false);
+  assert.equal(button("save"), undefined);
+  assert.match(await run("depth brief"), /manual mode, brief depth/);
 });
 
 test("store failures never report that preferences were saved", async () => {

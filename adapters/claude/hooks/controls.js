@@ -7,6 +7,7 @@ const options = { mode: MODES, depth: DEPTHS };
 const argumentHint = `[${MODES.join("|")} | mode <${MODES.join("|")}> | depth <${DEPTHS.join("|")}> | settings | status | help]`;
 const help = `/elivibe ${argumentHint}\nUse /elivibe:explain to explain the latest handoff or /elivibe:more for more detail.`;
 const status = ({ mode, depth }) => `eliVibe: ${mode} mode, ${depth} depth.`;
+const settingsPane = "elivibe-settings";
 
 async function sessionId($) {
   const id = await $.session.id();
@@ -22,16 +23,15 @@ export async function preferences($, session) {
   });
 }
 
-async function pick($, session) {
-  // The native picker rejects on dismissal.
-  const field = await $.ui.ask("Which eliVibe preference would you like to change?", ["mode", "depth"]).catch(() => undefined);
-  if (field !== "mode" && field !== "depth") return;
-  if (await sessionId($) !== session) return;
-  const value = await $.ui.ask(`Which eliVibe ${field}?`, options[field]).catch(() => undefined);
-  if (options[field].includes(value)) return { [field]: value };
+async function save($, session, { field, value }) {
+  const next = { ...await preferences($, session), [field]: value };
+  if (await sessionId($) !== session) return "Claude session changed; eliVibe settings were not saved.";
+  // Keep mode and depth in separate keys so changing one cannot overwrite the other.
+  await $.store.set(`preferences:${session}:${field}`, value);
+  return status(next);
 }
 
-async function run($, { args, origin }) {
+async function run($, { args, origin }, pane) {
   const [word, value, ...rest] = args.trim().split(/\s+/);
   if (value === undefined) {
     if (!word || word === "help") return help;
@@ -46,34 +46,78 @@ async function run($, { args, origin }) {
 
   const settings = word === "settings" && value === undefined;
   let change;
-  if (value === undefined && MODES.includes(word)) change = { mode: word };
+  if (value === undefined && MODES.includes(word)) change = { field: "mode", value: word };
   if (rest.length === 0 && (word === "mode" || word === "depth") && options[word].includes(value)) {
-    change = { [word]: value };
+    change = { field: word, value };
   }
   if (!settings && !change) return help;
   if (origin?.kind !== "composer") return "eliVibe preferences can only be changed from the Claude terminal composer.";
 
   try {
     const session = await sessionId($);
-    if (settings) {
-      change = await pick($, session);
-      if (!change) return "eliVibe settings unchanged.";
+    if (!settings) return await save($, session, change);
+    const draft = { session, config: await preferences($, session) };
+    pane.draft = draft;
+    try {
+      const opened = await $.ui.open({ id: settingsPane, title: "eliVibe settings", focus: true, closeOnEscape: true });
+      if (opened.isPlaced) return "";
+      if (pane.draft === draft) await $.ui.close({ id: settingsPane });
+    } catch {
+      // A refused or unplaced pane must not block the direct local controls.
     }
-    const next = { ...await preferences($, session), ...change };
-    if (await sessionId($) !== session) return "Claude session changed; eliVibe settings were not saved.";
-    // One stored key per setting; changing depth never overwrites mode.
-    const field = "mode" in change ? "mode" : "depth";
-    await $.store.set(`preferences:${session}:${field}`, change[field]);
-    return status(next);
+    if (pane.draft === draft) pane.draft = undefined;
+    return `Settings pane unavailable.\n${help}`;
   } catch {
     return "eliVibe could not save preferences.";
   }
 }
 
 export function registerControls(on) {
+  const pane = {};
   on("session.start", async ($, event, next) => {
     await $.command.register({ name: "elivibe", description: "Show or change eliVibe preferences for this session", argumentHint });
     return next(event);
   });
-  on("command.run", { command: "elivibe" }, async ($, event) => ({ text: await run($, event), isTextDisplayOnly: true }));
+  on("command.run", { command: "elivibe" }, async ($, event) => ({ text: await run($, event, pane), isTextDisplayOnly: true }));
+
+  on("ui.close", async ($, event, next) => {
+    if (event.id === settingsPane) pane.draft = undefined;
+    return next(event);
+  });
+
+  on("ui.render", { component: "Pane" }, ($, event, next) => {
+    const draft = pane.draft;
+    if (event.requestId !== settingsPane || event.surface !== "terminal" || !draft) return next(event);
+    const { Box, Text, Button } = $.ui.resolve(event);
+    const rows = Object.entries(options).flatMap(([field, values], row) => [
+      Text({ children: [field === "mode" ? "Mode" : "Depth"] }),
+      Box({ flexWrap: "wrap", children: values.map((value, index) => Button({
+        key: `${field}-${value}`,
+        label: draft.config[field] === value ? `${value} (current)` : value,
+        hotkey: String(row * MODES.length + index + 1),
+        onPress: () => {
+          if (pane.draft !== draft || draft.saving) return;
+          draft.change = { field, value };
+          $.ui.invalidate("ui.render");
+        },
+      })) }),
+    ]);
+    return Box({ flexDirection: "column", children: [
+      Text({ children: [status(draft.config)] }),
+      ...rows,
+      Text({ children: [draft.change ? `Selected: ${draft.change.field} ${draft.change.value}` : "Choose a setting. Escape cancels."] }),
+      Button({ key: "save", label: "Save selection", hotkey: "s", variant: "primary", onPress: async () => {
+        if (pane.draft !== draft || draft.saving || !draft.change) return;
+        draft.saving = true;
+        try {
+          $.ui.log(await save($, draft.session, draft.change));
+          await $.ui.close({ id: settingsPane });
+        } catch {
+          $.ui.log("eliVibe could not save preferences.");
+        } finally {
+          draft.saving = false;
+        }
+      } }),
+    ] });
+  });
 }

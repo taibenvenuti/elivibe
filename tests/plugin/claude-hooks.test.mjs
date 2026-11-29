@@ -9,6 +9,7 @@ const ordinary = { origin: { kind: "composer" }, text: "Implement a small change
 const explain = {
   origin: { kind: "sdk" }, command: { name: "elivibe:explain", args: "Why can matching checksums not prove a restore works?" },
 };
+const bareExplain = { ...explain, command: { ...explain.command, args: "" } };
 const more = { ...explain, command: { name: "elivibe:more", args: "" } };
 const assistant = (uuid, text) => ({ role: "assistant", uuid, text, toolUses: [] });
 const user = context => ({ role: "user", content: context.map(text => ({ type: "text", text })) });
@@ -19,10 +20,19 @@ function fixture() {
   const store = new Map();
   const warnings = [];
   const history = [];
+  const omitted = new Set();
   let messages = [];
   let session = "s";
   const $ = {
-    session: { id: async () => session, messages: async ({ as }) => as === "api" ? messages : history },
+    session: {
+      id: async () => session,
+      messages: async ({ as, after }) => {
+        if (as === "api") return messages;
+        if (!after) return history;
+        const index = history.findLastIndex(row => row.uuid === after);
+        return index === -1 || omitted.has(after) ? { deny: "no row to read on from" } : history.slice(index + 1);
+      },
+    },
     ui: { log: text => warnings.push(text) },
     store: {
       get: async (key, ...extra) => { assert.deepEqual(extra, []); return store.get(key); },
@@ -31,7 +41,7 @@ function fixture() {
   };
   const send = (name, event, next = input => input) => hooks[name]($, event, next);
   return {
-    store, warnings, history, send,
+    store, warnings, history, omitted, send,
     async start(input, turnId, rows = [user(input.context ?? [])]) {
       messages = rows;
       const model = send("turn.step", { turnId, index: 0 }, async function* () { return "model result"; });
@@ -141,5 +151,27 @@ test("deepening retains the original source across a follow-up and refuses a mis
   });
   assert.match(deepen.context.at(-1), /source is assistant message 3.*Deepen assistant message 2/);
   f.history.splice(0, 2);
+  assert.match((await f.send("prompt.submit", more)).drop, /cannot locate both/);
+});
+
+test("archived assistant rows cannot ground explanations after compaction", async () => {
+  const f = fixture();
+  const source = { id: "handoff" };
+  const saved = { report: source, lesson: { source, interpretation: "lesson" } };
+  f.store.set("handoff:s", saved);
+  f.history.push(assistant("handoff", "Handoff"), { role: "user" }, assistant("lesson", "Explanation"));
+  assert.match((await f.send("prompt.submit", more)).context.at(-1), /source is assistant message 2.*Deepen assistant message 1/);
+  f.history.push({ role: "user" }, ...f.history.slice());
+  assert.match((await f.send("prompt.submit", more)).context.at(-1), /source is assistant message 2.*Deepen assistant message 1/);
+  assert.match((await f.send("prompt.submit", bareExplain)).context.at(-1), /source is assistant message 2/);
+
+  f.omitted.add("handoff");
+  assert.match((await f.send("prompt.submit", bareExplain)).drop, /cannot locate the handoff/);
+  assert.match((await f.send("prompt.submit", more)).drop, /cannot locate both/);
+  assert.match((await f.send("prompt.submit", explain)).context.at(-1), /No handoff was identified/);
+  assert.deepEqual(f.store.get("handoff:s"), saved);
+
+  f.omitted.delete("handoff");
+  f.omitted.add("lesson");
   assert.match((await f.send("prompt.submit", more)).drop, /cannot locate both/);
 });

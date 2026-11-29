@@ -36,6 +36,7 @@ EXACT = '{"handoff":"unchanged","check":"fixture only"}'
 HANDOFF = "The checksum matched the reference. No application restore was attempted."
 LESSON = "A matching checksum compares bytes; a restore test checks whether the application can use them."
 DEEPER = "A restore test needs the bytes, the recovery dependencies, and an observation in the target application."
+COMPACT_SUMMARY = "ELIVIBE_COMPACT_SUMMARY"
 MARKER = "ELIVIBE_READ_FIXTURE_CONTENT"
 VETO = "eliVibe explanation turns do not run tools."
 STATUS = "eliVibe: manual mode, auto depth."
@@ -73,7 +74,7 @@ def fixture(project):
             if (
                 self.path.split("?", 1)[0] != "/v1/messages"
                 or not 0 < length <= LIMIT
-                or len(requests) >= 16
+                or len(requests) >= 21
             ):
                 self.send_error(400)
                 return
@@ -567,6 +568,8 @@ def probe(binary, root):
                 in json.dumps(request["messages"][-1]),
                 "fork did not explicitly treat previous automatic guidance as historical",
             )
+        with sdk(command, project, env) as stream:
+            compaction(stream, requests, root / "cfg" / "plugins" / "store")
         with sdk(command, root / "tmp", env, expected=set()):
             pass
         with sdk(
@@ -589,17 +592,17 @@ def probe(binary, root):
             unrelated.read_text() == "Do not edit this consumer file.\n",
             "consumer file changed",
         )
-        check(len(requests) == 14, "unexpected total loopback message requests")
+        check(len(requests) == 19, "unexpected total loopback message requests")
 
     print(
         "PASS: Claude Code SDK candidate admission, zero-call local controls, SDK mutation refusal, "
         "missing-source drops, source-backed explain/more, scoped Read veto, interrupt recovery, "
-        "same-ID resume, fork isolation, exact report retention, and no local output replay."
+        "same-ID resume, fork isolation, native compaction, exact report retention, and no local output replay."
     )
     print(
         "PASS: local marketplace install, project isolation, disabled hooks, plugin disable/enable and removal."
     )
-    print("      14 synthetic /v1/messages requests; no paid or hosted requests.")
+    print("      19 synthetic /v1/messages requests; no paid or hosted requests.")
     print(
         "NOT CHECKED: composer preferences, settings picker, Light/Full, or model-generated teaching quality."
     )

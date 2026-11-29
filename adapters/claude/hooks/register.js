@@ -16,17 +16,19 @@ const expires = "Apply the following eliVibe policy only to the initiating user 
 
 async function explain($, session, command, depth) {
   const saved = await $.store.get(address(session));
-  const rows = await $.session.messages({ last: 32 });
-  const answers = Array.isArray(rows) ? rows.filter((row, index) =>
+  const answers = rows => Array.isArray(rows) ? rows.filter((row, index) =>
     row.role === "assistant" && rows[index + 1]?.role !== "assistant" && (row.text || row.toolUses.length)) : [];
-  const position = id => {
-    const index = id ? answers.findIndex(row => row.uuid === id) : -1;
-    return index === -1 ? 0 : answers.length - index;
+  const recent = answers(await $.session.messages({ last: 32 }));
+  const position = async id => {
+    if (!id || !recent.some(row => row.uuid === id)) return 0;
+    // Recent rows can include archived copies; the cursor follows the active conversation.
+    const following = await $.session.messages({ after: id });
+    return Array.isArray(following) ? 1 + answers(following).length : 0;
   };
   const more = command.name === "elivibe:more";
   const source = more ? saved?.lesson?.source : saved?.report;
-  const sourcePosition = position(source?.id);
-  const previousPosition = more ? position(saved?.lesson?.interpretation) : 0;
+  const sourcePosition = await position(source?.id);
+  const previousPosition = more ? await position(saved?.lesson?.interpretation) : 0;
   if (more && (!sourcePosition || !previousPosition)) return { drop: noLesson };
   if (!more && !command.args.trim() && !sourcePosition) return { drop: noReport };
 
