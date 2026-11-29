@@ -1,5 +1,7 @@
 # 0007 — One teaching method, equivalent native integrations
 
+**Historical target, superseded by [ADR 0008](0008-capability-based-integrations.md).** Keep the host findings and implementation safeguards below. Identical capability sets are no longer a release gate.
+
 **Decision.** The target is the same eliVibe experience in OMP, Codex CLI, and Claude Code: manual and automatic teaching, independent depth, local session controls, reliable source identity, and an explanation-turn tool veto. This supersedes [ADR 0006](0006-one-skill-host-owned-invocation.md)'s OMP-only integration boundary for future development. It does not change the released v2.0.0 contract or certify a new host.
 
 Keep the portable standalone skill at [`skills/elivibe/SKILL.md`](../../skills/elivibe/SKILL.md). Derive packaged `explain` and `more` skills from those bytes; their frontmatter and action-specific instructions can differ without forking the methodology. Generate resources during development and commit their checked output so an install from Git needs no developer runtime. Keep host packages under `adapters/`, outside OMP's skill and tool discovery roots. Preserve the OMP adapter's branch semantics and published package layout.

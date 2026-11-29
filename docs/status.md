@@ -4,7 +4,13 @@
 
 No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter).
 
-**Next milestone: [cross-harness parity](parity.md).** Keep public acquisition, vendor-directory submissions and new release activity separate until the full integration is accepted on all three hosts. This does not change the published v2.0.0 acceptance or the [contributor-rights requirements](../CONTRIBUTING.md#licensing-contributions).
+**Unreleased development uses [capability-based integration](../design/adr/0008-capability-based-integrations.md).** Aim for broad coverage and the richest verified native capabilities on each surface, not identical behavior across hosts. The [compatibility matrix](compatibility.md) is the support record; the [harness roadmap](harness-roadmap.md) is a research backlog. Nothing here changes published v2.0.0 or the [contribution policy](../CONTRIBUTING.md#licensing-contributions).
+
+## Unreleased candidate and distribution boundaries
+
+The [PR #13 development ledger](parity.md) records pinned native evidence for OMP 19.3.0, Codex CLI 0.172.0 and Claude Code 2.1.332. OMP retains its native integration. Codex has explicit prompt-only skills, not local controls or a veto. Claude's richer behavior requires native mod admission and does not include fork inheritance. The ledger includes synthetic cases and scoped live observations at specified revisions; this policy change does not turn them into fresh exact-head acceptance. See [candidate installation and rollback](installation.md#unreleased-candidate) for the two breaking packaged invocation names.
+
+The rehearsal recorded in the ledger refused to reuse published v2.0.0 and produced no candidate artifacts. No candidate version, release, or npm publication is stated here. A CLI marketplace registration pulls a repository ref; it is not an official listing. As of the 2026-11-29 investigation, neither vendor-directory route had been exercised by submission. The [directory boundaries](compatibility.md#cli-marketplaces-versus-vendor-directories) link the vendors' submission rules; notably, OpenAI's public directory excludes lifecycle hooks. Directory eligibility and desktop, IDE, web or mobile behavior are separate from CLI evidence.
 
 ## v2.0.0 release identity
 

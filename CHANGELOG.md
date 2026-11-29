@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — host-specific integrations
+
+- **Breaking for packaged Codex and Claude Code users:** use `$elivibe:explain` or `/elivibe:explain` instead of the qualified `elivibe:elivibe` action. `more` requests a deeper explanation. Standalone skill and OMP commands keep their names; install one route per host.
+- Claude Code adds local controls and optional in-turn teaching when its native mod is admitted. A new fork does not inherit preferences or a bound explanation source. Codex remains prompt-only: `more` cannot certify source identity or prevent tools. See [compatibility](docs/compatibility.md) and [migration](docs/installation.md).
+
 ## [v2.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) — 2026-11-28
 
 - eliVibe is free and open source. Current source and releases from v2.0.0 are GPL-3.0-only. Published v0.1.0, v1.0.0, and v1.1.0 remain MIT-licensed.

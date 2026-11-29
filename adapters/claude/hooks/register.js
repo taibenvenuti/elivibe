@@ -5,7 +5,7 @@ import { preferences, registerControls } from "./controls.js";
 import { hasExplanationHeading, letsReplyStand, METHODOLOGY, teachingPolicy } from "./policy.js";
 
 const explanations = new Set(["elivibe:explain", "elivibe:more"]);
-const prefix = "eliVibe turn receipt: ";
+const prefix = "eliVibe:";
 const noReport = "eliVibe cannot locate the handoff in this context. Paste it with /elivibe:explain, or ask a self-contained question.";
 const noLesson = "eliVibe cannot locate both the preceding explanation and its source. Paste the relevant context with /elivibe:explain.";
 const veto = "eliVibe explanation turns do not run tools.";

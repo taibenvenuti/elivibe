@@ -2,7 +2,7 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-GPL-3.0-only source on `main`, a tagged GitHub release, and publication to npm are separate; none is a vendor-directory listing.
+The stable commands below install [published v2.0.0](status.md#v200-release-identity). For the unreleased build, see [candidate installation](#unreleased-candidate). A repository CLI marketplace, a tagged GitHub release and publication to npm are separate; none is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
 
 ## Codex
 
@@ -142,6 +142,54 @@ To roll back from v2.0.0, remove its registration or copied skill, then restore 
 - **Manual or Off:** `/elivibe manual` (the default) and `/elivibe off` turn off automatic explanations inside the active plugin. Explicit `/elivibe` requests still work. See [OMP commands](commands.md).
 
 Close the old OMP session before switching or removing. To change sources, unregister the old install before installing from the new source. [Check the resulting version and registration](#check-the-installation), then open a fresh session.
+
+## Unreleased candidate
+
+Use a disposable profile and scratch project without an existing eliVibe skill or plugin, unless you're explicitly testing migration. The [compatibility matrix](compatibility.md) and [development ledger](parity.md) distinguish observed capabilities and tested revisions. The Linux x64 candidate checks used OMP 19.3.0, Codex CLI 0.172.0 and Claude Code 2.1.332; they do not establish support in the hosts' other surfaces.
+
+### Install and discover
+
+The commands below show the Git acquisition route exercised for draft PR #13. `feat/cross-harness-parity` is a moving branch, **not** a release pin. Confirm the ref resolves to the exact reviewed commit you intend to exercise before installing; don't use a previously tested commit's evidence for a newer checkout. The candidate is not an npm release or a published archive; `elivibe@2.0.0` and the v2.0.0 checksums still identify the stable product.
+
+**OMP** — from the intended profile:
+
+```sh
+omp plugin install 'github:taibenvenuti/elivibe#feat/cross-harness-parity'
+```
+
+[Check the registration and skill](#check-the-installation), then try `/elivibe status` or `/elivibe help` in a new session. `/elivibe [question]` and `/elivibe more` work as in the native adapter; see [OMP commands](commands.md).
+
+**Codex CLI** — from the intended profile:
+
+```sh
+codex plugin marketplace add 'taibenvenuti/elivibe@feat/cross-harness-parity' &&
+  codex plugin add elivibe@elivibe
+```
+
+In a fresh session, use the `$` picker to select **explain** or **more** from eliVibe. Send `$elivibe:explain [question]` or `$elivibe:more`. `more` relies on the ordinary conversation, not a native binding to the earlier report. These are explicit prompt-only skills: no hooks, automatic mode, local controls or enforced tool veto.
+
+**Claude Code CLI** — from the intended project:
+
+```sh
+claude plugin marketplace add 'taibenvenuti/elivibe#feat/cross-harness-parity' --scope local &&
+  claude plugin install elivibe@elivibe-marketplace --scope local
+```
+
+In a fresh session, look for `/elivibe:explain [question]` and `/elivibe:more`. Check `/elivibe status` separately: seeing a skill in the picker does **not** establish that the runtime mod was admitted. When admitted, `/elivibe help`, `/elivibe settings`, `/elivibe mode <off|manual|light|full>` and `/elivibe depth <auto|brief|detailed>` are local terminal controls. The admitted mod binds explanations to retained source context and can veto covered tool calls on explicit turns; a fork does not inherit those bindings or preferences. Follow normal workspace, plugin, hook and managed policy decisions. If the mod is not admitted, only the host-exposed explicit skills remain; do not expect automatic teaching, local controls or a veto, and do not bypass policy.
+
+**Breaking names:** v2.0.0's packaged `$elivibe:elivibe` and `/elivibe:elivibe` are not aliases in the candidate. Replace them with `$elivibe:explain` and `/elivibe:explain` in saved prompts, shortcuts and docs. OMP's commands and the [standalone skill names](#copy-into-one-project) are unchanged. To try the candidate, use the same [fictional handoff](#try-your-first-explanation) and the new invocation in the same session.
+
+### Upgrade, roll back, disable or remove
+
+Record the existing source, exact ref and scope before switching. Native uninstall/reinstall was exercised from v2.0.0 to a checked draft and back to the exact v2.0.0 tag, not as an in-place update or a release-to-release upgrade. For any switch, close the active session, remove the old registration, install from the intended ref and reopen. A marketplace refresh alone doesn't change a pinned ref. Keep unrelated plugins and cache entries.
+
+| Host | Upgrade to the draft or roll back | Disable without uninstalling | Remove the candidate |
+|---|---|---|---|
+| OMP | Uninstall before using the candidate Git command. To roll back, uninstall again and restore the recorded source; the tested Git rollback uses `omp plugin install 'github:taibenvenuti/elivibe#v2.0.0'`. See the [stable source routes](#omp-installation-sources) for npm or link restores. | `omp plugin disable elivibe`; restore with `omp plugin enable elivibe`. Check with `omp plugin list --json` in the same profile and start a fresh session. | `omp plugin uninstall elivibe`. Check both `omp plugin list --json` and `omp skill list --json` from the intended project. |
+| Codex CLI | Remove the plugin and its old marketplace registration before adding the new Git ref. For rollback, rerun the [v2.0.0 commands](#codex) and check `$elivibe:elivibe` in a fresh picker. | Toggle eliVibe off or on in `/plugins`; restart after changing it if the `$` picker still shows stale entries. | `codex plugin remove elivibe@elivibe`, then `codex plugin marketplace remove elivibe` if no longer needed. |
+| Claude Code CLI | Uninstall the plugin and unregister the old Git ref from the same scope before reinstalling. For rollback, use the [v2.0.0 commands](#claude-code) in the same project and check `/elivibe:elivibe`. | `claude plugin disable elivibe@elivibe-marketplace --scope local`; restore with `claude plugin enable elivibe@elivibe-marketplace --scope local`. | `claude plugin uninstall elivibe@elivibe-marketplace --scope local`, then `claude plugin marketplace remove elivibe-marketplace --scope local` if no longer needed. |
+
+After disabling or removing, open a fresh session and check that the candidate commands are gone. A separately copied standalone skill remains discoverable until you move or remove that copy. Manual and Off stop automatic teaching in an active adapter; they do not disable the plugin or its explicit commands.
 
 ## Standalone skill
 

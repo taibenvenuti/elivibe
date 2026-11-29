@@ -1,8 +1,8 @@
-# How the OMP integration works
+# How eliVibe integrates with coding agents
 
 See [ADR 0005](../design/adr/0005-host-managed-teaching-and-distribution.md) for the decision and [privacy](privacy.md) for what a normal host turn can disclose. This is a teaching layer, not a second agent that verifies the work.
 
-The [portable skill](../skills/elivibe/SKILL.md) supplies one teaching methodology to Oh My Pi (OMP), Codex and Claude Code. In v2.0.0, only the OMP adapter runs eliVibe code. The other packages register a skill, without the OMP command, mode/depth settings, source tracking or tool veto. [ADR 0007](../design/adr/0007-equivalent-host-integrations.md) defines the future integration target; see the [parity ledger](parity.md) for development implementation and verification.
+The [portable skill](../skills/elivibe/SKILL.md) defines one teaching method. eliVibe aims to bring it to more coding surfaces and use the richest native features each surface can verify, without requiring other hosts to match OMP. [ADR 0008](../design/adr/0008-capability-based-integrations.md) sets that policy. The [compatibility matrix](compatibility.md) separates the published v2.0.0 routes from unreleased evidence; the [harness roadmap](harness-roadmap.md) lists opportunities, not support promises.
 
 | Owner | Responsibility |
 |---|---|
@@ -10,6 +10,8 @@ The [portable skill](../skills/elivibe/SKILL.md) supplies one teaching methodolo
 | [Core](../core/index.ts) | Interpret command arguments and preferences; compose guidance from the same skill. No provider, credential store, network client or file access. |
 | [OMP adapter](../adapters/omp/index.ts) | Register one command, obtain the relevant branch's report, apply scoped teaching policy, restore preferences and let OMP deliver the answer. |
 | OMP | Ordinary conversation, model/auth selection, prompt preparation, storage, compaction, tools, cancellation and host safeguards. Other extensions keep their own policy. |
+
+The host owns authentication, inference, conversation, permissions and delivery on every route. An explicit explanation is an ordinary host turn. Where a native adapter supplies automatic teaching, it adds guidance to ordinary work rather than asking a separate model or judge to explain it.
 
 ## Explicit command
 
@@ -31,7 +33,7 @@ Scoped policy can change a provider's cacheable prompt prefix. Reusing the activ
 
 The package exposes one regular `skills/elivibe/SKILL.md`. OMP 19.2.1's `disable-model-invocation: true` excludes the bundled skill from the automatic catalog without disabling the interactive `/skill:elivibe` command when host skill commands are enabled. This explicit skill command is a host feature, not a second adapter registration; it does not set modes or carry the adapter's tool veto. Do not install a separate standalone copy alongside the native package. One package manifest identifies the OMP runtime for Git, npm and release archives.
 
-## Codex and Claude Code
+## Codex and Claude Code in v2.0.0
 
 | Host | Packaged skill | Standalone skill |
 |---|---|---|
@@ -42,6 +44,16 @@ Both are explicit skill invocations. Ask a follow-up in ordinary text, and name 
 
 The skill asks the model not to use tools just to explain. It adds neither permissions nor a deterministic tool veto. The host's permissions, authentication and request policy remain authoritative. See [compatibility](compatibility.md) for the scope of the CLI evidence; successful skill loading isn't evidence of how a live model will answer.
 
+## Unreleased candidate integrations
+
+| Host | Candidate path | Boundary |
+|---|---|---|
+| OMP CLI | Existing native adapter and bundled standalone skill. | Adapter-specific branch, settings and veto behavior does not apply to the bundled skill invocation. |
+| Codex CLI | `$elivibe:explain [question]` and `$elivibe:more` are two explicit skills. | Uses available conversation context, not native report binding. No hooks, automatic teaching, persisted preferences or deterministic veto. The separate hook experiment is not part of the plugin. |
+| Claude Code CLI | `/elivibe:explain [question]` and `/elivibe:more`; when admitted, the runtime mod adds local terminal settings, automatic guidance, retained source binding and an explicit-turn veto for covered host calls. | Skill discovery is not evidence of mod admission. Native policy may leave only the skills. Resume and fork are different: same-session settings restoration was observed, while forks start fresh and do not bind the parent report or lesson. The veto is not a sandbox. |
+
+See [candidate installation and lifecycle](installation.md#unreleased-candidate) for the breaking packaged names, native trust and rollback. The [development ledger](parity.md) keeps the pinned versions, observations and unresolved host boundaries; a synthetic reply, a real picker and a live model run answer different questions.
+
 ## Adding another host
 
-First test skill-only discovery, explicit invocation and removal with a pinned version. An *executable adapter* additionally needs clear source/interpretation identity, honest context and cost boundaries, additive prompt hooks, scoped tool policy, persistence and session lifecycle tests. Installing a plugin package doesn't by itself prove any of that. See [compatibility](compatibility.md) before making a support claim.
+Start with the smallest native route that helps users. Prove discovery, explicit invocation and removal on a pinned surface and version. Add executable integration only for a specific benefit the skill alone cannot deliver, with evidence for every capability claimed. Source identity, compaction, trust, persistence, cancellation, tools and ordinary-turn behavior each need checks if the integration depends on them. See the [compatibility matrix](compatibility.md), the [harness roadmap](harness-roadmap.md) and the [contributor guide](../CONTRIBUTING.md).

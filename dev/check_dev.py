@@ -36,6 +36,7 @@ DOCS = (
     "design/adr/0005-host-managed-teaching-and-distribution.md",
     "design/adr/0006-one-skill-host-owned-invocation.md",
     "design/adr/0007-equivalent-host-integrations.md",
+    "design/adr/0008-capability-based-integrations.md",
 )
 
 

@@ -46,7 +46,7 @@ The native sandbox checks its own non-root identity, dropped capabilities, disti
 
 ## Codex and Claude Code package checks
 
-For the unreleased [parity work](parity.md), regenerate checked-in host resources with `node dev/generate-host-resources.mjs`. Regular product checks compare those bytes and exercise the adapter contracts without a provider account. On Linux with the respective CLI (Codex 0.172.0 or Claude Code 2.1.332), run the native fixture against this checkout:
+For the unreleased [host integrations](parity.md), regenerate checked-in host resources with `node dev/generate-host-resources.mjs`. Regular product checks compare those bytes and exercise the adapter contracts without a provider account. See [integration authoring](integration-authoring.md) and the [paired context-efficiency fixture](context-efficiency.md) for a new host. On Linux with the respective CLI (Codex 0.172.0 or Claude Code 2.1.332), run the native fixture against this checkout:
 
 ```sh
 python3.14 dev/native_codex.py

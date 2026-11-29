@@ -9,4 +9,6 @@ eliVibe explains how the pieces of a technical handoff fit together, why they ma
 
 The unnamespaced `/elivibe` controls require a compatible Claude Code runtime and native host policy admission. Installing the plugin does not grant that approval. In a session where the host does not admit the controls, use the two namespaced skills explicitly if the host makes them available.
 
+The admitted mod restores preferences on same-session resume. A native fork starts independently: retained transcript text is not proof of an inherited report identity. Without an eligible source, the mod refuses a source-dependent explanation rather than guessing. Its tool restrictions cover intercepted calls on the explicit turn, not ordinary coding or provider-side actions. Without the mod, the skill's no-tool instruction is guidance only. In v2.0.0 the packaged command was `/elivibe:elivibe`; standalone invocation is unchanged.
+
 Copyright (c) 2026 Tai Benvenuti. Licensed under [GPL-3.0-only](LICENSE).

@@ -34,7 +34,10 @@ CONTROL = "parity scope control"
 METHOD = (
     "Treat the original report as the source, not as something to rewrite or reissue."
 )
-DEPTH = "Deepen the preceding eliVibe explanation using its original technical handoff."
+ACTION_GUIDANCE = {
+    "explain": "An earlier eliVibe explanation is not a handoff.",
+    "more": "If either message is unavailable or the pairing is ambiguous, ask for the missing context",
+}
 PROMPT_KEYS = {
     "cwd",
     "hook_event_name",
@@ -593,62 +596,132 @@ def plugin_cli(host, env, project, *args):
     )
 
 
-def check_marketplace(host, checkout, env, project, model):
-    control = project / ".agents/skills/parity-unrelated/SKILL.md"
-    content = "---\nname: parity-unrelated\ndescription: Unrelated synthetic skill\n---\n\nUnrelated control.\n"
-    put(control, content)
-    plugin_cli(host, env, project, "marketplace", "add", str(checkout))
-    plugin_cli(host, env, project, "add", "elivibe@elivibe")
-    with native(host, env, project) as rpc:
-        discovered = rpc.inventory("skills/list")["skills"]
-        own = [
-            s
-            for s in discovered
-            if s.get("pluginId") == "elivibe@elivibe"
-            or s["name"] == "elivibe"
-            or s["name"].startswith("elivibe:")
-        ]
-        assert sorted(s["name"] for s in own) == ["elivibe:explain", "elivibe:more"]
-        skills = {s["name"].split(":")[1]: s for s in own}
-        assert any(s["name"] == "parity-unrelated" and s["enabled"] for s in discovered)
-        assert not rpc.inventory("hooks/list")["hooks"], (
-            "the real plugin must not have hooks"
+def elivibe_skills(discovered):
+    return {
+        s["name"]: s
+        for s in discovered
+        if s.get("pluginId") == "elivibe@elivibe"
+        or s["name"] == "elivibe"
+        or s["name"].startswith("elivibe:")
+    }
+
+
+def marketplace_turn(rpc, model, thread, prompt, reply, history, skill=None):
+    model.reply = reply
+    start = len(model.requests)
+    _, events = rpc.turn(thread, prompt, skill)
+    assert not model.invalid_request and replies(events) == [reply], prompt
+    [(texts, tool_output)] = model.requests[start:]
+    assert ("user", prompt) in texts and not tool_output, prompt
+    assert [text for role, text in texts if role == "assistant"] == history, prompt
+    assert all(
+        sum(text.count(earlier) for _, text in texts) == 1 for earlier in history
+    ), prompt
+    return texts
+
+
+def check_context_pair(unmodified, installed):
+    prior = []
+    for phase, baseline, candidate in zip(
+        ("handoff", "explain", "ordinary follow-up"), unmodified, installed, strict=True
+    ):
+        policy = [part for part in candidate if METHOD in part[1]]
+        assert len(policy) == (0 if phase == "handoff" else 1), phase
+        if phase == "explain":
+            [(role, text)] = policy
+            assert role == "user" and ACTION_GUIDANCE["explain"] in text, phase
+            prior = policy
+        elif phase == "ordinary follow-up":
+            assert policy == prior, phase
+        assert [part for part in candidate if part not in policy] == baseline, phase
+        before, after = (
+            sum(len(text.encode("utf-8")) for _, text in texts)
+            for texts in (baseline, candidate)
         )
-        for action, skill in skills.items():
-            path = Path(skill["path"]).resolve()
-            assert skill["enabled"] and path.is_relative_to(Path(env["CODEX_HOME"]))
-            source = checkout / "adapters/codex/skills" / action / "SKILL.md"
-            assert path.read_bytes() == source.read_bytes(), action
-        model.target = None
-        thread = rpc.start_thread()
-        for action, prompt, reply in (
-            (None, "Give the fixture handoff", "PARITY_ORIGINAL_HANDOFF"),
-            (
-                "explain",
-                "$elivibe:explain focus on what the evidence establishes",
-                "PARITY_EXPLANATION",
-            ),
-            ("more", "$elivibe:more focus on missing reader evidence", "PARITY_DEPTH"),
-        ):
-            model.reply = reply
-            start = len(model.requests)
-            _, events = rpc.turn(thread, prompt, skills.get(action))
-            assert not model.invalid_request and replies(events) == [reply], action
-            [(texts, _)] = model.requests[start:]
-            assert any(prompt in value for role, value in texts if role == "user"), (
-                action
+        print(
+            f"Codex context pair {phase}: {before} -> {after} UTF-8 text bytes ({after - before:+})."
+        )
+    return prior
+
+
+def check_marketplace(host, checkout, root, model):
+    report, focus, followup = re.findall(
+        r"^```text\n(.*?)\n```$",
+        (checkout / "tests/fixtures/technical-handoff.md").read_text(encoding="utf-8"),
+        re.MULTILINE | re.DOTALL,
+    )
+    prompts = ("Give the fixture handoff.", focus, followup)
+    answers = [
+        report,
+        "The commit establishes two producer-side writes, not subscriber state or exactly-once effects.",
+        "Idempotent processing avoids applying the effect twice; it was not checked here.",
+    ]
+    model.target = None
+    captures = []
+    for install in (False, True):
+        env, project = profile(root, host, model)
+        control = project / ".agents/skills/parity-unrelated/SKILL.md"
+        content = "---\nname: parity-unrelated\ndescription: Unrelated synthetic skill\n---\n\nUnrelated control.\n"
+        put(control, content)
+        if install:
+            plugin_cli(host, env, project, "marketplace", "add", str(checkout))
+            plugin_cli(host, env, project, "add", "elivibe@elivibe")
+        with native(host, env, project) as rpc:
+            discovered = rpc.inventory("skills/list")["skills"]
+            skills = elivibe_skills(discovered)
+            assert sorted(skills) == (
+                ["elivibe:explain", "elivibe:more"] if install else []
             )
-            assert any(METHOD in value for _, value in texts) == (action is not None), (
-                action
+            assert any(
+                s["name"] == "parity-unrelated" and s["enabled"] for s in discovered
             )
-            assert any(DEPTH in value for _, value in texts) == (action == "more"), (
-                action
+            assert not rpc.inventory("hooks/list")["hooks"]
+            for name, skill in skills.items():
+                action = name.split(":")[1]
+                path = Path(skill["path"]).resolve()
+                assert skill["enabled"] and path.is_relative_to(Path(env["CODEX_HOME"]))
+                source = checkout / "adapters/codex/skills" / action / "SKILL.md"
+                assert path.read_bytes() == source.read_bytes(), action
+            thread = rpc.start_thread()
+            turns = zip(prompts, answers, strict=True)
+            captures.append(
+                [
+                    marketplace_turn(
+                        rpc,
+                        model,
+                        thread,
+                        prompt,
+                        answer,
+                        answers[:index],
+                        skills.get("elivibe:explain") if index == 1 else None,
+                    )
+                    for index, (prompt, answer) in enumerate(turns)
+                ]
             )
-            history = [value for role, value in texts if role == "assistant"]
-            assert ("PARITY_ORIGINAL_HANDOFF" in history) == (action is not None), (
-                action
-            )
-            assert ("PARITY_EXPLANATION" in history) == (action == "more"), action
+            if install:
+                prior = check_context_pair(*captures)
+                texts = marketplace_turn(
+                    rpc,
+                    model,
+                    thread,
+                    "$elivibe:more focus on missing reader evidence",
+                    "PARITY_DEPTH",
+                    answers,
+                    skills["elivibe:more"],
+                )
+                policy = [part for part in texts if METHOD in part[1]]
+                current = [
+                    part for part in policy if ACTION_GUIDANCE["more"] in part[1]
+                ]
+                assert len(current) == 1 and current[0][0] == "user", "more guidance"
+                assert [part for part in policy if part not in current] in (
+                    [],
+                    prior,
+                ), (
+                    "more may retain the original explain guidance but must not add a copy"
+                )
+        if not install:
+            shutil.rmtree(root)
     print(
         "Codex marketplace: local CLI install exposed exactly explain and more; loopback received explicit skill bodies, focus, and the original handoff."
     )
@@ -656,12 +729,7 @@ def check_marketplace(host, checkout, env, project, model):
     plugin_cli(host, env, project, "remove", "elivibe@elivibe")
     with native(host, env, project) as rpc:
         discovered = rpc.inventory("skills/list")["skills"]
-        assert all(
-            s.get("pluginId") != "elivibe@elivibe"
-            and s["name"] != "elivibe"
-            and not s["name"].startswith("elivibe:")
-            for s in discovered
-        )
+        assert not elivibe_skills(discovered)
         assert any(s["name"] == "parity-unrelated" and s["enabled"] for s in discovered)
         assert control.read_text(encoding="utf-8") == content
     print(
@@ -702,9 +770,11 @@ def run(host, scratch, parent_net):
         try:
             check_hooks(host, project.parent, env, project, model)
             model.requests.clear()
-            env, project = profile(scratch / "marketplace", host, model)
             check_marketplace(
-                host, Path(__file__).resolve().parents[1], env, project, model
+                host,
+                Path(__file__).resolve().parents[1],
+                scratch / "marketplace",
+                model,
             )
         finally:
             model.shutdown()

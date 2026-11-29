@@ -14,9 +14,11 @@ eliVibe is an open-source learning companion for AI coding agents. It turns ever
 
 This is an authored illustration, not model output, an observation from a real restore, or evidence of teaching effectiveness. See a [longer handoff and deeper questions](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/qa-examples.md#9-a-full-handoff-with-follow-up-questions).
 
-## Try it
+## Try the published v2.0.0 release
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
+
+eliVibe brings the same teaching method to more coding surfaces and uses the native features each surface can verify. Features vary by host: explicit skill invocation, local controls, automatic teaching and scoped tool veto are separate capabilities. See the [compatibility matrix](docs/compatibility.md) for what was tested and the [harness roadmap](docs/harness-roadmap.md) for what's being investigated.
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 
@@ -48,6 +50,18 @@ In a new OMP session, finish a task and enter `/elivibe` on its own. Prefer GitH
 
 For any host, add a focused follow-up in the same conversation. For the example above, ask “What would opening the restored archive actually prove?” Adapt the question to your report's evidence, then continue coding without invoking eliVibe again. No report handy? [Try a copyable fictional handoff](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#try-your-first-explanation).
 
+## Unreleased candidate
+
+The candidate is separate from v2.0.0. Its commands change only for the packaged Codex and Claude skills; update any saved commands or examples when switching:
+
+| Host | Candidate commands | What changes from v2.0.0 |
+|---|---|---|
+| Oh My Pi | `/elivibe [question]`, `/elivibe more` | Native commands unchanged. |
+| Codex CLI | `$elivibe:explain [question]`, `$elivibe:more` | Replaces `$elivibe:elivibe`; both skills are prompt-only. |
+| Claude Code CLI | `/elivibe:explain [question]`, `/elivibe:more` | Replaces `/elivibe:elivibe`; terminal controls and automatic modes require native mod admission. |
+
+Standalone invocation names do not change. See [candidate installation and rollback](docs/installation.md#unreleased-candidate) and the [release status](docs/status.md) before switching. These are CLI routes, not IDE, desktop, web, mobile or vendor-directory installs.
+
 ## Why it exists
 
 When a system changes faster than the people responsible for it can learn how it works, the gap can grow. We call that *knowledge debt*: a way to describe the gap, not a score eliVibe measures. The idea is to learn inside ordinary work while the decisions and evidence are still in view, not to take a separate course first.
@@ -70,7 +84,7 @@ The design draws on research about cognitive load, explanation, mental models, a
 
 - [OMP commands and modes](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/commands.md)
 - [Installation, standalone skill, and removal](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md)
-- [Tested compatibility](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/compatibility.md) and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md)
+- [Compatibility matrix](docs/compatibility.md), [integration design](docs/integration.md), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/privacy.md)
 - [Research and methodology](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/research.md) and [constructed teaching examples](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/qa-examples.md)
 
 ## License
@@ -83,4 +97,4 @@ Personal, educational, internal, and commercial use are permitted. Internal use 
 
 ## Feedback and contributions
 
-[Reader feedback](https://github.com/taibenvenuti/elivibe/issues/new?template=feedback.yml), issues, and discussion are welcome. Until a separate contributor-rights mechanism is approved, the maintainer will not merge externally authored copyrightable code, docs, examples, or artwork without separately verified rights adequate for the project's intended future licensing options. Small contributions are not exempt; approved exceptions record the basis for those rights. See the [contribution policy](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/CONTRIBUTING.md#licensing-contributions).
+[Reader feedback](https://github.com/taibenvenuti/elivibe/issues/new?template=feedback.yml), issues, and discussion are welcome. Start with the [contributor guide](CONTRIBUTING.md), including its [contribution policy](CONTRIBUTING.md#licensing-contributions).
