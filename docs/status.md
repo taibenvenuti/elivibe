@@ -4,7 +4,13 @@
 
 No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter).
 
-**Next milestone: public adoption and feedback.** The prospective workstreams are an official website and product introduction; public demonstrations and outreach to early users; empirical evaluation of teaching effectiveness; contributor-rights governance before accepting external copyrightable contributions without separately verified rights; and vendor-directory submissions, subject to separate terms and compatibility review. None has started or is a condition of v2.0.0 acceptance. Use [feedback from actual readers](../CONTRIBUTING.md) to guide improvements.
+**Unreleased development uses [capability-based integration](../design/adr/0008-capability-based-integrations.md).** The [feature matrix](parity.md#current-feature-matrix) records what the candidate supports; [compatibility](compatibility.md) records released routes, and the [harness roadmap](harness-roadmap.md) lists research leads. Nothing here changes published v2.0.0 or the [contribution policy](../CONTRIBUTING.md#licensing-contributions).
+
+## Unreleased candidate and distribution boundaries
+
+The [PR #13 development ledger](parity.md) records pinned native evidence for OMP 19.3.0, Codex CLI 0.172.0 and Claude Code 2.1.332. OMP retains its native integration. Codex has explicit prompt-only skills, not local controls or a veto. Claude's richer behavior requires native mod admission and does not include fork inheritance. The ledger distinguishes synthetic cases from scoped live observations. See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged invocation names.
+
+The earlier engineering rehearsal correctly refused to build the candidate as published v2.0.0. The owner has since authorized **3.0.0 candidate qualification**, not a release; v2.0.0 remains the published version. A CLI marketplace registration pulls a repository ref; it is not an official listing. As of the 2026-11-29 investigation, neither vendor-directory route had been exercised by submission. The [directory boundaries](compatibility.md#cli-marketplaces-versus-vendor-directories) link the vendors' submission rules; directory eligibility and desktop, IDE, web or mobile behavior are separate from CLI evidence.
 
 ## v2.0.0 release identity
 

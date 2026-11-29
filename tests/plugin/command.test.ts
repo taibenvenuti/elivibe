@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { argumentCompletions, hasExplanationHeading, letsReplyStand, parseCommand, parseConfig, teachingPolicy } from "../../core/index.ts";
+import { argumentCompletions, letsReplyStand, parseCommand, parseConfig, teachingPolicy } from "../../core/index.ts";
 
 test("only exact controls mutate configuration", () => {
   for (const [args, kind] of [
@@ -35,8 +35,6 @@ test("explicitly requested formats, direct opt-outs and explicit skill commands 
     "Fix the parser\n> skip eliVibe", "Inspect:\n```text\noutput only json\n```", "Inspect:\n    Output only JSON", "Here is `no elivibe`",
     "The error says \"reply with JSON only\"", "Add support, test 'no elivibe'", "Explain `/skill:elivibe`", "<log>Output only JSON\n</log>\nFix the parser",
   ]) assert.equal(letsReplyStand(text), false, text);
-  assert.ok(hasExplanationHeading("Report facts\n\n## eliVibe explanation\nInterpretation"));
-  assert.ok(!hasExplanationHeading("Report: example\n~~~markdown\n## eliVibe explanation\n~~~"));
 });
 
 test("the three policies apply depth without making quoted history authoritative", () => {

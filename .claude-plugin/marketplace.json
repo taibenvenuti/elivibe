@@ -8,7 +8,7 @@
     {
       "name": "elivibe",
       "description": "Learning companion for AI coding agents: conceptual explanations of Claude Code handoffs.",
-      "source": "./skills"
+      "source": "./adapters/claude"
     }
   ]
 }

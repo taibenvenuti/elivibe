@@ -1,6 +1,6 @@
 # eliVibe compatibility
 
-eliVibe ships one teaching skill for Codex, Claude Code, and Oh My Pi (OMP). Codex and Claude Code use declarative plugins or a standalone skill. Only OMP has an executable adapter. See [installation](installation.md) for version-specific routes and the [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) for exact tested revisions, public availability, and separate acquisition evidence.
+eliVibe v2.0.0 ships one teaching skill for Codex, Claude Code, and Oh My Pi (OMP). In that release, Codex and Claude Code use declarative plugins or a standalone skill; only OMP has an executable adapter. See [installation](installation.md) for version-specific routes and [status](status.md) for exact revisions and public acquisition evidence. The [host feature matrix](parity.md#current-feature-matrix) is authoritative for unreleased capabilities, evidence and limitations; it does not change published support.
 
 The [published v2.0.0 release](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) is GPL-3.0-only. Its installation and lifecycle evidence is below; the MIT v1.1.0 and earlier results apply only to those revisions.
 
@@ -15,6 +15,16 @@ These checks verified public installation, command discovery and lifecycle on Li
 | Claude Code 2.1.291 | Public Git marketplace `taibenvenuti/elivibe#v2.0.0` at `--scope local`: `/elivibe:elivibe`. Standalone ZIP: `/elivibe`. | `claude plugin disable elivibe@elivibe-marketplace --scope local`, `claude plugin enable elivibe@elivibe-marketplace --scope local` and scoped removal. |
 
 For each standalone ZIP, moving the skill folder out of discovery and back tested disable and enable. Every route preserved the unrelated control skill or plugin.
+
+## Unreleased CLI work
+
+As of 2026-11-29, scoped Linux x64 evidence exists for OMP 19.3.0, Codex CLI 0.172.0 and Claude Code CLI 2.1.332. The [PR #13 checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) is development evidence, not a released package or verification of every later candidate byte. See the [command guide](commands.md) for version-specific names.
+
+- OMP keeps its native adapter; the bundled portable skill is a separate, guidance-only entry point.
+- Codex gains two packaged prompt actions, not an adapter: conversational `explain` and `more`, without native source binding, preferences, automatic teaching or enforceable tool veto.
+- Claude Code gains a Mod with native composer controls, same-session bindings and a scoped tool gate, subject to normal host admission. Disabled hooks leave prompt actions, not the Mod experience. Resume and fork are different: same-ID resume can restore preferences; a new fork does not inherit eliVibe settings or tracked sources even if it retains the conversation text.
+
+For platform, acquisition, input, lifecycle and context evidence, see [acceptance by surface](parity.md#acceptance-by-surface). [Untested surfaces and possible routes](harness-roadmap.md) are backlog, not a compatibility claim.
 
 ## Tested combinations at GitHub v1.1.0
 
@@ -40,7 +50,7 @@ The [published 1.1.0 live walkthroughs](product-qa.md#published-110-live-walkthr
 
 These are first-use observations on one synthetic task per host. They do not add lifecycle checks on the newer CLI pins, and they do not establish provider generalization, other platforms or desktop surfaces, learning gains, or reader feedback.
 
-## Discovery and package contract
+## Published discovery and package contract
 
 - **OMP:** Native `package.json` registers the extension; the package also ships `skills/elivibe/SKILL.md`. Standalone project discovery uses `.agents/skills/elivibe/SKILL.md`. OMP 19.2.1 also searches project ancestors for `.agents/skills` and `.claude/skills` even with an isolated `HOME`; see [troubleshooting](installation.md#troubleshooting). Host skill commands must be enabled for `/skill:elivibe`. See the [adapter contract](integration.md) and [OMP skill discovery](https://github.com/can1357/oh-my-pi/blob/v19.2.1/docs/skills.md).
 - **Codex:** [Skills](https://developers.openai.com/codex/skills/) documents project and home `.agents/skills/` and the `agents/openai.yaml` policy `allow_implicit_invocation: false`. Keep that file with `SKILL.md`. The [plugin contract](https://developers.openai.com/codex/plugins/) and [pinned marketplace loader](https://github.com/openai/codex/blob/rust-v0.162.1/codex-rs/core-plugins/src/marketplace.rs) support this repo's `.agents/plugins/marketplace.json` → `./skills` → `.codex-plugin/plugin.json` layout. A registered directory remains a local marketplace even if the directory is a Git checkout; native Git marketplace upgrade is not the local reinstall tested here.
@@ -66,6 +76,6 @@ Adding this project's marketplace source to a CLI is neither a tagged GitHub rel
 - [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0): OMP 19.2.1 on Linux x64, with synthetic lifecycle checks. Its [older routing limits](https://github.com/taibenvenuti/elivibe/blob/v0.1.0/docs/compatibility.md) apply to those archives, not the current ordinary-host architecture.
 - [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0): OMP 19.2.1 on Linux x64. The exact GitHub tag, public npm package, native archive, and standalone ZIP passed discovery, first use, and removal with synthetic replies; registry update and rollback used fixtures. The v1.0.0 standalone ZIP did not ship Codex's explicit-only policy.
 - Native Windows x64: local 0.2.0 build at `d412c3ca89d90cc6748c3ca3c10fb5542b6f76c5`, OMP 19.2.1. The archive linked and discovered both interfaces, then uninstalled without changing the extracted files. Disposable profile, not a sandbox; no registry install or live Windows inference checked. The [historical live OMP walkthrough](product-qa.md#observed-development-walkthrough) used an earlier revision on WSL Linux x64 at `b85ae4420cdb6a86ef99d45eab0be024c8a9f522`, not Windows or 1.1.0.
-- **Future only:** Pi documents [standalone skills](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md), [packages](https://docs.pi.dev/latest/packages), and a [package gallery](https://pi.dev/packages). These are possible routes, as are future investigations of Gemini, Cursor, and OpenClaw. No eliVibe runtime support, package, or listing is asserted for any of them.
+- **Future only:** See the [harness roadmap](harness-roadmap.md) for possible routes and the evidence still required on untested hosts and surfaces.
 
 These results do not establish other host versions, platforms or providers, directory acceptance, security certification, or explanation effectiveness.

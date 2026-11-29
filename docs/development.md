@@ -46,7 +46,19 @@ The native sandbox checks its own non-root identity, dropped capabilities, disti
 
 ## Codex and Claude Code package checks
 
-Use Codex CLI **0.162.1** and Claude Code **2.1.291** on Linux x64; record their `--version` output, the exact source revision and archive identity, and the discovery scope. Use an [exact reviewed build](release.md#version-and-contents) from a detached local checkout or the ZIP and tag for the release under test. Test the ZIP and marketplace route in separate scratch projects/profiles; do not keep both copies visible. Keep extraction outside discovery roots and compare the installed skill and Codex policy with the reviewed bytes. For GPL-licensed releases, also check the nested license in the copied standalone directory and the license and notices in packaged delivery. See [installation](installation.md) for version-specific commands.
+For the unreleased [host integrations](parity.md), regenerate checked-in host resources with `node dev/generate-host-resources.mjs`. Regular product checks compare those bytes and exercise the adapter contracts without a provider account. See [integration authoring](integration-authoring.md) and the [paired context-efficiency fixture](context-efficiency.md) for a new host. On Linux with the respective CLI (Codex 0.172.0 or Claude Code 2.1.332), run the native fixture against this checkout:
+
+```sh
+python3.14 dev/native_codex.py
+python3.14 dev/native_claude.py
+```
+
+Both create disposable homes and loopback-only network namespaces. The drivers use synthetic responses and no production hook trust or authentication. Exit 77 means a prerequisite was unavailable, not a pass. The Claude driver uses native SDK entrypoints; it does not prove terminal composer mode changes or onboarding. Qualification of a real install, hosted CI, and a live model walkthrough are separate results.
+
+### Published v2.0.0 and historical skill-only checks
+
+
+For the v2.0.0 release checks below, use the tagged checkout, Codex CLI **0.162.1** and Claude Code **2.1.291** on Linux x64. Record exact host and source versions and the discovery scope. Keep the ZIP and marketplace installs in separate scratch profiles or projects and compare installed skill, policy and license bytes with the reviewed artifact. See [installation](installation.md) for version-specific commands.
 
 Put disposable test projects where no ancestor contains `.agents/skills` or `.claude/skills` (for example, under a fresh `/tmp` directory), because OMP searches ancestors and an isolated `HOME` alone does not isolate skill discovery.
 

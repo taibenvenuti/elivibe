@@ -1,8 +1,8 @@
-# How the OMP integration works
+# How eliVibe integrates with coding agents
 
 See [ADR 0005](../design/adr/0005-host-managed-teaching-and-distribution.md) for the decision and [privacy](privacy.md) for what a normal host turn can disclose. This is a teaching layer, not a second agent that verifies the work.
 
-The [portable skill](../skills/elivibe/SKILL.md) supplies the same teaching guidance to Oh My Pi (OMP), Codex and Claude Code. Only the OMP adapter runs eliVibe code. Codex and Claude Code packages register the skill with the host; they don't implement the OMP command, mode/depth settings, source tracking or tool veto.
+The [portable skill](../skills/elivibe/SKILL.md) defines one teaching method. [ADR 0008](../design/adr/0008-capability-based-integrations.md) prioritizes coverage and the richest verified capabilities per surface. Use the [candidate matrix](parity.md#current-feature-matrix) for unreleased behavior, [compatibility](compatibility.md) for published routes, and the [roadmap](harness-roadmap.md) for research leads.
 
 | Owner | Responsibility |
 |---|---|
@@ -11,13 +11,15 @@ The [portable skill](../skills/elivibe/SKILL.md) supplies the same teaching guid
 | [OMP adapter](../adapters/omp/index.ts) | Register one command, obtain the relevant branch's report, apply scoped teaching policy, restore preferences and let OMP deliver the answer. |
 | OMP | Ordinary conversation, model/auth selection, prompt preparation, storage, compaction, tools, cancellation and host safeguards. Other extensions keep their own policy. |
 
+The host owns authentication, inference, conversation, permissions and delivery on every route. An explicit explanation is an ordinary host turn. Where a native adapter supplies automatic teaching, it adds guidance to ordinary work rather than asking a separate model or judge to explain it.
+
 ## Explicit command
 
 In the OMP adapter, use `/elivibe`, `/elivibe <question>`, or `/elivibe more`. Controls and missing-source cases that require a report are handled locally. For an explanation or focus request accepted while the host is idle, the adapter starts a normal OMP turn and forwards the user's own command as input. During `before_agent_start` it preserves the ordered host policy and appends a trusted teaching block for that preparation. This distinction matters: some Chat Completions routes serialize a *conversation* developer message as if the user had written it. OMP's top-level system policy is a separate path. `sendUserMessage` skips template/command expansion, so sending a literal `/skill:elivibe` is not a way to invoke the skill. Never interpolate report bytes, logs, prior interpretations or the focus question into system policy.
 
 An existing handoff stays at its original message. The new assistant response is supplementary interpretation and remains in the host conversation so the reader can refer to what was actually shown. Repeated explicit requests are intentional. There is no side-client callback that can append a belated result to another branch. Don't queue a new explanation behind unrelated work; retry once the host is idle. Don't manufacture the missing source from an earlier interpretation or another branch.
 
-Bare and `more` answer different questions. Bare selects the newest completed ordinary assistant answer on the branch, even if that handoff needed no tools. It does not claim every answer was a coding task. `more` selects the preceding eliVibe interpretation and **its own** source, even after an unrelated reply. An aborted response or standalone skill explanation isn't a replacement handoff. The adapter checks the selected message's identity and position again in the prepared context and refuses a mismatch rather than teaching from a different report.
+Bare and `more` answer different questions. Bare selects the latest applicable completed ordinary answer. After a separately admitted explicit explanation, `more` uses that answer and **its own** retained source, not an unrelated intervening reply. In the corrected candidate, an eligible Light/Full turn identifies a *whole answer*, not a separately identified lesson. Deepening that answer keeps the complete account, including caveats after any apparent lesson heading. The model must not assume teaching occurred, discard a suffix, or treat interpretation as proof. If it cannot tell what the account establishes, it should say so. The adapter checks that the selected message is still available; it does not reconstruct missing evidence.
 
 The OMP adapter saves and restores mode and depth through native `elivibe-settings` session entries on the current branch. It reads those two fields only; `adaptive` maps to `auto`, and old model, judge and approval fields have no effect. A content-free turn marker associates an interpretation with its source. It isn't the explanation and doesn't replace the assistant message. If compaction removes the source for a bare or deeper request, ask for a fresh handoff; don't silently treat the summary as the original. A focus question does not require a retained handoff: it can use one if relevant, or ask about a concept without claiming that a particular system uses it.
 
@@ -27,11 +29,11 @@ During an explicit explanation the adapter vetoes tools at OMP's `tool_call` hoo
 
 Manual (default) and Off inject no automatic teaching. Light appends a selective policy to ordinary task preparation. Full asks the same model to teach with meaningful handoffs. Both preserve prior host instructions and put the source account first. If the task is trivial, opts out or requires a strict output format, the ordinary answer alone is appropriate. No second request judges or expands the answer automatically. The model can still misunderstand instructions: check generated examples separately from wiring.
 
-Scoped policy can change a provider's cacheable prompt prefix. Reusing the active model does not guarantee a cached, free or fixed-latency explanation; provider billing and cache behavior vary. Keeping teaching instructions attached to every turn merely to improve cache reuse would change Off and Manual. No cache savings or measured overhead are claimed.
+Scoped policy can change a provider's cacheable prompt prefix. Reusing the active model does not guarantee a cached, free or fixed-latency explanation; provider billing and cache behavior vary. Keeping teaching instructions attached to every turn merely to improve cache reuse would change Off and Manual. See the [paired context measurements](parity.md#context-and-efficiency-matrix) for observed request text rather than an estimate of provider charges.
 
 The package exposes one regular `skills/elivibe/SKILL.md`. OMP 19.2.1's `disable-model-invocation: true` excludes the bundled skill from the automatic catalog without disabling the interactive `/skill:elivibe` command when host skill commands are enabled. This explicit skill command is a host feature, not a second adapter registration; it does not set modes or carry the adapter's tool veto. Do not install a separate standalone copy alongside the native package. One package manifest identifies the OMP runtime for Git, npm and release archives.
 
-## Codex and Claude Code
+## Codex and Claude Code in v2.0.0
 
 | Host | Packaged skill | Standalone skill |
 |---|---|---|
@@ -42,6 +44,16 @@ Both are explicit skill invocations. Ask a follow-up in ordinary text, and name 
 
 The skill asks the model not to use tools just to explain. It adds neither permissions nor a deterministic tool veto. The host's permissions, authentication and request policy remain authoritative. See [compatibility](compatibility.md) for the scope of the CLI evidence; successful skill loading isn't evidence of how a live model will answer.
 
+## Unreleased candidate integrations
+
+| Host | Candidate path | Boundary |
+|---|---|---|
+| OMP CLI | Existing native adapter and bundled standalone skill. | Adapter-specific branch, settings and veto behavior does not apply to the bundled skill invocation. |
+| Codex CLI | `$elivibe:explain [question]` and `$elivibe:more` are two explicit skills. | Uses available conversation context, not native report binding. No hooks, automatic teaching, persisted preferences or deterministic veto. The separate hook experiment is not part of the plugin. |
+| Claude Code CLI | `/elivibe:explain [question]` and `/elivibe:more`; when admitted, the runtime mod adds local terminal settings, automatic guidance, retained source binding and an explicit-turn veto for covered host calls. | Skill discovery is not evidence of mod admission. Native policy may leave only the skills. Resume and fork are different: same-session settings restoration was observed, while forks start fresh and do not bind the parent report or lesson. The veto is not a sandbox. |
+
+See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged names. The [development ledger](parity.md) keeps the pinned versions, observations and unresolved host boundaries; a synthetic reply, a real picker and a live model run answer different questions.
+
 ## Adding another host
 
-First test skill-only discovery, explicit invocation and removal with a pinned version. An *executable adapter* additionally needs clear source/interpretation identity, honest context and cost boundaries, additive prompt hooks, scoped tool policy, persistence and session lifecycle tests. Installing a plugin package doesn't by itself prove any of that. See [compatibility](compatibility.md) before making a support claim.
+Start with the smallest native route that helps users. Prove discovery, explicit invocation and removal on a pinned surface and version. Add executable integration only for a specific benefit the skill alone cannot deliver, with evidence for every capability claimed. Source identity, compaction, trust, persistence, cancellation, tools and ordinary-turn behavior each need checks if the integration depends on them. See the [compatibility matrix](compatibility.md), the [harness roadmap](harness-roadmap.md) and the [contributor guide](../CONTRIBUTING.md).

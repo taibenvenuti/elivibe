@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { ExtensionAPI, ExtensionContext, SessionEntry as Entry, SessionMessageEntry } from "@oh-my-pi/pi-coding-agent";
 import {
-  argumentCompletions, DEPTHS, hasExplanationHeading, letsReplyStand, MODES,
+  argumentCompletions, DEPTHS, letsReplyStand, MODES,
   parseCommand, parseConfig, teachingPolicy, type Config,
 } from "../../core/index.ts";
 
@@ -16,7 +16,7 @@ const HELP = [
   "/elivibe — explain the latest technical handoff",
   "/elivibe why did that check not prove deployment? — ask or focus",
   "/elivibe explain <text> — ask using a reserved opening word",
-  "/elivibe more — deepen the previous eliVibe explanation",
+  "/elivibe more — deepen the previous eliVibe explanation or the whole candidate handoff from an automatic turn",
   "/elivibe settings | status | off | manual | light | full | depth auto|brief|detailed",
 ].join("\n");
 const BUSY = "Wait for OMP to finish, then try /elivibe again.";
@@ -27,7 +27,7 @@ const REQUEST_CHANGED = "OMP changed or queued the explanation request before di
 
 type Message = SessionMessageEntry["message"];
 type Assistant = Extract<Message, { role: "assistant" }>;
-type Answer = { id: string; message: Assistant; supplemented?: boolean };
+type Answer = { id: string; message: Assistant; automatic?: boolean };
 type Intent = "explain" | "focus" | "more";
 type Pending = {
   session: string;
@@ -67,7 +67,7 @@ function history(branch: readonly Entry[]) {
     && typeof entry.data === "string" ? [entry.data] : []));
   const answers = new Map<string, Answer>();
   let source: Answer | undefined;
-  let lesson: { source?: Answer; interpretation: Answer } | undefined;
+  let followup: { source?: Answer; interpretation?: Answer } | undefined;
   let turn: { id?: unknown; kind?: unknown; sourceId?: unknown } | undefined;
   let standalone = false;
   for (const entry of branch) {
@@ -88,26 +88,27 @@ function history(branch: readonly Entry[]) {
       turn = undefined;
     }
     if (message.role !== "assistant" || standalone) continue;
-    const text = stoppedText(message);
-    if (!text) continue;
+    if (!stoppedText(message)) continue;
     const confirmed = typeof turn?.id === "string" && applied.has(turn.id);
     if (turn?.kind === "explicit" && !confirmed) {
-      lesson = undefined;
+      followup = undefined;
       continue;
     }
     const answer: Answer = { id: entry.id, message };
     answers.set(entry.id, answer);
     if (turn?.kind === "explicit") {
-      lesson = { source: typeof turn.sourceId === "string" ? answers.get(turn.sourceId) : undefined, interpretation: answer };
+      followup = { source: typeof turn.sourceId === "string" ? answers.get(turn.sourceId) : undefined, interpretation: answer };
     } else {
-      answer.supplemented = turn?.kind === "automatic" && confirmed && hasExplanationHeading(text);
-      if (answer.supplemented) lesson = { source: answer, interpretation: answer };
+      if (turn?.kind === "automatic" && confirmed) {
+        answer.automatic = true;
+        followup = { source: answer };
+      }
       source = answer;
     }
   }
   const firstKept = retainedStart(branch);
   const retained = (answer: Answer | undefined) => !answer || branch.findIndex(entry => entry.id === answer.id) >= firstKept;
-  return { source, lesson, retained };
+  return { source, followup, retained };
 }
 
 function retainedStart(branch: readonly Entry[]): number {
@@ -232,9 +233,10 @@ export default function elivibe(pi: ExtensionAPI): void {
       if (interpretationPosition !== undefined) instructions += interpretationPosition > 0
         ? `\nDeepen assistant message ${interpretationPosition} without treating the explanation as verified evidence. Count only assistant messages with visible text or tool calls from the beginning of this context.`
         : `\nCount backward from the current user request and deepen assistant message ${-interpretationPosition}, counting only messages with visible text or tool calls; do not treat the explanation as verified evidence.`;
+      else if (explicit.intent === "more") instructions += "\nDeepen the whole selected candidate handoff from an automatic turn. It is uncertain whether it contains an eliVibe supplement; do not assume a heading identifies one.";
       else if (explicit.intent === "explain") instructions += "\nExplain the selected technical handoff; do not rewrite it.";
       else instructions += "\nAnswer the requested question or focus. Use source context only insofar as it is relevant.";
-      if (sourcePosition !== undefined && explicit.source?.supplemented) instructions += "\nUse the report before the eliVibe heading as the source; the following section is supplementary interpretation.";
+      if (explicit.source?.automatic) instructions += "\nUse the whole selected message as context, including all caveats and unverified claims. Do not treat any interpretation in it as verified evidence.";
     } else {
       if (mode !== "light" && mode !== "full") return;
       instructions = teachingPolicy(mode, config.depth, methodology);
@@ -287,6 +289,9 @@ export default function elivibe(pi: ExtensionAPI): void {
         || (request.interpretation && answerPosition(event.messages, request.interpretation, { backward: (current.interpretationPosition ?? 0) < 0, end: latestUser }) !== current.interpretationPosition)) {
         refuse(request, ctx, "The selected handoff changed during preparation. Paste the handoff or retry /elivibe.");
         return withoutMarkers;
+      }
+      if (!request.accepted && request.intent === "more" && !request.interpretation) {
+        ctx.ui.notify("Deepening the whole latest automatic-eligible answer, not a confirmed prior lesson. If you meant another handoff, ask a focused /elivibe question.", "info");
       }
       request.accepted = true;
     } else {
@@ -387,14 +392,14 @@ export default function elivibe(pi: ExtensionAPI): void {
         notify(BUSY);
         return;
       }
-      const { source: handoff, lesson, retained } = history(ctx.sessionManager.getBranch());
-      const source = command.kind === "more" ? lesson?.source : handoff;
-      const interpretation = lesson?.interpretation;
+      const { source: handoff, followup, retained } = history(ctx.sessionManager.getBranch());
+      const source = command.kind === "more" ? followup?.source : handoff;
+      const interpretation = followup?.interpretation;
       if (command.kind === "explain" && (!source || !retained(source))) {
         notify(NO_SOURCE);
         return;
       }
-      if (command.kind === "more" && (!source || !interpretation || !retained(interpretation) || !retained(source))) {
+      if (command.kind === "more" && (!source || !retained(source) || !retained(interpretation))) {
         notify(NO_EXPLANATION);
         return;
       }

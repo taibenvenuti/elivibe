@@ -10,6 +10,36 @@ The host-managed **v1.0.0 release** broke the v0.1.0 contract: it replaced repor
 
 **v2.0.0** changes the license for newly distributed eliVibe copies to GPL-3.0-only, not the terms of older copies. No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter). For a license change, record it in the approved squash message and release notes, including how to roll back to the previous release (v1.1.0 for v2.0.0). A manifest version or fixture result alone is not a release-policy decision or publication approval.
 
+**PR #13 (unreleased):** retain the reviewed squash subject `feat(hosts)!: add native Claude controls and rename packaged actions` and an explicit `BREAKING CHANGE:` footer naming the `elivibe:elivibe` → `elivibe:explain` migration on both packaged hosts. Standalone and OMP commands are unchanged. Individual feature branches are not the protected squash history: evaluate the pinned policy on the final SHA and again on the actual main commit after an authorized merge. A version prediction does not authorize version preparation, building against a different manifest, or publication.
+
+For the 3.0.0 candidate, the owner approved this migration and local qualification after independent disposition **A — approve for version preparation** on [`4a322885`](https://github.com/taibenvenuti/elivibe/commit/4a322885e45913629b52b991ee8c61d35a2c1bd3). CTRL-1 is closed. The signed topic and simulated protected squash both selected 3.0.0 against base `21556e1c244216ea5ad00e397947629f194e8de8`. Before any publication, recheck the actual protected main SHA, squash subject and footer, signature, CI, policy result, reviewed tree and Corresponding Source. Rebuild and compare every artifact from that actual commit; branch digests and smoke results are candidate evidence, not approved publication bytes. Merge, tag, npm, GitHub release and marketplace publication remain separate gates.
+
+### Finalize consumer links during approved version preparation
+
+The development READMEs deliberately do not name a future release tag or advertise the exact development build as a public package. Only in the separately approved version-preparation change, replace the development guidance in `README.md`, `skills/README.md` and the two host README files with the approved version's commands and installation, compatibility and privacy links. Update the host manifest documentation/privacy URLs and `docs/installation.md` in the same change. Keep clearly labeled historical references at their original tags or commits. For release-specific links use the intended signed tag, not `main`, a development branch or a guessed future commit SHA.
+
+Before tagging, resolve every intended new tag link against the exact reviewed commit **locally**: check the target path in that commit and the fragment against the Markdown heading there. Check old tag/SHA links against their own revisions. Rehearse the final text and link checks on temporary fixture packages during development; do not materialize a guessed final version or add tags to the product checkout. Fixtures do not approve consumer links or establish public acquisition. A missing target, missing fragment, wrong version, retained development-only install guidance or checkout-relative link to an unshipped file stops release.
+
+In the dedicated Bash shell (`set -euo pipefail`), require the final README's three versioned install commands and reject the development notices on the reviewed revision. The positive checks prevent the gate from succeeding just because a candidate heading was removed:
+
+```bash
+: "${sha:?approved full main SHA}" "${version:?approved manifest version}"
+version_re=${version//./[.]}
+for install_ref in "taibenvenuti/elivibe@v$version_re" "taibenvenuti/elivibe#v$version_re" "elivibe@$version_re"; do
+  git grep -qE -e "(^|[[:space:]'\"\`])$install_ref([[:space:]'\"\`]|$)" "$sha" -- README.md
+done
+if leftovers=$(git grep -nE '^## Unreleased candidate$|^This is the development Git plugin[.]|For development, use .*exact reviewed source checkout' "$sha" -- README.md skills/README.md adapters/codex/README.md adapters/claude/README.md); then
+  printf '%s\n' "$leftovers" >&2
+  exit 1
+else
+  test "$?" -eq 1
+fi
+```
+
+Check the four README views where users actually get them: the root README in the standalone ZIP, npm tarball and native archive; the README inside each marketplace plugin root; and `skills/README.md` where distributed with the skill source. A relative link must resolve within that distribution. For each path, retain a source-link inventory showing the delivery route, link, resolved target/ref and fragment. Do not rely on the repository Markdown checker alone: a file present in Git can still be missing from an archive, and HTTP success does not validate a fragment.
+
+### Build from the reviewed commit
+
 From a **clean checkout of the exact reviewed main commit** with its hosted checks complete, prepare artifacts outside the repository. The steps below use the same dedicated Bash shell (`set -euo pipefail`) and pinned tools from [development](development.md); stop on any failed command or unexpected remote result. Fill in review inputs from the approval record, not from a moving ref or an earlier build. Build before tagging and retain those exact artifacts for approval and any retry.
 
 ```bash
@@ -24,6 +54,13 @@ assets="$output/github"
 zip="elivibe-$version.zip"
 native="elivibe-omp-$version.tar.gz"
 npm_tarball="$output/elivibe-$version.tgz"
+review=$(mktemp -d)
+mkdir "$review/source"
+git archive --format=tar -o "$review/source.tar" "$sha"
+tar -xf "$review/source.tar" -C "$review/source"
+(cd "$review/source" && node dev/generate-host-resources.mjs --check)
+git ls-tree -rt --full-tree "$sha" > "$review/install-tree"
+diff -u "${approved_install_tree:?independently approved Git tree inventory}" "$review/install-tree"
 sh dev/rehearse-release.sh candidate "$sha" "$output"
 tar -tzf "$npm_tarball"
 for member in README.md LICENSE; do
@@ -39,6 +76,8 @@ git show "$sha:skills/elivibe/SKILL.md" | cmp - <(tar -xOzf "$assets/$native" el
 git show "$sha:skills/elivibe/SKILL.md" | cmp - <(tar -xOzf "$npm_tarball" package/skills/elivibe/SKILL.md)
 sha256sum "$assets/$zip" "$assets/$native" "$assets/SHA256SUMS" "$npm_tarball" > "$output/approved.sha256"
 ```
+
+Record and independently review that install-tree inventory during version preparation, including exact roots, path allowlists, Git modes and blob IDs. Do not regenerate the expected inventory from the tree being qualified. The catalogs must resolve to `adapters/codex` and `adapters/claude`; OMP's Git install resolves to the repository root via `package.json`, so the inventory covers the full Git tree. Compare each installed root's paths and bytes to its approved delivery allowlist and verify discovery uses only those entry points. Extra files, missing/modified resources, stale generated bytes and alternate discovery roots stop release, even if the host permits installation. Build and check the exact committed bytes; do not regenerate artifacts in place after review.
 
 Inspect the **actual** npm `.tgz`: manifest (including `GPL-3.0-only`), version, entry point, runtime, regular canonical skill, public README with copyright attribution, and full GPLv3 text. The same notices and license must reach recipients of the native archive. The standalone ZIP has a root license and another in `elivibe/` so a copied skill directory keeps the license; the Git marketplace package ships its own root license, attributed README, and the same licensed skill directory. The npm pack runs offline with scripts disabled from a clean `git archive` of the approved SHA. Exclude lifecycle scripts, runtime dependencies, development files, credentials, private research and raw transcripts. Do not rebuild historical releases with the current builder. Keep the npm tarball separate from the GitHub asset directory. Approve exact names and digests; a changed source tree, squash SHA, package or dependency invalidates the corresponding evidence.
 
@@ -69,14 +108,7 @@ For a pre-tag GPL build, follow [Version and contents](#version-and-contents) wi
 
 ### Smoke the intended distribution
 
-For a pre-tag build, use OMP 19.2.1 and the reviewed checkout's [isolated native smoke](development.md#native-omp-smoke) with the three exact packages and a source archive of the same SHA, not the npm `latest` release:
-
-```bash
-git archive --format=tar.gz -o "$output/reviewed-source.tar.gz" "$sha"
-python3.14 dev/omp_smoke.py --omp "$(command -v omp)" \
-  --archive "$assets/elivibe-omp-$version.tar.gz" --skill-archive "$assets/elivibe-$version.zip" \
-  --npm-archive "$output/elivibe-$version.tgz" --source-archive "$output/reviewed-source.tar.gz"
-```
+For a pre-tag build, follow the reviewed checkout's [native OMP smoke](development.md#native-omp-smoke) with its pinned binary and the three exact packages plus a source archive of the same SHA, not the npm `latest` release. The packaging smoke pin is separate from the OMP candidate capability evidence in the [host feature matrix](parity.md#current-feature-matrix).
 
 For published **1.0.0**, use that tag's own smoke driver and the **public** `elivibe-1.0.0.zip`, `elivibe-omp-1.0.0.tar.gz`, `SHA256SUMS` and `elivibe-1.0.0.tgz`. First compare each download to the corresponding published-mode rebuild (or the recorded SHA-256), then verify the archive manifest. The current smoke driver expects newer archive contents; it is not a substitute for the tagged driver.
 
@@ -100,11 +132,11 @@ python3.14 "$stable_dir/source/dev/omp_smoke.py" --omp "$(command -v omp)" \
   --npm-archive "$stable_dir/elivibe-1.0.0.tgz"
 ```
 
-This OMP smoke uses controlled loopback inference and a disposable registry; actual public acquisition and first use are separate checks. For a release with Codex and Claude Code packaging, exercise the reviewed ZIP and exact Git source in fresh Codex CLI 0.162.1 and Claude Code 2.1.291 profiles on Linux x64. Compare the installed canonical skill, verify explicit discovery and removal, and record the source route/ref and resolved SHA. Use a detached local checkout at the reviewed SHA for an unpushed candidate; for stable public acquisition use the published ZIP and tag (Claude's `#ref` syntax requires a branch or tag). See [installation](installation.md) for the host commands. Label scripted inference, live output and untested routes separately.
+The OMP packaging smoke uses controlled loopback inference and a disposable registry; actual public acquisition and first use are separate checks. For candidate Codex and Claude Code use the [reviewed checkout's native drivers](development.md#codex-and-claude-code-package-checks) and their pins, not the v2.0.0 skill-only recipe. A native fixture is not the marketplace lifecycle check. For each route, exercise the reviewed ZIP or exact Git source in a fresh profile on the [pinned host and client for that surface](parity.md#acceptance-by-surface). Compare the installed root, allowlist, resource and license bytes, verify explicit discovery and removal, and record the route/ref and resolved SHA. For an unpushed candidate use a detached local checkout at the reviewed SHA; for public acquisition use the published ZIP and signed tag (Claude's `#ref` syntax requires a branch or tag). See [installation](installation.md). Label fixture-only and live output, hosted and local results, and untested routes separately.
 
 ### Directory preparation — local only
 
-OpenAI's [submission workflow](https://developers.openai.com/plugins/deploy/submission) has a skills-only ZIP path. Prepare an inspection ZIP from the reviewed cross-harness tree with Git supporting `archive --mtime`. It is **not upload-approved**, not the standalone GitHub release ZIP, not a fourth GitHub asset and not the npm tarball.
+OpenAI's [submission workflow](https://developers.openai.com/plugins/deploy/submission) has a skills-only ZIP path. The following recipe reproduces the **published v1.1.0 or v2.0.0** layout from the corresponding reviewed tag using Git supporting `archive --mtime`. The inspection ZIP is **not upload-approved**, not the standalone GitHub release ZIP, not a fourth GitHub asset and not the npm tarball. Future directory preparation requires a review of the current host root and submission contract; do not use this recipe for the parity branch.
 
 Set `version` and `sha` to the approved version and full release commit. For an existing tag, the recipe requires its peeled commit. The directory ZIP includes `icon.svg` and the skill's nested `LICENSE` when present in that revision, so the historical v1.1.0 member list remains unchanged.
 
@@ -145,7 +177,7 @@ PY
 sha256sum "$prep"
 ```
 
-For the [Claude Code submission portal](https://code.claude.com/docs/en/plugins/publish), the plugin's repository path is `skills` in `taibenvenuti/elivibe`, not the repository root or either ZIP. Review the checked-in `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`. For either directory, require separate owner approval and review the then-current submission, hosting and redistribution terms, including whether they let recipients retain GPLv3 rights and receive notices and any required source. Neither vendor acceptance of GPL-3.0-only uploads nor compatibility with those terms has been established. If the destination cannot meet those obligations, do not submit. Do not infer review, listing or publication from local CLI validation or successful ZIP construction.
+For the v2.0.0 [Claude Code submission portal](https://code.claude.com/docs/en/plugins/publish) preparation, the plugin path is `skills` **at the v2.0.0 tag**, not the repository root or either ZIP. Do not apply the historical directory recipe to the [parity development packages](parity.md). Require separate owner approval and review the destination's submission, hosting and redistribution terms, including GPLv3 rights, notices and access to Corresponding Source. Neither vendor acceptance of GPL-3.0-only uploads nor compatibility with those terms has been established. If the destination cannot meet those obligations, do not submit. Local CLI validation or ZIP construction is not directory approval, listing or publication.
 
 #### Plugin icon
 
@@ -407,7 +439,7 @@ cmp "$npm_tarball" "$npm_download/elivibe-$version.tgz"
 omp plugin install "elivibe@$version"
 omp plugin list --json
 ```
-In that clean OMP 19.2.1 environment, record the registry source and pinned install command alongside the observed plugin name, version, installed path and extension; the listing does not itself prove the source. Start a fresh session, confirm `/elivibe` discovery and try a synthetic handoff with normal authorized access if available. Then remove the plugin and confirm absence in another fresh session:
+In a clean OMP environment using the approved pin for the release under verification, record the registry source and pinned install command alongside the observed plugin name, version, installed path and extension; the listing does not itself prove the source. Start a fresh session, confirm `/elivibe` discovery and try a synthetic handoff with normal authorized access if available. Then remove the plugin and confirm absence in another fresh session:
 
 ```bash
 omp plugin uninstall elivibe
@@ -419,20 +451,20 @@ Record any blocked first-use step rather than claiming success from the byte com
 ## Publication sequence
 
 - Independently review the release PR. After merge, verify the final `main` SHA and successful `main` push CI. Select the version on that exact history with `node dev/release-version.mjs "$sha"` and verify it matches the approved version. See [protected squash merge and Git source](#protected-squash-merge-and-git-source).
-- From that SHA, [build and approve the exact archives and digests](#version-and-contents). Run the [native OMP smoke](#smoke-the-intended-distribution) and the [Codex 0.162.1 and Claude Code 2.1.291 lifecycle checks](development.md#codex-and-claude-code-package-checks) with the reviewed packages. Results on newer CLI versions are separate evidence. Confirm the copied standalone skill retains `elivibe/LICENSE`.
+- From that SHA, [qualify the consumer links](#finalize-consumer-links-during-approved-version-preparation) and [build and approve the exact archives and digests](#build-from-the-reviewed-commit). Run the [native OMP packaging smoke and candidate lifecycle checks](#smoke-the-intended-distribution) with the reviewed packages and pins for each surface. Results on other host versions are separate evidence. Confirm the copied standalone skill retains `elivibe/LICENSE`.
 - Verify [Corresponding Source](#license-and-corresponding-source) for each destination: GitHub assets identify the exact signed tag and matching source archive; the actual npm tarball ships source; the narrow Git marketplace roots are source and include the editable icon. Where source is offered separately, check exact-version access anonymously and put the directions with the download.
 - Obtain [approval for the signed tag and GitHub draft](#signed-tag-and-github-draft), then separate approval to [publish the verified GitHub draft](#publish-the-verified-github-draft). Obtain independent authorization for the [npm publication](#subsequent-npm-publications). Do not activate the parked release workflow. Installation docs pin both destinations: keep the interval from merging version-pinned docs to pushing the signed tag short, since pinned `blob/v…` links return 404 until the tag exists.
 - After GitHub publication, verify its public bytes and perform fresh consumer installs, invocation and removal using the release pins: Codex and Claude Code marketplace installs, the standalone ZIP, and OMP's GitHub and offline routes. Then publish the approved npm tarball and [verify OMP's npm route](#verify-public-npm-bytes-and-first-use). Keep the interval from GitHub publication to npm publication short, since the pinned npm install fails before the version is published there. Verify each destination before moving on; record the observed results in [status](status.md) after both.
-- After both publications, from the released source checkout check the pinned URLs in the shipped readmes and manifests and the installation guide. The loop also checks the public endpoints behind the versioned install shorthands; the fresh installs confirm the hosts actually accept those pins. Check rendered Markdown anchors separately, since URL fragments are not sent to the server.
+- After both publications, rerun the source-link inventory against anonymous downloads and endpoints from the released checkout. The loop checks release-specific and retained immutable project source URLs as well as public endpoints behind the versioned install shorthands; the fresh installs confirm the hosts actually accept those pins. Check rendered Markdown anchors separately, since URL fragments are not sent to the server.
 
   ```bash
   (
     set -euo pipefail
-    shopt -s dotglob
+    shopt -s dotglob nullglob
     : "${version:?approved released version}"
     version_re=${version//./[.]}
-    grep -hEo "https://[^[:space:]<>\"')\`]*(v${version_re}|elivibe/(v/)?${version_re})[^[:space:]<>\"')\`]*|taibenvenuti/elivibe[#@]v${version_re}|elivibe@${version_re}" \
-      README.md skills/README.md skills/*/plugin.json docs/installation.md |
+    grep -hEo "https://github[.]com/taibenvenuti/elivibe/(blob|tree)/([0-9a-f]{40}|v[0-9.]+)/[^[:space:]<>\"')\`]+|https://[^[:space:]<>\"')\`]*(v${version_re}|elivibe/(v/)?${version_re})[^[:space:]<>\"')\`]*|taibenvenuti/elivibe[#@]v${version_re}|elivibe@${version_re}" \
+      README.md skills/README.md adapters/*/README.md adapters/*/.*-plugin/plugin.json docs/installation.md |
       sort -u |
       while IFS= read -r ref; do
         case "$ref" in

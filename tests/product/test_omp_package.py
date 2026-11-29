@@ -5,11 +5,13 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -26,7 +28,8 @@ SOURCES = (
     "README.md",
 )
 CODEX_SKILL = "skills/elivibe/agents/openai.yaml"
-CODEX_PLUGIN = "skills/.codex-plugin/plugin.json"
+CODEX_ROOT = "adapters/codex"
+CODEX_PLUGIN = f"{CODEX_ROOT}/.codex-plugin/plugin.json"
 CODEX_CATALOG = ".agents/plugins/marketplace.json"
 CODEX_LICENSE = "skills/LICENSE"
 SKILL_LICENSE = "skills/elivibe/LICENSE"
@@ -34,8 +37,29 @@ GPL_SHA256 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 PLUGIN_ICON = "skills/icon.png"
 PLUGIN_ICON_SOURCE = "skills/icon.svg"
 CLAUDE_CATALOG = ".claude-plugin/marketplace.json"
-CLAUDE_PLUGIN = "skills/.claude-plugin/plugin.json"
-CLAUDE_README = "skills/README.md"
+CLAUDE_ROOT = "adapters/claude"
+CLAUDE_PLUGIN = f"{CLAUDE_ROOT}/.claude-plugin/plugin.json"
+CLAUDE_README = f"{CLAUDE_ROOT}/README.md"
+HOST_FILES = (
+    *(
+        f"{host}/{name}"
+        for host in (CODEX_ROOT, CLAUDE_ROOT)
+        for name in (
+            "LICENSE",
+            "icon.png",
+            "icon.svg",
+            "README.md",
+            "skills/explain/SKILL.md",
+            "skills/more/SKILL.md",
+        )
+    ),
+    f"{CODEX_ROOT}/skills/explain/agents/openai.yaml",
+    f"{CODEX_ROOT}/skills/more/agents/openai.yaml",
+    f"{CLAUDE_ROOT}/hooks/hooks.json",
+    f"{CLAUDE_ROOT}/hooks/register.js",
+    f"{CLAUDE_ROOT}/hooks/controls.js",
+    f"{CLAUDE_ROOT}/hooks/policy.js",
+)
 PORTABLE_CODEX = "elivibe/agents/openai.yaml"
 PORTABLE_FILES = [
     "elivibe/SKILL.md",
@@ -72,6 +96,52 @@ def commit(root):
     return git(root, "rev-parse", "HEAD")
 
 
+def assert_readme_links(readme, members):
+    for match in re.finditer(r"\[[^\]]+\]\(([^\s)]+)\)", readme.decode("utf-8")):
+        target = match[1]
+        link = urlsplit(target)
+        path = unquote(link.path)
+        if link.scheme == "https":
+            if link.netloc == "github.com" and path.startswith(
+                ("/taibenvenuti/elivibe/blob/", "/taibenvenuti/elivibe/tree/")
+            ):
+                assert re.match(
+                    r"^/taibenvenuti/elivibe/(?:blob|tree)/(?:v\d+\.\d+\.\d+|[0-9a-f]{40})/",
+                    path,
+                ), f"Unpinned source link: {target}"
+        else:
+            assert (
+                not link.scheme
+                and not link.netloc
+                and not link.fragment
+                and path in members
+            ), f"Unshipped README link: {target}"
+
+
+@pytest.mark.parametrize(
+    ("target", "error"),
+    [
+        ("docs/missing.md", "Unshipped README link"),
+        ("README.md#absent", "Unshipped README link"),
+        (
+            "https://github.com/taibenvenuti/elivibe/blob/main/docs/install.md",
+            "Unpinned source link",
+        ),
+    ],
+)
+def test_package_readme_link_negative_controls(target, error):
+    with pytest.raises(AssertionError, match=error):
+        assert_readme_links(f"[instructions]({target})".encode(), {"README.md"})
+
+
+def test_host_and_standalone_source_readme_links(source):
+    root, sha = source
+    for directory in (CODEX_ROOT, CLAUDE_ROOT, "skills"):
+        readme = git(root, "show", f"{sha}:{directory}/README.md").encode()
+        members = git(root, "ls-tree", "-r", "--name-only", f"{sha}:{directory}")
+        assert_readme_links(readme, members.splitlines())
+
+
 @pytest.fixture
 def source(tmp_path):
     root = tmp_path / "source"
@@ -88,7 +158,8 @@ def source(tmp_path):
         PLUGIN_ICON_SOURCE,
         CLAUDE_CATALOG,
         CLAUDE_PLUGIN,
-        CLAUDE_README,
+        "skills/README.md",
+        *HOST_FILES,
     ):
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +175,8 @@ def test_package_round_trip(source, tmp_path):
     (root / "package.json").write_bytes(b"unreviewed manifest edit")
     (root / CODEX_SKILL).write_bytes(b"unreviewed policy edit")
     (root / SKILL_LICENSE).write_bytes(b"unreviewed skill license edit")
+    (root / CLAUDE_PLUGIN).unlink()
+    (root / f"{CODEX_ROOT}/skills/extra.md").touch()
     checked = tmp_path / "checked"
     checked.mkdir()
     command = [
@@ -150,10 +223,15 @@ def test_package_round_trip(source, tmp_path):
         assert license_text == (ROOT / "LICENSE").read_bytes()
         assert archive.read("elivibe/LICENSE") == license_text
         assert archive.read("README.md") == (ROOT / "README.md").read_bytes()
+        assert_readme_links(archive.read("README.md"), archive.namelist())
         archive.extractall(install)
     with tarfile.open(checked / native) as archive:
         assert archive.getnames() == [f"elivibe-omp/{path}" for path in SOURCES]
         assert all(member.isfile() for member in archive.getmembers())
+        assert_readme_links(
+            archive.extractfile("elivibe-omp/README.md").read(),
+            {name.removeprefix("elivibe-omp/") for name in archive.getnames()},
+        )
         archive.extractall(install, filter="data")
     plugin = install / "elivibe-omp"
     for relative in SOURCES:
@@ -216,6 +294,10 @@ def test_offline_npm_pack_agrees_with_checkout_and_release(source, tmp_path):
             f"package/{path}" for path in (*SOURCES, "NOTICE")
         }
         assert all(member.isfile() for member in npm.getmembers())
+        assert_readme_links(
+            npm.extractfile("package/README.md").read(),
+            {name.removeprefix("package/") for name in npm.getnames()},
+        )
         for path in (*SOURCES, "NOTICE"):
             assert (
                 npm.extractfile(f"package/{path}").read()
@@ -266,15 +348,21 @@ def test_unexpected_committed_omp_discovery_path_rejected(source, relative):
 
 
 @pytest.mark.parametrize(
-    "content",
+    ("relative", "content"),
     [
-        b"policy:\n  allow_implicit_invocation: true\n",
-        b"policy:\n  allow_implicit_invocation: false\npolicy: {}\n",
+        (CODEX_SKILL, b"policy:\n  allow_implicit_invocation: true\n"),
+        (CODEX_SKILL, b"policy:\n  allow_implicit_invocation: false\npolicy: {}\n"),
+        (
+            f"{CODEX_ROOT}/skills/more/agents/openai.yaml",
+            b"policy:\n  allow_implicit_invocation: true\n",
+        ),
     ],
 )
-def test_committed_codex_policy_cannot_enable_implicit_invocation(source, content):
+def test_committed_codex_policy_cannot_enable_implicit_invocation(
+    source, relative, content
+):
     root, _ = source
-    (root / CODEX_SKILL).write_bytes(content)
+    (root / relative).write_bytes(content)
     with pytest.raises(
         ValueError, match="Codex skill must disable implicit invocation"
     ):
@@ -284,7 +372,7 @@ def test_committed_codex_policy_cannot_enable_implicit_invocation(source, conten
 @pytest.mark.parametrize(
     ("relative", "old", "replacement", "error"),
     [
-        (CODEX_PLUGIN, b"./elivibe", b"..", "invalid Codex plugin manifest"),
+        (CODEX_PLUGIN, b"./skills", b"..", "invalid Codex plugin manifest"),
         (CODEX_PLUGIN, VERSION.encode(), b"9.9.9", "invalid Codex plugin manifest"),
         (CODEX_PLUGIN, b"GPL-3.0-only", b"MIT", "invalid Codex plugin manifest"),
         (
@@ -299,7 +387,12 @@ def test_committed_codex_policy_cannot_enable_implicit_invocation(source, conten
             b'"capabilities": ["Read"]',
             "invalid Codex plugin directory metadata",
         ),
-        (CODEX_CATALOG, b"./skills", b"./", "invalid Codex marketplace catalog"),
+        (
+            CODEX_CATALOG,
+            CODEX_ROOT.encode(),
+            b"skills",
+            "invalid Codex marketplace catalog",
+        ),
         (
             CODEX_LICENSE,
             b"GNU GENERAL PUBLIC LICENSE",
@@ -313,10 +406,15 @@ def test_committed_codex_policy_cannot_enable_implicit_invocation(source, conten
             "differs from the root license",
         ),
         (PLUGIN_ICON, b"\x89PNG", b"<svg", "plugin icon must be a 64x64 PNG"),
-        (CLAUDE_PLUGIN, b"./elivibe", b"..", "invalid Claude plugin manifest"),
+        (CLAUDE_PLUGIN, b"./skills", b"..", "invalid Claude plugin manifest"),
         (CLAUDE_PLUGIN, VERSION.encode(), b"9.9.9", "invalid Claude plugin manifest"),
         (CLAUDE_PLUGIN, b"GPL-3.0-only", b"MIT", "invalid Claude plugin manifest"),
-        (CLAUDE_CATALOG, b"./skills", b"./", "invalid Claude marketplace catalog"),
+        (
+            CLAUDE_CATALOG,
+            CLAUDE_ROOT.encode(),
+            b"skills",
+            "invalid Claude marketplace catalog",
+        ),
     ],
 )
 def test_committed_host_metadata_rejects_drift(
@@ -327,6 +425,54 @@ def test_committed_host_metadata_rejects_drift(
     path.write_bytes(path.read_bytes().replace(old, replacement))
     with pytest.raises(ValueError, match=error):
         package.artifacts(root, VERSION, commit(root))
+
+
+@pytest.mark.parametrize("directory", [CODEX_ROOT, CLAUDE_ROOT])
+@pytest.mark.parametrize("name", ["LICENSE", "icon.png", "icon.svg"])
+def test_host_asset_must_match_canonical_bytes(source, directory, name):
+    root, _ = source
+    path = root / directory / name
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="differs from skills/"):
+        package.validate_checkout_metadata(root, VERSION)
+    with pytest.raises(ValueError, match="differs from skills/"):
+        package.artifacts(root, VERSION, commit(root))
+
+
+@pytest.mark.parametrize("directory", [CODEX_ROOT, CLAUDE_ROOT])
+@pytest.mark.parametrize(
+    ("mutation", "error"),
+    [
+        ("extra", "unexpected host plugin tree"),
+        ("missing", "unexpected host plugin tree"),
+        ("symlink", "not a regular non-executable source file"),
+        ("executable", "not a regular non-executable source file"),
+    ],
+)
+def test_host_plugin_requires_exact_regular_payload(source, directory, mutation, error):
+    root, _ = source
+    path = root / directory / "skills/explain/SKILL.md"
+    if mutation == "extra":
+        path.with_name("extra.md").touch()
+    elif mutation == "executable":
+        path.chmod(0o755)
+    else:
+        path.unlink()
+        if mutation == "symlink":
+            path.symlink_to("../more/SKILL.md")
+    with pytest.raises(ValueError, match=error):
+        package.validate_checkout_metadata(root, VERSION)
+    with pytest.raises(ValueError, match=error):
+        package.artifacts(root, VERSION, commit(root))
+
+
+def test_checkout_rejects_symlinked_host_directory(source, tmp_path):
+    root, _ = source
+    path = root / CLAUDE_ROOT / "skills"
+    destination = path.rename(tmp_path / "host-skills")
+    path.symlink_to(destination, target_is_directory=True)
+    with pytest.raises(ValueError, match="unexpected host plugin tree"):
+        package.validate_checkout_metadata(root, VERSION)
 
 
 def test_committed_compatibility_catalog_cannot_add_omp_root_manifest(source):

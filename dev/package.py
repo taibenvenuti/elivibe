@@ -23,24 +23,51 @@ VERSION = re.compile(rf"{STABLE}(?:-rc\.[1-9][0-9]*)?")
 COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 SKILL = "skills/elivibe/SKILL.md"
 CODEX_SKILL = "skills/elivibe/agents/openai.yaml"
-CODEX_PLUGIN = "skills/.codex-plugin/plugin.json"
+CODEX_ROOT = "adapters/codex"
+CODEX_PLUGIN = f"{CODEX_ROOT}/.codex-plugin/plugin.json"
 PLUGIN_LICENSE = "skills/LICENSE"
 SKILL_LICENSE = "skills/elivibe/LICENSE"
 LICENSE_FILES = ("LICENSE", PLUGIN_LICENSE, SKILL_LICENSE)
 PLUGIN_ICON = "skills/icon.png"
 PLUGIN_ICON_SOURCE = "skills/icon.svg"
 CODEX_CATALOG = ".agents/plugins/marketplace.json"
-CLAUDE_PLUGIN = "skills/.claude-plugin/plugin.json"
+CLAUDE_ROOT = "adapters/claude"
+CLAUDE_PLUGIN = f"{CLAUDE_ROOT}/.claude-plugin/plugin.json"
 CLAUDE_CATALOG = ".claude-plugin/marketplace.json"
-CLAUDE_README = "skills/README.md"
-SKILL_METADATA = (
-    CODEX_SKILL,
-    CODEX_PLUGIN,
-    PLUGIN_ICON,
-    PLUGIN_ICON_SOURCE,
-    CLAUDE_PLUGIN,
-    CLAUDE_README,
+CLAUDE_README = f"{CLAUDE_ROOT}/README.md"
+SKILL_METADATA = (CODEX_SKILL, PLUGIN_ICON, PLUGIN_ICON_SOURCE, "skills/README.md")
+HOST_ASSETS = {
+    "LICENSE": PLUGIN_LICENSE,
+    "icon.png": PLUGIN_ICON,
+    "icon.svg": PLUGIN_ICON_SOURCE,
+}
+HOST_SKILLS = ("explain", "more")
+CODEX_POLICIES = tuple(
+    f"{CODEX_ROOT}/skills/{action}/agents/openai.yaml" for action in HOST_SKILLS
 )
+HOST_FILES = {
+    CODEX_ROOT: (
+        CODEX_PLUGIN,
+        f"{CODEX_ROOT}/README.md",
+        *CODEX_POLICIES,
+    ),
+    CLAUDE_ROOT: (
+        CLAUDE_PLUGIN,
+        CLAUDE_README,
+        f"{CLAUDE_ROOT}/hooks/hooks.json",
+        f"{CLAUDE_ROOT}/hooks/register.js",
+        f"{CLAUDE_ROOT}/hooks/controls.js",
+        f"{CLAUDE_ROOT}/hooks/policy.js",
+    ),
+}
+HOST_FILES = {
+    directory: (
+        *files,
+        *(f"{directory}/{name}" for name in HOST_ASSETS),
+        *(f"{directory}/skills/{action}/SKILL.md" for action in HOST_SKILLS),
+    )
+    for directory, files in HOST_FILES.items()
+}
 CATALOGS = {".agents/plugins": CODEX_CATALOG, ".claude-plugin": CLAUDE_CATALOG}
 CODEX_POLICY = b"policy:\n  allow_implicit_invocation: false\n"
 LICENSE_ID = "GPL-3.0-only"
@@ -123,20 +150,7 @@ def validate_licenses(sources: dict[str, bytes]) -> None:
 
 def skill_digest(root: Path) -> str:
     for directory, children in (
-        (
-            "skills",
-            {
-                "elivibe",
-                ".codex-plugin",
-                ".claude-plugin",
-                "LICENSE",
-                "README.md",
-                "icon.png",
-                "icon.svg",
-            },
-        ),
-        ("skills/.codex-plugin", {"plugin.json"}),
-        ("skills/.claude-plugin", {"plugin.json"}),
+        ("skills", {"elivibe", "LICENSE", "README.md", "icon.png", "icon.svg"}),
         ("skills/elivibe", {"SKILL.md", "LICENSE", "agents"}),
         ("skills/elivibe/agents", {"openai.yaml"}),
     ):
@@ -165,8 +179,18 @@ def validate_plugin_icon(data: bytes) -> None:
         raise ValueError("plugin icon must be a 64x64 PNG")
 
 
+def validate_host_assets(sources: dict[str, bytes]) -> None:
+    validate_plugin_icon(sources[PLUGIN_ICON])
+    for directory in HOST_FILES:
+        for name, canonical in HOST_ASSETS.items():
+            copy = f"{directory}/{name}"
+            if sources[copy] != sources[canonical]:
+                raise ValueError(f"{copy} differs from {canonical}")
+
+
 def validate_codex(sources: dict[str, bytes], version: str) -> None:
-    validate_codex_skill(sources[CODEX_SKILL])
+    for name in (CODEX_SKILL, *CODEX_POLICIES):
+        validate_codex_skill(sources[name])
     plugin = json.loads(sources[CODEX_PLUGIN])
     fields = {
         "name",
@@ -189,7 +213,7 @@ def validate_codex(sources: dict[str, bytes], version: str) -> None:
         and isinstance(plugin["author"]["name"], str)
         and plugin["author"]["name"].strip()
         and plugin["license"] == LICENSE_ID
-        and plugin["skills"] == "./elivibe"
+        and plugin["skills"] == "./skills"
     ):
         raise ValueError("invalid Codex plugin manifest")
     interface = plugin["interface"]
@@ -217,14 +241,13 @@ def validate_codex(sources: dict[str, bytes], version: str) -> None:
         and all(interface[key] == "./icon.png" for key in icons)
     ):
         raise ValueError("invalid Codex plugin directory metadata")
-    validate_plugin_icon(sources[PLUGIN_ICON])
     if json.loads(sources[CODEX_CATALOG]) != {
         "name": "elivibe",
         "interface": {"displayName": interface["displayName"]},
         "plugins": [
             {
                 "name": "elivibe",
-                "source": {"source": "local", "path": "./skills"},
+                "source": {"source": "local", "path": f"./{CODEX_ROOT}"},
                 "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
                 "category": interface["category"],
             }
@@ -265,7 +288,7 @@ def validate_claude(sources: dict[str, bytes], version: str) -> None:
         and isinstance(plugin["author"]["name"], str)
         and plugin["author"]["name"].strip()
         and plugin["license"] == LICENSE_ID
-        and plugin["skills"] == "./elivibe"
+        and plugin["skills"] == "./skills"
         and plugin["icon"] == "./icon.png"
         and all(
             isinstance(plugin[key], str)
@@ -288,7 +311,7 @@ def validate_claude(sources: dict[str, bytes], version: str) -> None:
             {
                 "name": plugin["name"],
                 "description": plugin["description"],
-                "source": "./skills",
+                "source": f"./{CLAUDE_ROOT}",
             }
         ]
     ):
@@ -297,18 +320,42 @@ def validate_claude(sources: dict[str, bytes], version: str) -> None:
         raise ValueError("Claude plugin README must have at least 40 words")
 
 
+def host_directories(files: tuple[str, ...]) -> dict[str, set[str]]:
+    directories: dict[str, set[str]] = {}
+    for name in files:
+        path = Path(name)
+        while path.parent != Path("adapters"):
+            directories.setdefault(path.parent.as_posix(), set()).add(path.name)
+            path = path.parent
+    return directories
+
+
 def validate_checkout_metadata(root: Path, version: str) -> None:
     skill_digest(root)
-    for directory in (".agents", *CATALOGS):
+    for directory in (".agents", *CATALOGS, "adapters"):
         if not stat.S_ISDIR((root / directory).lstat().st_mode):
             raise ValueError(f"invalid host manifest directory: {directory}")
+    for files in HOST_FILES.values():
+        for directory, children in sorted(host_directories(files).items()):
+            path = root / directory
+            if (
+                not stat.S_ISDIR(path.lstat().st_mode)
+                or {child.name for child in path.iterdir()} != children
+            ):
+                raise ValueError(f"unexpected host plugin tree: {directory}")
     sources = {}
-    for name in (*SKILL_METADATA, *CATALOGS.values()):
+    for name in (
+        PLUGIN_LICENSE,
+        *SKILL_METADATA,
+        *CATALOGS.values(),
+        *(name for files in HOST_FILES.values() for name in files),
+    ):
         path = root / name
         mode = path.lstat().st_mode
         if not stat.S_ISREG(mode) or mode & 0o111:
             raise ValueError(f"not a regular non-executable source file: {name}")
         sources[name] = path.read_bytes()
+    validate_host_assets(sources)
     validate_codex(sources, version)
     validate_claude(sources, version)
 
@@ -380,13 +427,14 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
     tree = git(
         root,
         "ls-tree",
-        "-r",
+        "-rt",
         "-z",
         commit,
         "--",
         *NATIVE_SOURCES,
         "skills",
         *CATALOGS,
+        *HOST_FILES,
         "NOTICE",
         *OTHER_DISCOVERY_PATHS,
     )
@@ -398,9 +446,19 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
         name = path.encode()
         if any(entry == name or entry.startswith(name + b"/") for entry in entries):
             raise ValueError(f"unexpected OMP discovery path: {path}")
-    if {name for name in entries if name.startswith(b"skills/")} != {
+    if {
+        name for name in entries if name == b"skills" or name.startswith(b"skills/")
+    } != {
         name.encode()
-        for name in (SKILL, *SKILL_METADATA, PLUGIN_LICENSE, SKILL_LICENSE)
+        for name in (
+            "skills",
+            "skills/elivibe",
+            "skills/elivibe/agents",
+            SKILL,
+            *SKILL_METADATA,
+            PLUGIN_LICENSE,
+            SKILL_LICENSE,
+        )
     }:
         raise ValueError("unexpected skill tree")
     for directory, catalog in CATALOGS.items():
@@ -408,13 +466,24 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
         members = {
             name for name in entries if name == stem or name.startswith(stem + b"/")
         }
-        if members != {catalog.encode()}:
+        if members != {stem, catalog.encode()}:
             raise ValueError(f"unexpected marketplace tree: {directory}")
+    for directory, files in HOST_FILES.items():
+        stem = directory.encode()
+        members = {
+            name for name in entries if name == stem or name.startswith(stem + b"/")
+        }
+        directories = {name.encode() for name in host_directories(files)}
+        if members != directories | {name.encode() for name in files} or any(
+            entries[name][:2] != (b"040000", b"tree") for name in directories
+        ):
+            raise ValueError(f"unexpected host plugin tree: {directory}")
     sources = {}
     required = (
         *NATIVE_SOURCES,
         *SKILL_METADATA,
         *CATALOGS.values(),
+        *(name for files in HOST_FILES.values() for name in files),
         PLUGIN_LICENSE,
         SKILL_LICENSE,
     )
@@ -432,6 +501,7 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
     validate_skill(sources[SKILL])
     validate_licenses(sources)
     validate_manifest(json.loads(sources["package.json"]), version)
+    validate_host_assets(sources)
     validate_codex(sources, version)
     validate_claude(sources, version)
     return sources

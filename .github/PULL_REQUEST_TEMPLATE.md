@@ -4,7 +4,9 @@ What does this change, and why? Use a Conventional Commit title for the squash P
 
 ## Evidence
 
-What did you run, against which version or commit and host? If applicable, distinguish the OMP adapter, packaged skill and standalone skill, and distinguish synthetic request or response fixtures from live model behavior. What did you observe, and what's still unverified? For teaching changes, show an original synthetic handoff and the distinct explanation; don't present it as actual model output or user research.
+What did you run, against which version or commit? For host changes, give the date, host version and surface, OS, install scope, artifact and invocation. Distinguish static checks, deterministic native behavior and optional live observations. Which capabilities worked, and what remains unverified? For teaching changes, show an original synthetic handoff and its separate explanation; don't present authored examples as model output or user research.
+
+For a new integration, link the [capability checklist](../docs/integration-authoring.md#capability-checklist) results and [paired context comparison](../docs/context-efficiency.md): marginal tokens or estimate, exact evidence and replay, ordinary follow-ups, and added requests.
 
 ## Impact
 

@@ -8,7 +8,7 @@
       "name": "elivibe",
       "source": {
         "source": "local",
-        "path": "./skills"
+        "path": "./adapters/codex"
       },
       "policy": {
         "installation": "AVAILABLE",

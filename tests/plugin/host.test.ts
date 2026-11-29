@@ -232,7 +232,9 @@ test("in-turn automatic teaching honors delivered payload and never adds a turn"
   h.answer(`${source}\n\n${explanation}`); h.end();
   assert.equal(h.submissions.length, 0);
   await h.command("more");
-  assert.match(h.policy(), /selected source is assistant message 2.*Deepen assistant message 2/s);
+  assert.match(h.policy(), /selected source is assistant message 2.*Deepen the whole selected candidate handoff/s);
+  assert.match(h.policy(), /uncertain whether it contains an eliVibe supplement/);
+  assert.doesNotMatch(h.policy(), /Deepen assistant message|report before/);
   await h.command("full");
   assert.equal(h.start("Return only JSON"), undefined);
   const appliedEntries = () => h.branch.filter(entry => entry.customType === "elivibe-applied").length;
@@ -242,6 +244,64 @@ test("in-turn automatic teaching honors delivered payload and never adds a turn"
   h.start("Fix the parser", { steering: true });
   assert.equal(appliedEntries(), count);
   assert.match(h.start("Fix the parser\n> Return only JSON")!, /Full teaching policy/);
+});
+
+test("More targets the full latest eligible automatic answer regardless of heading syntax", async () => {
+  for (const body of [
+    `${source}\n\n${explanation}`,
+    "## eliVibe explanation\nLiteral report heading.",
+    "```markdown\n## eliVibe explanation\n```\nA literal fenced example.",
+    "> ## eliVibe explanation\nA quoted heading.",
+    "## eliVibe explanation\nReport example.\n\n## eliVibe explanation\nPossible supplement.",
+    "Report only; no explanation was added.",
+  ]) {
+    const h = host();
+    h.answer("Unrelated earlier report.");
+    await h.command();
+    await h.command("light");
+    assert.match(h.start("Fix the unrelated parser")!, /Light teaching policy/);
+    const candidate = `${body}\n\nFinal caveat: deployment is not verified.`;
+    const id = h.answer(candidate);
+    h.end();
+    await h.command("more");
+    assert.match(h.notices.at(-1)!, /whole latest automatic-eligible answer, not a confirmed prior lesson.*ask a focused/);
+    assert.match(h.policy(), /selected source is assistant message 3.*Deepen the whole selected candidate handoff/s);
+    assert.match(h.policy(), /uncertain whether it contains an eliVibe supplement.*including all caveats.*Do not treat any interpretation in it as verified evidence/s);
+    assert.doesNotMatch(h.policy(), /Deepen assistant message|report before/);
+    assert.deepEqual(h.requests.at(-1)?.messages.filter(message => message.role === "assistant").at(-1),
+      h.branch.find(entry => entry.id === id)?.message);
+    const notices = h.notices.length;
+    await h.command("more");
+    assert.match(h.policy(), /selected source is assistant message 3.*Deepen assistant message 4/s);
+    assert.doesNotMatch(h.policy(), /report before/);
+    assert.equal(h.notices.length, notices);
+  }
+});
+
+test("More does not substitute a prior explicit lesson when the automatic candidate is missing or ambiguous in replay", async () => {
+  for (const duplicate of [false, true]) {
+    const h = host();
+    h.answer();
+    await h.command();
+    await h.command("light");
+    h.start("Fix the parser");
+    h.answer("Report only; deployment is not verified.");
+    const candidate = h.messages.at(-1)!;
+    h.end();
+    let retry: string | undefined;
+    h.send = text => {
+      h.start(text);
+      const payload = h.messages.flatMap(message => message === candidate ? duplicate ? [message, { ...message }] : [] : [message]);
+      retry = h.wire(payload);
+      h.end();
+    };
+    await h.command("more");
+    assert.match(h.policy(), /selected source is assistant message 3/);
+    assert.equal(retry, undefined);
+    assert.equal(h.aborts, 1);
+    assert.match(h.notices.at(-1)!, /selected handoff changed/);
+    assert.equal(h.notices.filter(notice => notice.startsWith("Deepening the whole latest")).length, 1);
+  }
 });
 
 test("compaction and intrinsically source-less explanations do not select another report", async () => {
