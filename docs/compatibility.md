@@ -2,11 +2,23 @@
 
 eliVibe ships one teaching skill for Codex, Claude Code, and Oh My Pi (OMP). Codex and Claude Code use declarative plugins or a standalone skill. Only OMP has an executable adapter. See [installation](installation.md) for version-specific routes and the [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) for exact tested revisions, public availability, and separate acquisition evidence.
 
-The evidence below is for the cited historical revisions, including the published MIT v1.1.0 release. Those results do not verify the v2.0.0 package bytes or source delivery. See [installation](installation.md) for the current pins and historical rollback paths.
+The [published v2.0.0 release](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) is GPL-3.0-only. Its installation and lifecycle evidence is below; the MIT v1.1.0 and earlier results apply only to those revisions.
+
+## Tested combinations at v2.0.0
+
+These checks verified public installation, command discovery and lifecycle on Linux x64 only, with no model requests. See the [release acceptance record](status.md#v200-public-acceptance--linux-x64) for exact route counts and the separate OMP synthetic smoke.
+
+| Host | Public routes and entry points | Lifecycle verified |
+|---|---|---|
+| OMP 19.2.1 | npm `elivibe@2.0.0`, GitHub tag `v2.0.0` and linked offline archive: `/elivibe` and `/skill:elivibe`. Standalone ZIP: `/skill:elivibe` only. | `omp plugin disable elivibe`, `omp plugin enable elivibe` and removal; npm pinned reinstalls with `--force` exercised update and rollback, not `omp plugin upgrade`. |
+| Codex CLI 0.162.1 | Public Git marketplace `taibenvenuti/elivibe@v2.0.0`: `$elivibe:elivibe`. Standalone ZIP: `$elivibe`. | Session disable with `-c plugins.elivibe@elivibe.enabled=false`, discovery with the plugin enabled and removal. |
+| Claude Code 2.1.291 | Public Git marketplace `taibenvenuti/elivibe#v2.0.0` at `--scope local`: `/elivibe:elivibe`. Standalone ZIP: `/elivibe`. | `claude plugin disable elivibe@elivibe-marketplace --scope local`, `claude plugin enable elivibe@elivibe-marketplace --scope local` and scoped removal. |
+
+For each standalone ZIP, moving the skill folder out of discovery and back tested disable and enable. Every route preserved the unrelated control skill or plugin.
 
 ## Tested combinations at GitHub v1.1.0
 
-These release-time lifecycle checks used scripted model replies with Codex 0.162.1 and Claude Code 2.1.291. The [later live walkthroughs](#current-live-coverage) used Codex 0.172.0 and Claude Code 2.1.332 and the same OMP 19.2.1. The two sets of checks are not interchangeable evidence.
+These historical v1.1.0 release-time lifecycle checks used scripted model replies with Codex 0.162.1 and Claude Code 2.1.291. The [later live walkthroughs](#live-model-coverage-v110-historical) used Codex 0.172.0 and Claude Code 2.1.332 and the same OMP 19.2.1. The two sets of checks are not interchangeable evidence.
 
 | Host tested (Linux x64) | Source and explicit entry point | Activation and follow-up | Lifecycle and inference evidence |
 |---|---|---|---|
@@ -16,9 +28,9 @@ These release-time lifecycle checks used scripted model replies with Codex 0.162
 
 For all three, the explanation supplements the handoff instead of replacing it. A bare request with no handoff in view needs the source; a self-contained concept question can get general background without a report. The OMP adapter handles missing source locally when the request needs a report. On Codex and Claude Code the distinction is skill guidance in an ordinary model turn, not a local check. Skill-only routes request no tools for explanation but do not impose the OMP adapter's explicit-turn tool veto. Unrelated work needs no new activation; previously invoked guidance may still be in conversation history. There is no second eliVibe inference client: explicit explanations and follow-ups can consume ordinary host requests and incur host costs; OMP automatic guidance adds no separate explanation request.
 
-## Current live coverage
+## Live model coverage (v1.1.0, historical)
 
-The [published 1.1.0 live walkthroughs](product-qa.md#published-110-live-walkthroughs) are real four-turn sequences on a synthetic task, on Linux x64 with the v1.1.0 release bytes. They are separate from the scripted lifecycle rows above; the QA record holds the observations.
+The [published 1.1.0 live walkthroughs](product-qa.md#published-110-live-walkthroughs) are real four-turn sequences on a synthetic task, on Linux x64 with the v1.1.0 release bytes. They are separate from the scripted lifecycle rows above; the QA record holds the observations. No live-model walkthrough has been run on v2.0.0.
 
 | Host (Linux x64) | Model | Route |
 |---|---|---|
@@ -30,13 +42,13 @@ These are first-use observations on one synthetic task per host. They do not add
 
 ## Discovery and package contract
 
-- **OMP:** Native `package.json` registers the extension; the package also ships `skills/elivibe/SKILL.md`. Standalone project discovery uses `.agents/skills/elivibe/SKILL.md`. Host skill commands must be enabled for `/skill:elivibe`. See the [adapter contract](integration.md) and [OMP skill discovery](https://github.com/can1357/oh-my-pi/blob/v19.2.1/docs/skills.md).
+- **OMP:** Native `package.json` registers the extension; the package also ships `skills/elivibe/SKILL.md`. Standalone project discovery uses `.agents/skills/elivibe/SKILL.md`. OMP 19.2.1 also searches project ancestors for `.agents/skills` and `.claude/skills` even with an isolated `HOME`; see [troubleshooting](installation.md#troubleshooting). Host skill commands must be enabled for `/skill:elivibe`. See the [adapter contract](integration.md) and [OMP skill discovery](https://github.com/can1357/oh-my-pi/blob/v19.2.1/docs/skills.md).
 - **Codex:** [Skills](https://developers.openai.com/codex/skills/) documents project and home `.agents/skills/` and the `agents/openai.yaml` policy `allow_implicit_invocation: false`. Keep that file with `SKILL.md`. The [plugin contract](https://developers.openai.com/codex/plugins/) and [pinned marketplace loader](https://github.com/openai/codex/blob/rust-v0.162.1/codex-rs/core-plugins/src/marketplace.rs) support this repo's `.agents/plugins/marketplace.json` → `./skills` → `.codex-plugin/plugin.json` layout. A registered directory remains a local marketplace even if the directory is a Git checkout; native Git marketplace upgrade is not the local reinstall tested here.
 - **Claude Code:** [Skills](https://code.claude.com/docs/en/skills) documents project `.claude/skills/`, user `~/.claude/skills/`, and `disable-model-invocation: true`. The [plugin](https://code.claude.com/docs/en/plugins/create) and [marketplace contracts](https://code.claude.com/docs/en/plugin-marketplaces) describe this repo's `.claude-plugin/marketplace.json` → `./skills` → `.claude-plugin/plugin.json` layout and [scope controls](https://code.claude.com/docs/en/plugins/cli-reference). `--plugin-dir` exposed one qualified command with a host alias, not a second installed command. The tested `owner/repo#ref` shorthand requires a branch or tag; a raw commit SHA did not work there.
 
 Each marketplace points to the narrow, licensed `skills/` package root. Both native plugin manifests lead to the same `elivibe/SKILL.md`. We rejected one portable root `plugin.json`: [Codex 0.162.1 recognizes a schema-qualified Agent Plugins manifest](https://github.com/openai/codex/blob/rust-v0.162.1/codex-rs/utils/plugins/src/plugin_namespace.rs), but that does not establish Claude Code's documented package and validation contract. The two small native manifests preserve each host's discovery and listing metadata without duplicating the skill or making the entire OMP checkout the plugin payload.
 
-The Codex test used [App Server](https://developers.openai.com/codex/app-server/) turn execution (`turn/start` → `run_turn`) and the real TUI picker, not `debug prompt-input`, which bypasses turn-time injection ([#40600](https://github.com/openai/codex/issues/40600)). On 0.162.1 the picker inserted the correct lowercase qualified mention for the package and the turn contained the skill body ([#43727](https://github.com/openai/codex/issues/43727)). Literal `$elivibe:elivibe` and structured selection worked packaged; unqualified `$elivibe` did not. Fresh ordinary input did not expose the skill description or body. These are results for this skill and pin, not a claim that all reported upstream cases are fixed.
+The historical v1.1.0 Codex test used [App Server](https://developers.openai.com/codex/app-server/) turn execution (`turn/start` → `run_turn`) and the real TUI picker, not `debug prompt-input`, which bypasses turn-time injection ([#40600](https://github.com/openai/codex/issues/40600)). On 0.162.1 the picker inserted the correct lowercase qualified mention for the package and the turn contained the skill body ([#43727](https://github.com/openai/codex/issues/43727)). Literal `$elivibe:elivibe` and structured selection worked packaged; unqualified `$elivibe` did not. Fresh ordinary input did not expose the skill description or body. These are results for this skill and pin, not a claim that all reported upstream cases are fixed.
 
 **CLI is the tested surface.** OpenAI's [skill guide](https://learn.chatgpt.com/docs/build-skills) documents standalone skills in Codex CLI, the ChatGPT desktop app and the IDE extension. Its [plugin guide](https://learn.chatgpt.com/docs/plugins) distinguishes the CLI browser from supported ChatGPT surfaces and explicitly says the **IDE extension does not support plugins**. The CLI marketplace command is not an IDE install recipe. Anthropic documents a [separate desktop customization UI](https://code.claude.com/docs/en/desktop); this trial used the Claude Code CLI, not that UI. These vendor capabilities do not verify eliVibe on desktop, IDE, web or mobile.
 

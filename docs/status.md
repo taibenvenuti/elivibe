@@ -1,14 +1,68 @@
 # Release status and evidence
 
-**As of 2026-11-28:** GPL-3.0-only source for v2.0.0 is on `main` ([PR #10 merge `636f7c3d244b16add110078cf1e3a2c684453f07`](https://github.com/taibenvenuti/elivibe/commit/636f7c3d244b16add110078cf1e3a2c684453f07), [main CI](https://github.com/taibenvenuti/elivibe/actions/runs/46188031811)). v1.1.0 is the latest published version on GitHub and npm. Merging source does not create a tagged GitHub release or publish to npm, and neither grants vendor-directory acceptance. eliVibe has no vendor-directory listing. Release evidence for v2.0.0 will be recorded after publication. The historical v0.1.0, v1.0.0 and v1.1.0 releases remain MIT-licensed.
+**eliVibe v2.0.0 was published on 2026-11-28 on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) and [npm](https://www.npmjs.com/package/elivibe/v/2.0.0) under GPL-3.0-only.** The v0.1.0–v1.1.0 releases remain MIT-licensed. Start with the [installation guide](installation.md). Post-release documentation on `main` does not change the tagged files, GitHub release assets or npm tarball.
 
-No intentional change to teaching instructions, invocation behavior or tool permissions. Codex includes the added licensing frontmatter (`license` and copyright lines) in its model-facing skill content; Claude Code strips frontmatter, and OMP's source indicates it does too.
+No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter).
 
-**eliVibe 1.1.0 is public on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) and [npm](https://www.npmjs.com/package/elivibe/v/1.1.0).** The three GitHub release assets and npm tarball were downloaded anonymously and matched the reviewed build. npm's [pinned version](https://registry.npmjs.org/elivibe/1.1.0) and `latest` both resolved to `1.1.0` at verification. Start with the [installation guide](installation.md).
+**Next milestone: public adoption and feedback.** The prospective workstreams are an official website and product introduction; public demonstrations and outreach to early users; empirical evaluation of teaching effectiveness; contributor-rights governance before accepting external copyrightable contributions without separately verified rights; and vendor-directory submissions, subject to separate terms and compatibility review. None has started or is a condition of v2.0.0 acceptance. Use [feedback from actual readers](../CONTRIBUTING.md) to guide improvements.
 
-**Next milestone: voluntary early adoption.** The owner accepted the independent pre-promotion audit. Fresh anonymous downloads of all four published files matched the approved digests and the published-mode rebuild byte for byte. The [live walkthroughs on all three hosts](product-qa.md#published-110-live-walkthroughs) are complete. Use [feedback from actual readers](../CONTRIBUTING.md) to decide what to improve; the walkthroughs are not reader feedback or evidence of measured comprehension or market demand.
+## v2.0.0 release identity
 
-## Release identity and reproducibility
+Released source: [`a4a03c1aef44558dd27087fc31b5b61f0513870d`](https://github.com/taibenvenuti/elivibe/commit/a4a03c1aef44558dd27087fc31b5b61f0513870d), tree `5c7f8916d831f5da9d590400501f1704e6836535`. Signed annotated tag `v2.0.0`, object `96c6d6332b2b749ad12084d0753f0389a20679ed`, tagged `2026-11-28T21:30:08Z`. GitHub reported the SSH signature verified (reason `valid`).
+
+`node dev/release-version.mjs a4a03c1aef44558dd27087fc31b5b61f0513870d` selected v1.1.0 (`13b0cb94f66f6f9aa7793737201a5f95e2674997`) → v2.0.0. semantic-release considers every commit since the last release tag; the highest classification wins. [PR #10](https://github.com/taibenvenuti/elivibe/pull/10), squashed as `636f7c3d244b16add110078cf1e3a2c684453f07` (`chore(license)!: relicense eliVibe under GPL-3.0-only`) at `2026-11-28T20:45:12Z`, carried the major signal with its `BREAKING CHANGE:` footer ([main CI](https://github.com/taibenvenuti/elivibe/actions/runs/46188031811)). [PR #11](https://github.com/taibenvenuti/elivibe/pull/11), squashed as `a4a03c1` (`docs: position eliVibe as a learning companion for v2.0.0`) at `2026-11-28T21:17:49Z`, had no breaking marker and needed none ([both required main CI jobs passed](https://github.com/taibenvenuti/elivibe/actions/runs/46190852166)).
+
+[GitHub release “eliVibe v2.0.0”](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0), ID `461875100`, was published at `2026-11-28T21:45:01Z` as stable and marked latest.
+
+| GitHub asset | Asset ID | Bytes | SHA-256 |
+|---|---:|---:|---|
+| `elivibe-2.0.0.zip` | `806074370` | 81,203 | `bfee050bc48af18e4b7dd9430566d07039d274d70e0618e58f45f2d4832b35cc` |
+| `elivibe-omp-2.0.0.tar.gz` | `806074371` | 24,733 | `a19009d34f92c527e77ee10c8c0f54ac0522cfb8e44a34057d9c396f5f842195` |
+| `SHA256SUMS` | `806074373` | 175 | `a34053797b8d5733f4e49e091eb511b97a47b6d41a241f3ba72926754e182572` |
+
+The package's sole maintainer published [npm `elivibe@2.0.0`](https://registry.npmjs.org/elivibe/2.0.0) (OMP) at `2026-11-28T22:45:00.003Z`, about one hour after GitHub. `latest` resolved to `2.0.0` at verification. The 24,545-byte tarball had SHA-256 `503be1f8b9ee0a407bd62f7f9ffb5504c1dcfea04526d90c68db1a52213dc2bd`, shasum `f465643395214a33f84d20889fc17560b62b38cc` and integrity `sha512-YMd6iyIOsvds0qVlqZ2ruFNRZ53BgGo6poDyKqH6c9B6Ma/WjmFuw+5AjOfuL+fiXZDJMy40DlqUHPwFi1ypwQ==`.
+
+After publication, `sh dev/rehearse-release.sh published v2.0.0 "$replay"` printed `published: v2.0.0 from a4a03c1aef44558dd27087fc31b5b61f0513870d` and reproduced all three GitHub assets and the npm tarball byte for byte.
+
+## v2.0.0 public acceptance — Linux x64
+
+Acceptance used pinned hosts, fresh isolated profiles with an unrelated control skill or plugin, scratch projects with no skill-bearing ancestors, and anonymous HTTPS for public Git. The official OMP 19.2.1 binary had SHA-256 `e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca`. No acceptance check called a live model.
+
+| Evidence class | What was established | What it does not establish |
+|---|---|---|
+| A. Public packages and CLI marketplaces | GitHub routes passed 114/114 checks across the seven routes below, including one check that the operator's normal host registries were unchanged. Fresh and pinned npm installs passed separately. | Model behavior, vendor-directory listing or interactive TUI acceptance. |
+| B. Artifact integrity and source correspondence | Anonymous downloads of all three GitHub assets via download URLs and the asset-ID API matched the approved bytes; `SHA256SUMS` and `dev/package.py verify --license-id GPL-3.0-only` passed on the public downloads. The public npm tarball (`curl` and anonymous `npm pack`) matched the approved bytes and registry shasum and integrity; registry metadata passed 29/29 checks. Both GitHub source archives contained exactly the 61 tracked files of the released commit, byte-identical. Final links passed 44/44 checks: all 26 version-pinned references resolved, including the asset and npm references that had returned 404 before publication; six checked GitHub-rendered anchors existed; ten linked raw files and both source archives matched. | Host discovery, invocation or inference. |
+| C. Synthetic native smoke | `dev/omp_smoke.py` passed on OMP 19.2.1 in an isolated sandbox with no external route, loopback scripted replies, 28 ordinary streaming requests and a local registry fixture. It exercised the public offline archive, standalone ZIP and tag source, the retained npm tarball before npm publication, and the anonymous public npm tarball afterward. It checked request paths, payload placement, explicit explanation tool veto, report and follow-up context retention, and lifecycle on the fixture. | Live model behavior or public-registry behavior. |
+| D. Actual model behavior | No v2.0.0 evidence. The [live walkthroughs](product-qa.md#published-110-live-walkthroughs) used v1.1.0. | A byte-identical teaching body does not show what a model would do on v2.0.0. |
+| E. Teaching effectiveness | Not measured; no human-subject evaluation. | Improved learning, comprehension or retention. |
+
+| Host (Linux x64) | Public route | Checks |
+|---|---|---:|
+| OMP 19.2.1 | GitHub tag: `omp plugin install 'github:taibenvenuti/elivibe#v2.0.0'` | 23/23 |
+| OMP 19.2.1 | Verified offline archive: `omp plugin link` | 23/23 |
+| OMP 19.2.1 | Standalone ZIP | 18/18 |
+| Codex CLI 0.162.1 | Public Git marketplace: `taibenvenuti/elivibe@v2.0.0` | 12/12 |
+| Codex CLI 0.162.1 | Standalone ZIP | 11/11 |
+| Claude Code 2.1.291 | Public Git marketplace: `taibenvenuti/elivibe#v2.0.0`, `--scope local` | 16/16 |
+| Claude Code 2.1.291 | Standalone ZIP | 10/10 |
+| OMP 19.2.1 | Fresh npm install: `omp plugin install elivibe@2.0.0` | 32/32 |
+| OMP 19.2.1 | Pinned npm install → update → rollback → update → uninstall | 46/46 |
+
+Each GitHub route checked v2.0.0 identity (marketplace checkouts resolved to `a4a03c1`), exact installed bytes, one eliVibe skill, expected command discovery, GPL-3.0-only metadata and official GPLv3 text, `elivibe/LICENSE` beside the standalone skill, and `icon.svg` wherever `icon.png` shipped. Disable, enable and removal preserved the unrelated control. Claude Code strict validation of the public catalog and plugin root passed. See [tested combinations](compatibility.md#tested-combinations-at-v200) for the commands and lifecycle controls.
+
+The npm checks used the public registry, an empty `HOME` with no npm or Bun registry config, fresh caches and a clean plugin registry. The fresh install recorded the registry version spec and lock integrity, matched the tarball bytes and exposed one skill and both OMP commands once each. Disabling hid the commands, enabling and starting a new session restored them, and uninstalling removed them without affecting the control. The pinned sequence installed `elivibe@1.1.0`, reinstalled `elivibe@2.0.0`, `elivibe@1.1.0` and `elivibe@2.0.0` with `--force`, then uninstalled `elivibe`. Each installed version matched its public bytes and `bun.lock` integrity; v1.1.0 was still MIT and v2.0.0 was GPL-3.0-only. `omp plugin upgrade` was not exercised.
+
+Historical publication records were unchanged: v0.1.0, v1.0.0 and v1.1.0 tag objects and targets, GitHub release IDs `460616780`, `461018452` and `461446368` respectively, and all nine asset digests. npm `0.0.0-stage`, `1.0.0` and `1.1.0` retained their bytes, shasum, integrity, publish times and licenses.
+
+**Not established:** v2.0.0 acceptance on Windows or macOS, on newer host versions, in an interactive TUI, or in either vendor directory; live-model behavior and teaching effectiveness were not tested. The npm website returned Cloudflare 403 to scripted requests; verification used the registry API and npm CLI, not the website in a browser.
+
+## v1.1.0 release record (historical)
+
+**eliVibe 1.1.0 was published on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0) and [npm](https://www.npmjs.com/package/elivibe/v/1.1.0).** The three GitHub release assets and npm tarball were downloaded anonymously and matched the reviewed build. npm's [pinned version](https://registry.npmjs.org/elivibe/1.1.0) and `latest` both resolved to `1.1.0` at verification.
+
+The owner accepted the independent pre-promotion audit. Fresh anonymous downloads of all four published files matched the approved digests and the published-mode rebuild byte for byte. The [live walkthroughs on all three hosts](product-qa.md#published-110-live-walkthroughs) were completed. The walkthroughs are not reader feedback or evidence of measured comprehension or market demand.
+
+### Release identity and reproducibility
 
 [PR #6](https://github.com/taibenvenuti/elivibe/pull/6) merged from signed head `2839a896862fee1749883f4b3166a1f5edb61ce4` onto protected parent `15d6d849677b1509396352ff3e5348a4bff33852`. The [corrected review receipt](https://github.com/taibenvenuti/elivibe/pull/6#issuecomment-7237293390) supersedes the preview ledger below. Both the head and [actual squash](https://github.com/taibenvenuti/elivibe/commit/13b0cb94f66f6f9aa7793737201a5f95e2674997) have tree `0a51a47c8f8660c80652399677333587eafe09d8`. The pinned release policy classified the real `feat(skills): support Codex and Claude Code` history as a minor after `v1.0.0`. [PR checks](https://github.com/taibenvenuti/elivibe/actions/runs/46130713434), [ready-for-review checks](https://github.com/taibenvenuti/elivibe/actions/runs/46130862875), the [exact-head rehearsal](https://github.com/taibenvenuti/elivibe/actions/runs/46130710117) and [release commit main CI](https://github.com/taibenvenuti/elivibe/actions/runs/46130969389) passed. The release commit's five clean-export artifacts matched the independently reviewed bytes.
 
@@ -26,7 +80,7 @@ The GitHub-first [documentation closure](https://github.com/taibenvenuti/elivibe
 
 To reproduce, use [published mode](release.md#published-reproduction-or-candidate-rehearsal) with tag `v1.1.0` and the separate [directory ZIP recipe](release.md#directory-preparation--local-only). All skill copies share SHA-256 `4f9f9238e6d4f5e4209da38cde055595cf535171698044970d8325f29bf40e4f`. npm and the offline native archive each have six regular files, all `0644`. A preliminary local npm pack with `0600` member modes was rejected; do not substitute it. The shipped README describes the release commands and links here for availability. A change on `main` does not change the tagged guides, assets or registry bytes.
 
-### Public consumer acceptance — Linux x64
+### v1.1.0 public consumer acceptance — Linux x64
 
 These release-time checks used real hosts and scripted model replies. They establish installation and lifecycle behavior on the versions listed, separately from the later live teaching samples.
 

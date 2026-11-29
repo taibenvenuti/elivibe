@@ -48,6 +48,8 @@ The native sandbox checks its own non-root identity, dropped capabilities, disti
 
 Use Codex CLI **0.162.1** and Claude Code **2.1.291** on Linux x64; record their `--version` output, the exact source revision and archive identity, and the discovery scope. Use an [exact reviewed build](release.md#version-and-contents) from a detached local checkout or the ZIP and tag for the release under test. Test the ZIP and marketplace route in separate scratch projects/profiles; do not keep both copies visible. Keep extraction outside discovery roots and compare the installed skill and Codex policy with the reviewed bytes. For GPL-licensed releases, also check the nested license in the copied standalone directory and the license and notices in packaged delivery. See [installation](installation.md) for version-specific commands.
 
+Put disposable test projects where no ancestor contains `.agents/skills` or `.claude/skills` (for example, under a fresh `/tmp` directory), because OMP searches ancestors and an isolated `HOME` alone does not isolate skill discovery.
+
 For local package validation, set `checkout` to the absolute path of the reviewed checkout. Run these from disposable host state, not your normal profile:
 
 ```sh

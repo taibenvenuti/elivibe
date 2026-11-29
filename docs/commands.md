@@ -12,4 +12,6 @@
 | `/elivibe status` or `/elivibe help` | Inspect settings or command usage without asking the model. |
 | `/elivibe settings` | Open the terminal mode/depth picker. Cancel to leave settings unchanged. If the picker is unavailable, use the text commands shown instead. |
 
+Manual and Off control automatic explanations within the active plugin; they do not disable or uninstall it. To remove its commands from new sessions, [disable or uninstall the OMP plugin](installation.md#omp-plugin).
+
 Light and Full add instructions to ordinary turns, not a separate judgment or model request. Your selected depth applies in both modes. An explicit explanation or `more` is another ordinary turn using the active OMP model and conversation; it can include more context than the report alone. Say “skip eliVibe for this reply” or ask for an exact output format to keep that reply free of a supplement. The report is the source account; eliVibe does not approve actions or independently verify conclusions.

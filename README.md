@@ -20,8 +20,6 @@ Use a coding agent you already have working. eliVibe uses that agent's ordinary 
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 
-These commands install v2.0.0. Until v2.0.0 is listed on the [releases page](https://github.com/taibenvenuti/elivibe/releases), follow the [v1.1.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v1.1.0/README.md#try-it) instead.
-
 ### Codex
 
 ```sh
