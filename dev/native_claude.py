@@ -612,6 +612,7 @@ def probe(binary, root):
             )
         with sdk([*command, "--fork-session"], project, env, session) as stream:
             turn(stream, requests, "/elivibe:explain", NO_REPORT, 0)
+            turn(stream, requests, "/elivibe:more", NO_LESSON, 0)
             _, (request,) = turn(
                 stream,
                 requests,
@@ -620,6 +621,17 @@ def probe(binary, root):
                 1,
             )
             check(stream.session != session, "native fork reused the parent session ID")
+            inherited = {
+                block["text"]
+                for message in request["messages"]
+                if message["role"] == "assistant"
+                for block in blocks(message["content"])
+                if block["type"] == "text"
+            }
+            check(
+                {EXACT, LESSON} <= inherited,
+                "fork fixture did not retain the original report and explanation",
+            )
             check(
                 "Do not add automatic eliVibe teaching on this turn"
                 in json.dumps(request["messages"][-1]),

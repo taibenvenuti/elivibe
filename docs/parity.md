@@ -1,6 +1,6 @@
 # Cross-harness parity development ledger
 
-**Status: blocked on native Codex capabilities; no parity release candidate.** The stable product remains [v2.0.0](status.md), GPL-3.0-only. Development is based on `21556e1c244216ea5ad00e397947629f194e8de8` (`main`). Its [hosted product and OMP checks](https://github.com/taibenvenuti/elivibe/actions/runs/46245884270) succeeded before this work. v1.1.0 and v2.0.0 evidence and published files are unchanged.
+**Status: blocked on Codex's native skill and local-command contracts and Claude's native fork metadata; no parity release candidate.** The stable product remains [v2.0.0](status.md), GPL-3.0-only. Development is based on `21556e1c244216ea5ad00e397947629f194e8de8` (`main`). Its [hosted product and OMP checks](https://github.com/taibenvenuti/elivibe/actions/runs/46245884270) succeeded before this work. v1.1.0 and v2.0.0 evidence and published files are unchanged.
 
 ## Host investigation
 
@@ -57,6 +57,7 @@ Additional isolated OMP RPC cases made 11 ordinary synthetic requests and five c
 | No extra model call for automatic teaching | PASS | BLOCKED | PASS (one relevant native request record per live fixture; host title generation separate) |
 | Resume restores changed settings | PASS | BLOCKED | PASS (composer Light/Brief and Light/Detailed) |
 | Session and branch isolation | PASS | BLOCKED | PASS (native SDK fork and separate session) |
+| Fork inherits mode, depth and available sources at its boundary | PASS (native branch fixture) | BLOCKED | FAIL (new session defaults; retained messages not bound); fix BLOCKED on native metadata |
 | Project isolation | PASS (two projects held different settings; fresh session defaulted) | BLOCKED (no full integration preferences) | PASS (local-scope CLI and sibling project) |
 | Missing or compacted handoff handled honestly | PASS | BLOCKED | PASS |
 | Explicit-turn veto prevents tool execution | PASS | FAIL (draft executed the controlled tool; reliable turn admission is blocked upstream) | PASS (covered Read) |
@@ -67,7 +68,7 @@ Additional isolated OMP RPC cases made 11 ordinary synthetic requests and five c
 | Disable/re-enable | PASS | PASS (native `/plugins` toggle; restart refreshes stale picker) | PASS |
 | Preserve unrelated installation and files | PASS | PASS | PASS (consumer file) |
 | Disabled/untrusted runtime does not claim full support | PASS (host disable removed native command and completion) | BLOCKED for full product (untrusted fixture identified) | PASS (disabled hooks leave only skills) |
-| Representative live Light and Full | PASS (signed checkpoint, native live walkthrough) | BLOCKED (no automatic modes) | PASS (earlier corrected composer build); NOT TESTED live at exact checkpoint |
+| Representative live Light and Full | PASS (signed checkpoint, native live walkthrough) | BLOCKED (no automatic modes) | PASS (earlier corrected composer build); exact-revision live BLOCKED pending independent disposable login |
 
 ## Review and follow-up
 
@@ -81,7 +82,8 @@ Additional isolated OMP RPC cases made 11 ordinary synthetic requests and five c
 - A delta review found that retained policy also needs an inactive guard after a fork or superseded prompt, not just after a locally remembered teaching turn. The final guard no longer relies on a stored history flag. This adds a short non-teaching note to inactive requests; earlier attachments are not erased from the host's history.
 - Before the source fix, native Claude compaction removed the original report while retaining its interpretation, but both bare `explain` and `more` still sent stale bindings. The adapter now requires the active host `after: uuid` cursor and counts retained assistant messages from that cursor, not an archival tail that can include omitted or duplicated rows. The native fixture now observes local refusal when the source is gone and successful normal Read afterward.
 - Independent lifecycle review found that an unplaced settings pane can be queued by Claude even when the adapter reports it unavailable. The adapter now withdraws it so a later terminal resize cannot surface an empty pane. A unit test covers this fallback; the native pane acceptance exercised successful placement.
-- Independent Claude acceptance audit: the completed 19-request loopback run is recorded in the development session, not a retained standalone CI log; the driver is reproducible but not executed by hosted CI. The earlier live runs predate the exact signed package, so they establish observed behavior for that build, not exact-head qualification. Same-ID resume restores settings; a Claude fork gets a new ID, defaults to Manual/Auto, and does not reuse the parent's handoff pointer even if the original remains visible. Isolation passed; inheritance of visible source and preferences differs from OMP and is unresolved for parity acceptance.
+- Claude fork inspection on 2.1.332: vanilla native forks change session ID and retain only messages up to the requested boundary. The [classic `SessionStart` hook](https://github.com/anthropics/claude-code/blob/v2.1.332/mods/types/claude-code.d.ts#L17128-L17150) reports `source: "fork"` and the child ID but supplies neither parent ID nor an exact cutoff; the [Mod `session.start`](https://github.com/anthropics/claude-code/blob/v2.1.332/mods/types/claude-code.d.ts#L17153-L17171) supplies only working directory, surface and interactive status. The adapter deliberately does not guess lineage or copy the parent's latest store: that could import settings or source references from after a historical fork point. A supported host-stamped parent/child ID and fork cutoff with stable retained-message identity (or an equivalent boundary-scoped plugin-state snapshot) is required. The native regression checks that `explain` and `more` refuse locally even when the fork actually contains the parent report and lesson. This is a safe refusal, not inherited state.
+- Claude's prior successful live Light/Full replies were recorded before the signed package and remain historical evidence, not exact-revision acceptance. The prior disposable workspace has no independently issued Claude credential; projecting the normal profile's OAuth file read-only is not independent authentication. Exact-revision live verification needs owner login in a disposable profile; no live request was attempted against the checkpoint.
 - The first offline Codex terminal using a read-only login projection exited before showing the picker. A separate loopback-only disposable profile later verified that the real picker inserted both draft skills without submitting a prompt. This is discovery, not live inference. [Codex can refresh OAuth before persisting locally](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/login/src/auth/manager.rs#L3744-L3791); do not project production credentials into a live trial.
 
 ## Release and remaining work
