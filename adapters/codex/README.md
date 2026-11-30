@@ -9,7 +9,7 @@ codex plugin marketplace add taibenvenuti/elivibe@v3.0.0 &&
   codex plugin add elivibe@elivibe
 ```
 
-Start a fresh session and use the `$` picker to select **explain** or **more** from eliVibe. See [installation and rollback](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#codex-plugin), [capabilities by host](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/parity.md#current-feature-matrix), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md). For a rollback to v2.0.0, use its [pinned install commands](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#codex).
+Start a fresh session and use the `$` picker to select **explain** or **more** from eliVibe. See [installation and rollback](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#migrate-from-v200), [capabilities by host](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/parity.md#current-feature-matrix), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md).
 
 - `$elivibe:explain [question]` asks about the technical handoff in view, or about the concept you name.
 - `$elivibe:more` asks for a deeper explanation using the preceding explanation and its original handoff if both are clear. If either is missing or ambiguous, supply the relevant non-sensitive excerpts.
