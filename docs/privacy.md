@@ -8,7 +8,8 @@
 | OMP adapter: Light or Full | Teaching guidance during ordinary generation, not a second eliVibe judge or background request. Requested output formats and opt-outs take priority. |
 | OMP adapter: help, status, settings or a preference change | Local controls. No explanation request. |
 | Admitted Claude Code Mod | Explicit actions use an ordinary model turn. Light and Full add guidance to eligible terminal composer turns, not SDK work. Local controls do not ask the model to explain. |
-| Prompt-only skill (Codex actions, Claude actions without the Mod, or a standalone or OMP skill invocation) | Uses the host's normal turn. No eliVibe modes, stored preferences or native source tracking; the host can still retain the conversation. |
+| Prompt-only skill (Codex actions, Claude actions without the Mod, or a standalone, OMP or Pi skill invocation) | Uses the host's normal turn. No eliVibe modes, stored preferences or native source tracking; the host can still retain the conversation. |
+| Staged Pi terminal package: `/elivibe-status` | Local terminal help, not a model turn or a stored teaching message. |
 
 Your host chooses the route, credentials and context under its usual policy. Context may include earlier messages, tool output, other integrations' context and a summary after compaction. eliVibe adds no model client, separate credentials, auxiliary judge, telemetry, hidden fallback or permissions. Accepting a task in one host is not authorization to send it elsewhere.
 
@@ -22,7 +23,7 @@ The project does not collect conversations. If you [give feedback](../CONTRIBUTI
 
 ## Does eliVibe use more context?
 
-Yes. **Teaching stays inline in v3.0.0.** The release does not isolate explanations from model history. These effects are separate:
+Yes. **Teaching stays inline.** Neither the published routes nor the staged Pi package isolate explanations from model history. These effects are separate:
 
 | What to count or check | What happens |
 |---|---|
@@ -36,6 +37,8 @@ Yes. **Teaching stays inline in v3.0.0.** The release does not isolate explanati
 Context efficiency matters across hosts, including ongoing native research for [OMP, Pi and OpenCode](harness-roadmap.md). Isolation is a separate, non-shipping capability that requires owner approval and route-specific proof. A future host may support keeping a separately identified lesson visible and durable without replaying it in ordinary coding requests; that would not remove generation costs or guarantee recall without retrieval. Keep teaching inline when the host cannot prove separation without changing the handoff or breaking native replay. Do not scrub headings or edit generated prose to simulate isolation.
 
 ## Research evidence
+
+The [Pi 1.7.0 package measurements](pi-terminal.md#increment-attributable-to-the-native-package) distinguish decoded text bytes, reference text tokens and complete serialized request-body bytes. In the scripted pairs the status hint did not add context or a model request. The regular skill expanded into, and replayed from, a normal user turn.
 
 The [Pi 1.7.0 renderer experiment](pi-terminal.md#isolated-renderer-experiment) separately checked what the terminal drew, what RPC and JSON emitted, and what two provider serializers sent. A card can persist locally while being unavailable to ordinary follow-ups. No production teaching uses this route.
 

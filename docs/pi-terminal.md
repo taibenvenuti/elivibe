@@ -45,15 +45,21 @@ No evidence established that the rejected route's authentication changed. To unb
 
 Pi's [package contract](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/packages.md) declares extensions and skills in `package.json#pi`. Its [extension loader](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/extensions/loader.ts) runs executable code in-process. Project trust is not a sandbox. An explicit skill selection does not grant permission to install or run an extension. A pinned reinstall is not proof that `pi update` advances pins.
 
-The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The candidate uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. No public install route is claimed.
+The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The candidate uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [staged archive instructions](installation.md#pi-terminal) use the same local-directory route; they do not establish public acquisition.
 
 ### Install the candidate from a local checkout
 
-Use the reviewed checkout at an exact commit, Pi 1.7.0 and an isolated pre-existing test profile. Run from the checkout root:
+Use the reviewed checkout at an exact commit and Pi 1.7.0. From the checkout root, set up a private profile and run outside the checkout:
 
 ```sh
-package="$(git rev-parse --show-toplevel)/adapters/pi"
-pi install "$package"
+package_dir="$(git rev-parse --show-toplevel)/adapters/pi"
+scratch=$(mktemp -d)
+agent_dir="$scratch/agent"
+mkdir "$agent_dir" "$scratch/home" "$scratch/project"
+(cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \
+  pi install --agent-dir "$agent_dir" "$package_dir") &&
+(cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" \
+  pi --offline --agent-dir "$agent_dir")
 ```
 
 In the terminal, `/elivibe-status` shows the invocation without credentials or a model call. Use `/skill:elivibe [question]` to ask for teaching through Pi's ordinary model route. The brackets describe optional prompt text, not literal brackets to type.
@@ -61,12 +67,13 @@ In the terminal, `/elivibe-status` shows the invocation without credentials or a
 The local source is linked, not copied. Keep the checkout in place while installed and restart or use `/reload` after updating its bytes. Do not mix the packaged and standalone copies in one profile. To unregister the local package without deleting the checkout:
 
 ```sh
-pi remove "$package"
+(cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \
+  pi remove --agent-dir "$agent_dir" "$package_dir")
 ```
 
-Restart Pi after removal. Do not pass the repository root or the published OMP npm package to Pi. Git and npm installs are separate routes and are not qualified here.
+Restart Pi with the same profile to check removal. In pinned Pi 1.7.0, startup consumes `--agent-dir` before dispatching package commands. The package parser does not accept `--offline`, so install and remove use `PI_OFFLINE=1` instead. Neither the personal profile nor the checkout is the target of install, run, or remove. Do not pass the repository root or the published OMP npm package to Pi. Git and npm installs are separate routes and are not qualified here.
 
-The local candidate passed install, reload, restart, reinstall and removal in disposable profiles. Invoking status without credentials showed the hint and did not create a session or change the profile/configuration bytes. It was absent from the model-bound requests and the saved conversation during a scripted handoff and explicit teaching turn. The original report, expanded skill turn and scripted lesson persisted and resumed normally. Unrelated skill and extension resources remained active; install and removal changed only the package list. This does not qualify project-scoped trust prompts or other client surfaces for status rendering.
+The local candidate passed install, reload, restart, reinstall and removal in disposable profiles. On cold start Pi itself initialized profile files; invoking status showed the hint with no model request or new session. In the already initialized profile, status and reload left configuration and session bytes unchanged. Status was absent from the model-bound requests and the saved conversation during a scripted handoff and explicit teaching turn. The original report, expanded skill turn and scripted lesson persisted and resumed normally. Unrelated skill and extension resources remained active; install and removal changed only the package list. This does not qualify project-scoped trust prompts or other client surfaces for status rendering.
 
 Native RPC discovery counted exactly one `skill:elivibe` and one `elivibe-status`, both from the installed user-scoped package. A separate scripted ordinary turn made two loopback requests and executed Pi's real `write` tool; only the inert fixture was created, the native tool result persisted, and neither request contained eliVibe instructions.
 
@@ -87,7 +94,7 @@ The [paired protocol](context-efficiency.md#measure-a-native-pair) used native *
 | Boundary | 5 | 29,872 → 39,384 | 30,382 → 39,894 | 2,949 → 4,789 (+1,840) |
 | Lifecycle, including auxiliary requests | 10 | 57,153 → 73,799 | 58,137 → 74,783 | 5,896 → 9,116 (+3,220) |
 
-Reference count: `tiktoken` 0.12.0, `o200k_base`. For each captured HTTP body, take system then message content in wire order, join text blocks with one LF, encode the whole text, then sum across requests. This excludes tool schemas, roles, framing and non-text blocks. Wire bytes include the actual envelope. Neither measure is billed usage; input/cache/output usage at a real provider and server-side continuation are unknown.
+Three measures use the captured HTTP request body, excluding transport headers. **Wire bytes** count the complete serialized UTF-8 body, including framing and tool schemas. **Visible text bytes** sum the UTF-8 sizes of the decoded system and message text blocks, without inserting separators. **Reference input-text tokens** join those same blocks in order with one LF between blocks, encode the joined text for that request with `tiktoken` 0.12.0 (`o200k_base`), then sum across requests. The text measures exclude schemas, roles, framing and non-text blocks. Neither text counts nor wire bytes are billed usage; real-provider input/cache/output accounting and server-side continuation are unknown.
 
 - **Discovery:** zero marginal system bytes and zero requests. RPC listed one `skill:elivibe` registration in the standalone arm; the ordinary handoff request had no skill block.
 - **Instruction versus history:** the explanation added one 2,352-byte block (2,253 body + 99 wrapper). Pi stored it in the user turn, then replayed it three times (7,056 bytes total) without reactivating the skill. Each of those four requests was 2,378 wire bytes larger, or +9,512 over five turns. No extra inference request.
@@ -98,13 +105,15 @@ Reference count: `tiktoken` 0.12.0, `o200k_base`. For each captured HTTP body, t
 
 The same RPC fixtures compared the existing control and standalone captures with the exact installed local package, using the same two serializers and reference tokenizer. Totals cover three short conversations and the lifecycle probe per serializer. Each arm sent **25 requests per serializer**.
 
-| Arm | Chat Completions wire bytes | Anthropic Messages wire bytes | Visible text bytes, either | Reference input-text tokens, either |
+| Arm | Chat Completions wire bytes | Anthropic Messages wire bytes | Visible text bytes (no added separators), either | Reference input-text tokens (LF-joined), either |
 |---|---:|---:|---:|---:|
 | A — unmodified | 146,648 | 149,162 | 67,103 | 14,755 |
 | B — standalone | 191,830 | 194,344 | 111,829 | 23,495 |
 | C — installed | 192,438 | 194,952 | 112,437 | 23,685 |
 | C − B | +608 | +608 | +608 | +190 |
 | C − A | +45,790 | +45,790 | +45,334 | +8,930 |
+
+The independent recount of the same captured bodies found 132 LF join separators per arm and serializer. Counting those separators gives 67,235 / 111,961 / 112,569 joined-text bytes for A / B / C; the table uses the separator-free measure instead. The marginal byte counts are unchanged.
 
 Every installed request matched the corresponding standalone request after normalizing only Pi's skill path and references directory. In this fixture, those paths add 32 bytes and 10 reference tokens per occurrence (19 occurrences per serializer); they vary with installation location. There was no marginal system text, model discovery metadata, bookkeeping, extra skill copy, or request. Handoff, sibling and post-compaction had zero delta. Scripted answers were identical; the stored expanded block in the lifecycle probe was 2,384 bytes versus 2,352 standalone. Billing, opaque provider state and real-model output remain unmeasured.
 

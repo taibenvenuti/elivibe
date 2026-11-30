@@ -2,6 +2,12 @@
 
 eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. The [v3.0.0 release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) is GPL-3.0-only. See [installation](installation.md) for route and migration commands, [status](status.md) for exact identities, and the [host feature matrix](parity.md#current-feature-matrix) for capabilities and evidence limits.
 
+## Staged v3.1.0 addition: Pi terminal
+
+The [Pi 1.7.0 qualification](pi-terminal.md) is limited to Linux x64 and a user-scoped native local directory in an isolated profile. The package adds the explicit `/skill:elivibe` invocation and `/elivibe-status`, a local terminal hint. Scripted requests exercised the inline explanation path, follow-up, ordinary tools and resume. There is no automatic teaching, native source binding, saved eliVibe preferences or scoped tool veto. A live provider attempt returned HTTP 401 before the initial handoff; no live teaching or explanation was observed.
+
+The [staged archive route](installation.md#pi-terminal) verifies and extracts `elivibe-pi-3.1.0.tar.gz` before passing its directory to `pi install`. Do not infer publication, other platforms or client surfaces, or support for the tarball, repository root, registry install or Pi package-manager upgrade/rollback from this evidence. Existing published host pins and evidence remain below.
+
 ## Tested combinations at v3.0.0
 
 Public verification on Linux x64 used the signed `v3.0.0` tag at [`a987d9ac`](https://github.com/taibenvenuti/elivibe/tree/a987d9acd50be7fad82694dac473dfa2e1d565cc) and the pinned npm package. Acquisition and lifecycle checks used disposable profiles (Claude: local project scope). The inference checks used scripted loopback replies, not live models.

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Tai Benvenuti
 
+import gzip
 import hashlib
 import io
 import json
@@ -60,6 +61,10 @@ HOST_FILES = (
     f"{CLAUDE_ROOT}/hooks/controls.js",
     f"{CLAUDE_ROOT}/hooks/policy.js",
 )
+PI_ROOT = "adapters/pi"
+PI_PACKAGE = f"elivibe-pi-{VERSION}"
+PI_ASSET = f"{PI_PACKAGE}.tar.gz"
+PI_FILES = ("package.json", "index.ts", "LICENSE", "skills/elivibe/SKILL.md")
 PORTABLE_CODEX = "elivibe/agents/openai.yaml"
 PORTABLE_FILES = [
     "elivibe/SKILL.md",
@@ -160,6 +165,7 @@ def source(tmp_path):
         CLAUDE_PLUGIN,
         "skills/README.md",
         *HOST_FILES,
+        *(f"{PI_ROOT}/{name}" for name in PI_FILES),
     ):
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -177,6 +183,7 @@ def test_package_round_trip(source, tmp_path):
     (root / SKILL_LICENSE).write_bytes(b"unreviewed skill license edit")
     (root / CLAUDE_PLUGIN).unlink()
     (root / f"{CODEX_ROOT}/skills/extra.md").touch()
+    (root / PI_ROOT / "index.ts").write_bytes(b"unreviewed Pi extension edit")
     checked = tmp_path / "checked"
     checked.mkdir()
     command = [
@@ -207,8 +214,22 @@ def test_package_round_trip(source, tmp_path):
     native = f"elivibe-omp-{VERSION}.tar.gz"
     assert (checked / "SHA256SUMS").read_text().splitlines() == [
         f"{hashlib.sha256((checked / name).read_bytes()).hexdigest()}  {name}"
-        for name in (portable, native)
+        for name in (portable, native, PI_ASSET)
     ]
+    with tarfile.open(checked / PI_ASSET) as archive:
+        assert archive.getnames() == [f"{PI_PACKAGE}/{name}" for name in PI_FILES]
+        for name, member in zip(PI_FILES, archive.getmembers(), strict=True):
+            assert member.type == tarfile.REGTYPE
+            assert (member.mode, member.uid, member.gid, member.mtime) == (
+                0o644,
+                0,
+                0,
+                0,
+            )
+            assert (
+                archive.extractfile(member).read()
+                == (ROOT / PI_ROOT / name).read_bytes()
+            )
 
     install = tmp_path / "install"
     install.mkdir()
@@ -543,6 +564,29 @@ def test_rehearsal_rejects_mit_candidate_before_building(source, tmp_path):
     assert not list(output.iterdir())
 
 
+def test_published_rehearsal_preserves_v3_asset_inventory(tmp_path):
+    subprocess.run(
+        ["sh", "dev/rehearse-release.sh", "published", "v3.0.0", str(tmp_path)],
+        cwd=ROOT,
+        env=GIT_ENV,
+        capture_output=True,
+        check=True,
+    )
+    expected = {
+        "github/elivibe-3.0.0.zip": "7d164c4de21134cd40c67a54fad4f38d5915f153514e7b0c203528a32f123a5d",
+        "github/elivibe-omp-3.0.0.tar.gz": "dfdae7f0d257c09c56ea36ab7df27d661907a2a1ed81c1fc89dd8b369927c337",
+        "github/SHA256SUMS": "f069be9ca915b76930d7069355d8bd8ca9ae227f259e44b6c43171921c7ff37f",
+        "elivibe-3.0.0.tgz": "5f1c6f91d030ab32ad9ec027a7817a310da5e4d346fa79f0cf0b3df7c861bf35",
+    }
+    assert {
+        path.relative_to(tmp_path).as_posix(): hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        for path in tmp_path.rglob("*")
+        if path.is_file()
+    } == expected
+
+
 def test_optional_notice_bundled_outside_skill(source):
     root, _ = source
     (root / "NOTICE").write_bytes(b"synthetic notice")
@@ -622,6 +666,117 @@ def test_verify_rejects_altered_archive_even_with_matching_checksums(source, tmp
     lines[0] = f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}"
     sums.write_text("\n".join(lines) + "\n")
     with pytest.raises(ValueError, match="asset differs from the canonical build"):
+        package.verify(output, files)
+
+
+@pytest.mark.parametrize(
+    ("name", "replacement", "error"),
+    [
+        ("extra.txt", b"unexpected", "unexpected host plugin tree"),
+        ("index.ts", None, "unexpected host plugin tree"),
+        ("index.ts", b"", "empty Pi extension"),
+        ("LICENSE", b"stale copy", "adapters/pi/LICENSE differs from skills/LICENSE"),
+        (
+            "skills/elivibe/SKILL.md",
+            b"stale copy",
+            r"adapters/pi/skills/elivibe/SKILL.md differs from skills/elivibe/SKILL.md",
+        ),
+    ],
+)
+def test_pi_release_rejects_wrong_source_payload(source, name, replacement, error):
+    root, _ = source
+    path = root / PI_ROOT / name
+    if replacement is None:
+        path.unlink()
+    else:
+        path.write_bytes(replacement)
+    with pytest.raises(ValueError, match=error):
+        package.artifacts(root, VERSION, commit(root))
+
+
+@pytest.mark.parametrize("kind", ["executable", "symlink"])
+def test_pi_release_rejects_wrong_source_file_mode(source, kind):
+    root, _ = source
+    entry = root / PI_ROOT / "index.ts"
+    if kind == "executable":
+        entry.chmod(0o755)
+    else:
+        entry.unlink()
+        entry.symlink_to("../omp/index.ts")
+    with pytest.raises(ValueError, match="not a regular non-executable source file"):
+        package.artifacts(root, VERSION, commit(root))
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"version": "0.1.0"},
+        {"private": False},
+        {"scripts": {"postinstall": "echo unwanted"}},
+        {
+            "pi": {
+                "extensions": ["../index.ts"],
+                "skills": ["./skills/elivibe/SKILL.md"],
+            }
+        },
+        {"pi": {"extensions": ["./index.ts"], "skills": ["./skills"]}},
+    ],
+)
+def test_pi_release_rejects_wrong_manifest_conventions(source, overrides):
+    root, _ = source
+    path = root / PI_ROOT / "package.json"
+    path.write_text(json.dumps({**json.loads(path.read_bytes()), **overrides}))
+    with pytest.raises(ValueError, match="invalid Pi package manifest"):
+        package.artifacts(root, VERSION, commit(root))
+
+
+@pytest.mark.parametrize(
+    "change", ["bytes", "duplicate", "traversal", "symlink", "hardlink"]
+)
+def test_verify_rejects_malformed_pi_archive_even_with_matching_checksum(
+    source, tmp_path, change
+):
+    root, sha = source
+    output = tmp_path / "assets"
+    output.mkdir()
+    files = package.artifacts(root, VERSION, sha)
+    package.build(output, files)
+    path = output / PI_ASSET
+    with (
+        tarfile.open(fileobj=io.BytesIO(files[PI_ASSET])) as canonical,
+        path.open("wb") as stream,
+        gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as compressed,
+        tarfile.open(
+            fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT
+        ) as altered,
+    ):
+        for member in canonical:
+            data = canonical.extractfile(member).read()
+            if member.name.endswith("/index.ts"):
+                if change == "bytes":
+                    data = b"x" * len(data)
+                elif change == "duplicate":
+                    altered.addfile(member, io.BytesIO(data))
+                elif change == "traversal":
+                    member.name = f"{PI_PACKAGE}/../index.ts"
+                else:
+                    member.type = (
+                        tarfile.SYMTYPE if change == "symlink" else tarfile.LNKTYPE
+                    )
+                    member.linkname = f"{PI_PACKAGE}/package.json"
+                    member.size = 0
+                    data = b""
+            altered.addfile(member, io.BytesIO(data))
+    sums = output / "SHA256SUMS"
+    sums.write_bytes(
+        files["SHA256SUMS"].replace(
+            hashlib.sha256(files[PI_ASSET]).hexdigest().encode(),
+            hashlib.sha256(path.read_bytes()).hexdigest().encode(),
+        )
+    )
+    with pytest.raises(
+        ValueError, match=f"asset differs from the canonical build: {PI_ASSET}"
+    ):
         package.verify(output, files)
 
 

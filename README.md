@@ -12,20 +12,20 @@ eliVibe is an open-source learning companion for AI coding agents. It turns ever
 
 **eliVibe supplement:** “A checksum is a fingerprint of the bytes. Matching one is evidence that the copy matches the reference, not that the application can use those bytes. A restore test checks the missing link: can the application actually open and use the restored data?”
 
-This is an authored illustration, not model output, an observation from a real restore, or evidence of teaching effectiveness. See a [longer handoff and deeper questions](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/qa-examples.md#9-a-full-handoff-with-follow-up-questions).
+This is an authored illustration, not model output, an observation from a real restore, or evidence of teaching effectiveness. The staged v3.1.0 guide has a [longer handoff and deeper questions](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/qa-examples.md#9-a-full-handoff-with-follow-up-questions).
 
 ## Try it
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
 
-The current release is [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0). Use the pinned commands below. To restore v2.0.0, follow the [migration and rollback guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#migrate-from-v200).
+These are the staged instructions for **v3.1.0**. Use its pins and downloads only after the [release status](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/status.md) confirms the relevant channel is public. Until then, [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) is the published release; use its [installation guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md).
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 
 ### Codex
 
 ```sh
-codex plugin marketplace add taibenvenuti/elivibe@v3.0.0 &&
+codex plugin marketplace add taibenvenuti/elivibe@v3.1.0 &&
   codex plugin add elivibe@elivibe
 ```
 
@@ -34,7 +34,7 @@ In a new Codex session, finish a task. Type `$`, choose **explain** from eliVibe
 ### Claude Code
 
 ```sh
-claude plugin marketplace add 'taibenvenuti/elivibe#v3.0.0' --scope local &&
+claude plugin marketplace add 'taibenvenuti/elivibe#v3.1.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
@@ -43,16 +43,20 @@ Run this from the project where you want eliVibe; `local` keeps the registration
 ### Oh My Pi (OMP)
 
 ```sh
-omp plugin install elivibe@3.0.0
+omp plugin install elivibe@3.1.0
 ```
 
-In a new OMP session, finish a task and enter `/elivibe` on its own. Prefer GitHub or an offline archive? [Choose one installation source](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#omp-installation-sources). If you already have a copy, [check its source](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#check-the-installation) before switching.
+In a new OMP session, finish a task and enter `/elivibe` on its own. Prefer GitHub or an offline archive? [Choose one installation source](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#omp-installation-sources). If you already have a copy, [check its source](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#check-the-installation) before switching.
 
-For any host, add a focused follow-up in the same conversation. For the example above, ask “What would opening the restored archive actually prove?” Adapt the question to your report's evidence, then continue coding without invoking eliVibe again. No report handy? [Try a copyable fictional handoff](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#try-your-first-explanation).
+### Pi terminal
+
+On Pi **1.7.0** (Linux x64 tested), [verify and extract the v3.1.0 Pi archive, then install its directory into a separate Pi profile](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal). Do not install the tarball, repository root or OMP npm package into Pi. In that profile, `/elivibe-status` is local help with no model request. Use `/skill:elivibe [question]` for an ordinary model turn. There is no automatic teaching, native source binding or tool veto on this route. Scripted checks establish routing and lifecycle, not live model behavior.
+
+For any host, add a focused follow-up in the same conversation. For the example above, ask “What would opening the restored archive actually prove?” Adapt the question to your report's evidence, then continue coding without invoking eliVibe again. No report handy? [Try a copyable fictional handoff](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#try-your-first-explanation).
 
 ## Moving from v2.0.0
 
-Replace `$elivibe:elivibe` and `/elivibe:elivibe` in saved prompts and shortcuts with `$elivibe:explain` and `/elivibe:explain`, respectively. The old packaged names are not aliases; OMP and standalone skill names stay the same. [Follow the migration and rollback guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#migrate-from-v200) to switch pins without leaving duplicate installations.
+Replace `$elivibe:elivibe` and `/elivibe:elivibe` in saved prompts and shortcuts with `$elivibe:explain` and `/elivibe:explain`, respectively. The old packaged names are not aliases; OMP and standalone skill names stay the same. [Follow the migration and rollback guide](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#migrate-from-v200) to switch pins without leaving duplicate installations.
 
 ## Why it exists
 
@@ -66,20 +70,20 @@ That can be useful whether you build with AI and don't program professionally, a
 - Code review and verification or audit tools examine work and gather evidence. eliVibe explains what the reported evidence does and doesn't establish. The original report remains the source account; the explanation is not independent verification or approval.
 - Courses and tutorials teach a topic in a separate sequence. eliVibe starts with the change you just made and leaves room for focused follow-up questions.
 
-eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. OMP and admitted Claude Code can deepen a source-bound explanation and veto covered tool calls on explicit turns. After eligible automatic teaching turns, `more` can deepen the whole answer, not a separately identified lesson. Claude Code starts a new fork without inherited source bindings or settings. Codex and standalone skills offer prompt guidance, not native enforcement.
+eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. OMP and admitted Claude Code can deepen a source-bound explanation and veto covered tool calls on explicit turns. After eligible automatic teaching turns, `more` can deepen the whole answer, not a separately identified lesson. Claude Code starts a new fork without inherited source bindings or settings. Codex, Pi teaching and standalone skills offer prompt guidance, not native enforcement.
 
-Teaching stays in the host conversation. Explicit requests are ordinary turns; native Light and Full modes add guidance to eligible ordinary turns, not a hidden model request. Explanations can add generation and replay context, and a missing handoff may need to be supplied again. Share only material suitable for your host and model setup. See the [capability matrix](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/parity.md#current-feature-matrix) and [context and privacy notes](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md#does-elivibe-use-more-context).
+Teaching stays in the host conversation. Explicit requests are ordinary turns; native Light and Full modes add guidance to eligible ordinary turns, not a hidden model request. Explanations can add generation and replay context, and a missing handoff may need to be supplied again. Share only material suitable for your host and model setup. See the [capability matrix](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/parity.md#current-feature-matrix) and [context and privacy notes](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/privacy.md#does-elivibe-use-more-context).
 
 ## Research-informed
 
-The design draws on research about cognitive load, explanation, mental models, and appropriate reliance on automation. These findings inform what eliVibe asks an agent to explain; they do not establish that eliVibe improves learning or oversight. The [research and methodology notes](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/research.md) separate the findings from the product's hypotheses and checks.
+The design draws on research about cognitive load, explanation, mental models, and appropriate reliance on automation. These findings inform what eliVibe asks an agent to explain; they do not establish that eliVibe improves learning or oversight. The [research and methodology notes](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/research.md) separate the findings from the product's hypotheses and checks.
 
 ## Learn more
 
-- [Commands and modes](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/commands.md)
-- [Installation, standalone skill, and removal](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md)
-- [Compatibility and tested surfaces](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/compatibility.md) and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md)
-- [Constructed teaching examples](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/qa-examples.md)
+- [Commands and modes](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/commands.md)
+- [Installation, standalone skill, and removal](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md)
+- [Compatibility and tested surfaces](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/compatibility.md) and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/privacy.md)
+- [Constructed teaching examples](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/qa-examples.md)
 
 ## License
 
@@ -91,4 +95,4 @@ Personal, educational, internal, and commercial use are permitted. Internal use 
 
 ## Feedback and contributions
 
-[Reader feedback](https://github.com/taibenvenuti/elivibe/issues/new?template=feedback.yml), issues, and discussion are welcome. The [contribution guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/CONTRIBUTING.md) covers licensing, synthetic examples and focused checks. To add a host, [start with the portable skill](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/integration-authoring.md), then demonstrate any additional native capability on the specific surface. For development, follow the guidance in the source checkout you intend to modify.
+[Reader feedback](https://github.com/taibenvenuti/elivibe/issues/new?template=feedback.yml), issues, and discussion are welcome. The [contribution guide](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/CONTRIBUTING.md) covers licensing, synthetic examples and focused checks. To add a host, [start with the portable skill](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/integration-authoring.md), then demonstrate any additional native capability on the specific surface. For development, follow the guidance in the source checkout you intend to modify.

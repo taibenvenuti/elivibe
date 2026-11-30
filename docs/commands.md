@@ -2,15 +2,16 @@
 
 Use the row for the installed route. The [capability matrix](parity.md#current-feature-matrix) distinguishes native behavior from instructions to the model.
 
-| Published v3.0.0 route | Explain |
+| Route | Explain |
 |---|---|
 | OMP plugin | `/elivibe` or `/elivibe <question>`; settings and `more` below. |
 | OMP skill | `/skill:elivibe`, when host skill commands are enabled; no plugin controls or veto through this entry point. |
 | Codex CLI marketplace | `$elivibe:explain [question]`; `$elivibe:more [focus]` deepens a prior explanation. |
 | Claude Code CLI marketplace | `/elivibe:explain [question]` and `/elivibe:more`; local `/elivibe` controls and native source binding require Mod admission. |
 | Codex CLI / Claude Code CLI standalone skill | `$elivibe [question]` / `/elivibe [question]`. |
+| Pi terminal (staged v3.1.0) | `/skill:elivibe [question]`; `/elivibe-status` shows local help without a model call. |
 
-For the standalone skill or OMP skill entry point, name the handoff or paste the relevant non-sensitive excerpt if it is unclear. Ask deeper questions in ordinary chat; these entry points have no dedicated `more`, persistent settings or eliVibe-enforced tool veto.
+For the standalone skill, OMP skill entry point or Pi skill, name the handoff or paste the relevant non-sensitive excerpt if it is unclear. Ask deeper questions in ordinary chat; these entry points have no dedicated `more`, persistent settings or eliVibe-enforced tool veto.
 
 ## OMP commands
 

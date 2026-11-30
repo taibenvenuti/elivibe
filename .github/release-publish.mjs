@@ -113,7 +113,7 @@ async function main([mode, ...extra]) {
         ...releasePolicy.plugins,
         [fileURLToPath(import.meta.url), { assetsDir, approvedSha: sha, approvedVersion: version }],
         ["@semantic-release/github", {
-          assets: ["elivibe-" + version + ".zip", "elivibe-omp-" + version + ".tar.gz", "SHA256SUMS"]
+          assets: [`elivibe-${version}.zip`, `elivibe-omp-${version}.tar.gz`, `elivibe-pi-${version}.tar.gz`, "SHA256SUMS"]
             .map((filename) => join(assetsDir, filename)),
           successComment: false,
           failComment: false,
