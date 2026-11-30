@@ -1,8 +1,8 @@
 # Changelog
 
-## v3.0.0 — prepared for release
+## [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) — 2026-11-30
 
-These notes describe the v3.0.0 candidate, not publication. [v2.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) remains the published release pending separate publication of each v3.0.0 distribution.
+Published the GitHub release and archives, the repository marketplaces for Codex and Claude Code at the signed tag, and the [OMP package `elivibe@3.0.0` on npm](https://www.npmjs.com/package/elivibe/v/3.0.0). v3.0.0 is the current release; v2.0.0 remains available for rollback.
 
 - **Breaking for packaged Codex and Claude Code users:** use `$elivibe:explain` or `/elivibe:explain` instead of the qualified `elivibe:elivibe` action. `more` requests a deeper explanation. Standalone skill and OMP commands keep their names; install one route per host.
 - Claude Code adds local controls, source binding, optional in-turn teaching, and a veto on covered tool calls during explicit turns when the host admits its native mod. Same-session resume restores preferences; a new fork does not inherit preferences or a bound explanation source. Without admission, only the host-exposed explicit skills remain. Codex stays prompt-only: `more` cannot certify source identity or prevent tools.

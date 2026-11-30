@@ -2,6 +2,8 @@
 
 Only the [compatibility matrix](compatibility.md) describes eliVibe support. This is a research and contribution queue, not an installation guide or a list of certifications. Upstream versions, adoption signals, source dates, distribution and trust boundaries are in the linked investigations. A release number establishes availability, not that eliVibe works. Marketplace installs, repository stars and downloads count different things; none counts active eliVibe readers.
 
+v3.0.0 shipped the verified OMP, Codex CLI and Claude Code routes in [release status](status.md#v300-release-identity). Pi, then OpenCode, are the first proposed post-v3.0.0 investigations, not released integrations or a commitment to a particular version. Review each implementation slice separately. OMP is the reference for context experiments; that research role does not change its published support. The remaining candidates are deferred.
+
 | Order | Candidate and first useful contribution | Why spend verification effort here? |
 |---|---|---|
 | 1 | **Pi**, terminal package: explicit invocation and one deterministic local control | Closest concrete comparison with OMP. Reuse pure policy and fixtures; verify package discovery, native event signatures and session semantics on Pi rather than importing the OMP adapter unchanged. |

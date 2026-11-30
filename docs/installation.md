@@ -2,7 +2,7 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-These instructions target v3.0.0. Use the Git pins only once the tag is public, the downloads only once their release assets are public, and `elivibe@3.0.0` only once it is on npm. Until a route is public, use its [published v2.0.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md). A repository CLI marketplace, a tagged GitHub release and publication to npm are separate; none is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories). Check the [release status](status.md) and [tested host surfaces](compatibility.md).
+The current release is v3.0.0, available by Git tag, GitHub release download, and as `elivibe@3.0.0` on npm. Use the pinned routes below; v2.0.0 is available for [rollback](#migrate-from-v200). The repository CLI marketplaces, GitHub release, and npm package are separate distribution routes; none is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories). See the [release status](status.md) and [tested host surfaces](compatibility.md).
 
 ## Codex
 
@@ -24,9 +24,9 @@ claude plugin marketplace add 'taibenvenuti/elivibe#v3.0.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
-The `local` scope applies to this project on your machine (`.claude/settings.local.json`), not your shared project settings or other projects. Open a fresh session in the same project and look for `/elivibe:explain` and `/elivibe:more`. Try `/elivibe status` separately: skill discovery does not establish that the host admitted the native mod.
+The `local` scope applies to this project on your machine (`.claude/settings.local.json`), not your shared project settings or other projects. Open a fresh session in the same project and look for `/elivibe:explain` and `/elivibe:more`. Native features are available when Claude Code's normal security policies permit them. Otherwise, use the explicit eliVibe skills Claude Code exposes. `/elivibe status` checks the native controls separately from skill discovery.
 
-When admitted, `/elivibe help`, `/elivibe settings`, `/elivibe mode <off|manual|light|full>` and `/elivibe depth <auto|brief|detailed>` are local terminal controls. Bare `/elivibe:explain` or `/elivibe:explain --handoff <focus>` can bind a retained handoff. An ordinary question or `/elivibe:explain source: <excerpt>` does not establish a handoff identity for a later `more`. The mod can veto covered tool calls on explicit turns; a fork does not inherit source bindings or preferences. If the mod is not admitted, only the host-exposed explicit skills remain. Do not bypass normal workspace, plugin, hook or managed policy.
+With native features available, `/elivibe help`, `/elivibe settings`, `/elivibe mode <off|manual|light|full>` and `/elivibe depth <auto|brief|detailed>` are local terminal controls. Bare `/elivibe:explain` or `/elivibe:explain --handoff <focus>` can bind a retained handoff. An ordinary question or `/elivibe:explain source: <excerpt>` does not establish a handoff identity for a later `more`. The native integration can veto covered tool calls on explicit turns; a fork does not inherit source bindings or preferences.
 
 ## Oh My Pi (OMP)
 
@@ -92,14 +92,14 @@ Return a short technical handoff for a fictional API that stages an inventory ba
 |---|---|
 | Codex plugin | Select **explain** from eliVibe in the `$` picker, then send `$elivibe:explain Why does the transaction matter?` |
 | Codex standalone | `$elivibe Why does the transaction matter?` |
-| Claude Code plugin | With the mod admitted, use `/elivibe:explain --handoff Why does the transaction matter?`; otherwise use `/elivibe:explain Why does the transaction matter?` if the host exposes the skill. |
+| Claude Code plugin | If native features are available, use `/elivibe:explain --handoff Why does the transaction matter?`; otherwise use `/elivibe:explain Why does the transaction matter?` if Claude Code exposes the skill. |
 | Claude Code standalone | `/elivibe Why does the transaction matter?` |
 | OMP plugin | `/elivibe Why does the transaction matter?` (or `/elivibe` for the whole handoff) |
 | OMP standalone | `/skill:elivibe Why does the transaction matter?` (requires OMP skill commands enabled) |
 
 The explanation should be distinct from the unchanged handoff, not another verification. To go deeper, ask an ordinary follow-up: “If two batches are activated at once, what can't we conclude from this report?” Then continue working normally, for example: “Write one acceptance criterion for concurrent activation. Return only the criterion.”
 
-To deepen an explanation, use the host's `more` action when the previous explanation and original handoff are available. Codex uses conversational guidance; OMP and admitted Claude Code use native source selection. After an eligible Light/Full turn, the native action can discuss the whole answer, not a separate lesson. If the source is missing, use an ordinary focused follow-up with the relevant facts rather than expecting `more` to recover the old handoff. See the [command reference](commands.md).
+To deepen an explanation, use the host's `more` action when the previous explanation and original handoff are available. Codex uses conversational guidance; OMP and Claude Code with native features available use native source selection. After an eligible Light/Full turn, the native action can discuss the whole answer, not a separate lesson. If the source is missing, use an ordinary focused follow-up with the relevant facts rather than expecting `more` to recover the old handoff. See the [command reference](commands.md).
 
 Teaching stays inline. Explicit explanations add ordinary host turns and can increase generation and replay context. Native Light and Full modes add guidance to eligible ordinary turns, not a hidden model request. Use only material you can share through your active host and model setup; see [what reaches the model](privacy.md).
 
@@ -150,7 +150,7 @@ The old packaged `$elivibe:elivibe` and `/elivibe:elivibe` actions are not alias
 
 Close the active session and record the installed version, exact source and scope. Switch one installation at a time; a marketplace refresh alone doesn't change a pinned ref. Keep unrelated plugins and caches intact.
 
-| Route | Switch to v3.0.0 when available | Restore v2.0.0 |
+| Route | Switch to v3.0.0 | Roll back to v2.0.0 |
 |---|---|---|
 | Codex CLI | [Remove the old plugin and marketplace registration](#codex-plugin), then [install v3.0.0](#codex). | Remove the v3.0.0 plugin and marketplace registration. In the same profile, use the [v2.0.0 install commands](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#codex) and check `$elivibe:elivibe` in the fresh `$` picker. |
 | Claude Code CLI | [Remove the old plugin and marketplace registration](#claude-code-plugin) in their original scope, then [install v3.0.0](#claude-code). | Remove the v3.0.0 plugin and marketplace registration in the same scope. Use the [v2.0.0 install commands](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#claude-code) and check `/elivibe:elivibe` in a fresh session. |
@@ -177,7 +177,7 @@ checksum=$(awk '$2 == "elivibe-3.0.0.zip" { line = $0; count++ } END { if (count
 
 Stop if the manifest entry is missing, duplicated or doesn't verify. Use only the extracted `elivibe/` folder as the skill source. Leave the ZIP's root `README.md` and `LICENSE` in staging; keep the nested `elivibe/LICENSE` and copyright notice with the copied skill.
 
-**If the release ZIP isn't available:** use the pinned plugin path for your host once published, or, if the tag is public, download the [v3.0.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.0.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; if you require a checksum-verified bundle, wait for the release ZIP and its manifest. Neither source needs a clone or build.
+**If you cannot download the release ZIP:** you can download the [v3.0.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.0.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; for a checksum-verified bundle, use the release ZIP and its manifest. Neither source needs a clone or build.
 
 For the older OMP-only release, follow the [v1.0.0 standalone skill instructions](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md#standalone-skill). **Do not install that ZIP in Codex:** it lacks `agents/openai.yaml`, the file that keeps Codex invocation explicit-only.
 

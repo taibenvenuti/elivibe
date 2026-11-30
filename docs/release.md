@@ -1,6 +1,6 @@
 # Reviewing and releasing eliVibe
 
-[v2.0.0 on GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) and [`elivibe@2.0.0` on npm](https://registry.npmjs.org/elivibe/2.0.0) are the stable release, published on 2026-11-28. Current source and releases from v2.0.0 are GPL-3.0-only. Historical releases [v1.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0), [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0) and [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0) each shipped two archives and `SHA256SUMS` under MIT. Keep their terms, tags, bytes and evidence unchanged; project policy forbids replacing tags or assets. This is not a claim that GitHub's immutable-release feature is enabled. Source on `main`, a tagged GitHub release, and npm publication are separate; none is vendor-directory acceptance. eliVibe has no vendor-directory listing. [Status](status.md) records the evidence for each route.
+[v3.0.0 on GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) and [`elivibe@3.0.0` on npm](https://registry.npmjs.org/elivibe/3.0.0) are the stable release, published on 2026-11-30. The [release record](status.md#v300-release-identity) identifies the signed tag, exact source and verified distribution bytes. Current source and releases from v2.0.0 are GPL-3.0-only. Historical releases [v1.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.1.0), [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0) and [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0) each shipped two archives and `SHA256SUMS` under MIT. Keep all release terms, tags, bytes and evidence unchanged; project policy forbids replacing tags or assets. This is not a claim that GitHub's immutable-release feature is enabled. Source on `main`, a tagged GitHub release, and npm publication are separate; none is vendor-directory acceptance. eliVibe has no vendor-directory listing.
 
 ## Version and contents
 
@@ -10,13 +10,13 @@ The host-managed **v1.0.0 release** broke the v0.1.0 contract: it replaced repor
 
 **v2.0.0** changes the license for newly distributed eliVibe copies to GPL-3.0-only, not the terms of older copies. No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter). For a license change, record it in the approved squash message and release notes, including how to roll back to the previous release (v1.1.0 for v2.0.0). A manifest version or fixture result alone is not a release-policy decision or publication approval.
 
-**PR #13 (unreleased):** retain the reviewed squash subject `feat(hosts)!: add native Claude controls and rename packaged actions` and an explicit `BREAKING CHANGE:` footer naming the `elivibe:elivibe` → `elivibe:explain` migration on both packaged hosts. Standalone and OMP commands are unchanged. Individual feature branches are not the protected squash history: evaluate the pinned policy on the final SHA and again on the actual main commit after an authorized merge. A version prediction does not authorize version preparation, building against a different manifest, or publication.
+**v3.0.0 ([PR #13](https://github.com/taibenvenuti/elivibe/pull/13)):** the [protected squash](https://github.com/taibenvenuti/elivibe/commit/a987d9acd50be7fad82694dac473dfa2e1d565cc) used `feat(hosts)!: add native Claude controls and rename packaged actions` and an explicit `BREAKING CHANGE:` footer naming the `elivibe:elivibe` → `elivibe:explain` migration on both packaged hosts. Standalone and OMP commands were unchanged. Individual feature branches are not the protected squash history: evaluate the pinned policy on the final SHA and again on the actual main commit after an authorized merge. A version prediction does not authorize version preparation, building against a different manifest, or publication.
 
-For the 3.0.0 candidate, the owner approved this migration and local qualification after independent disposition **A — approve for version preparation** on [`4a322885`](https://github.com/taibenvenuti/elivibe/commit/4a322885e45913629b52b991ee8c61d35a2c1bd3). CTRL-1 is closed. The signed topic and simulated protected squash both selected 3.0.0 against base `21556e1c244216ea5ad00e397947629f194e8de8`. Before any publication, recheck the actual protected main SHA, squash subject and footer, signature, CI, policy result, reviewed tree and Corresponding Source. Rebuild and compare every artifact from that actual commit; branch digests and smoke results are candidate evidence, not approved publication bytes. Merge, tag, npm, GitHub release and marketplace publication remain separate gates.
+During v3.0.0 preparation, the owner approved this migration and local qualification after independent disposition **A — approve for version preparation** on [`4a322885`](https://github.com/taibenvenuti/elivibe/commit/4a322885e45913629b52b991ee8c61d35a2c1bd3), which closed CTRL-1. The signed topic and simulated protected squash both selected 3.0.0 against base `21556e1c244216ea5ad00e397947629f194e8de8`. Before any future publication, recheck the actual protected main SHA, squash subject and footer, signature, CI, policy result, reviewed tree and Corresponding Source. Rebuild and compare every artifact from that actual commit; branch digests and smoke results are candidate evidence, not approved publication bytes. Merge, tag, npm, GitHub release and marketplace publication remain separate gates.
 
 ### Finalize consumer links during approved version preparation
 
-The development READMEs deliberately do not name a future release tag or advertise the exact development build as a public package. Only in the separately approved version-preparation change, replace the development guidance in `README.md`, `skills/README.md` and the two host README files with the approved version's commands and installation, compatibility and privacy links. Update the host manifest documentation/privacy URLs and `docs/installation.md` in the same change. Keep clearly labeled historical references at their original tags or commits. For release-specific links use the intended signed tag, not `main`, a development branch or a guessed future commit SHA.
+Candidate development READMEs should not name a future release tag or advertise an exact development build as a public package. Only in the separately approved version-preparation change, replace development guidance in `README.md`, `skills/README.md` and the two host README files with the approved version's commands and installation, compatibility and privacy links. Update the host manifest documentation/privacy URLs and `docs/installation.md` in the same change. Keep clearly labeled historical references at their original tags or commits. For release-specific links use the intended signed tag, not `main`, a development branch or a guessed future commit SHA.
 
 Before tagging, resolve every intended new tag link against the exact reviewed commit **locally**: check the target path in that commit and the fragment against the Markdown heading there. Check old tag/SHA links against their own revisions. Rehearse the final text and link checks on temporary fixture packages during development; do not materialize a guessed final version or add tags to the product checkout. Fixtures do not approve consumer links or establish public acquisition. A missing target, missing fragment, wrong version, retained development-only install guidance or checkout-relative link to an unshipped file stops release.
 
@@ -95,20 +95,20 @@ The [read-only rehearsal workflow](../.github/workflows/release-rehearsal.yml) f
 
 For **candidate** mode, select the reviewed branch and enter its full `candidate_sha`, with `published_tag` blank. The workflow requires the selected checkout to match that SHA. The helper uses the candidate's own builder and manifest and rejects any existing `v<version>` tag. If a docs-only checkout still carries an already tagged version, use published mode for reproduction; do not substitute `HEAD` for the tag's commit or call the rebuilt tag a candidate.
 
-To reproduce **published v2.0.0** locally, run from the repository root of a full clone with all release tags and the [pinned tools](development.md). The helper requires an existing empty output directory and uses the tagged revision's committed manifest and `npm@11.19.0`; there is no need to switch the checkout or install `node_modules` to run it. The hosted policy checks use the committed lock separately.
+To reproduce **published v3.0.0** locally, run from the repository root of a full clone with all release tags and the [pinned tools](development.md). The helper requires an existing empty output directory and uses the tagged revision's committed manifest and `npm@11.19.0`; there is no need to switch the checkout or install `node_modules` to run it. The hosted policy checks use the committed lock separately.
 
 ```bash
 replay=$(mktemp -d)
-sh dev/rehearse-release.sh published v2.0.0 "$replay"
+sh dev/rehearse-release.sh published v3.0.0 "$replay"
 ```
 
-Expect `published: v2.0.0 from a4a03c1aef44558dd27087fc31b5b61f0513870d`. Compare the three files in `$replay/github` and `$replay/elivibe-2.0.0.tgz` with the v2.0.0 digests in [status](status.md). The published-mode replay reproduced all three GitHub assets and the npm tarball byte for byte; rebuilding the tarball is not the same as downloading it from npm. Replay older tags the same way, using their own recorded digests.
+Expect `published: v3.0.0 from a987d9acd50be7fad82694dac473dfa2e1d565cc`. Compare the three files in `$replay/github` and `$replay/elivibe-3.0.0.tgz` with the [v3.0.0 digests](status.md#v300-release-identity). A rebuild is not a download from the registry. Replay older tags the same way using their own recorded digests; the historical v2.0.0 published-mode replay reproduced all three GitHub assets and the npm tarball byte for byte from `a4a03c1aef44558dd27087fc31b5b61f0513870d`.
 
 For a pre-tag GPL build, follow [Version and contents](#version-and-contents) with the approved version and SHA and a new empty output directory. The helper takes `candidate SHA EMPTY_OUTPUT_DIR` and refuses an existing `v<version>` tag even if the SHA differs from the tag's commit. Keep pre-tag digests separate from published records.
 
 ### Smoke the intended distribution
 
-For a pre-tag build, follow the reviewed checkout's [native OMP smoke](development.md#native-omp-smoke) with its pinned binary and the three exact packages plus a source archive of the same SHA, not the npm `latest` release. The packaging smoke pin is separate from the OMP candidate capability evidence in the [host feature matrix](parity.md#current-feature-matrix).
+For a pre-tag build, follow the reviewed checkout's [native OMP smoke](development.md#native-omp-smoke) with its pinned binary and the three exact packages plus a source archive of the same SHA, not the npm `latest` release. The packaging smoke pin is separate from the OMP capability evidence in the [host feature matrix](parity.md#current-feature-matrix) and the public acquisition evidence in [status](status.md).
 
 For published **1.0.0**, use that tag's own smoke driver and the **public** `elivibe-1.0.0.zip`, `elivibe-omp-1.0.0.tar.gz`, `SHA256SUMS` and `elivibe-1.0.0.tgz`. First compare each download to the corresponding published-mode rebuild (or the recorded SHA-256), then verify the archive manifest. The current smoke driver expects newer archive contents; it is not a substitute for the tagged driver.
 
@@ -136,7 +136,7 @@ The OMP packaging smoke uses controlled loopback inference and a disposable regi
 
 ### Directory preparation — local only
 
-OpenAI's [submission workflow](https://developers.openai.com/plugins/deploy/submission) has a skills-only ZIP path. The following recipe reproduces the **published v1.1.0 or v2.0.0** layout from the corresponding reviewed tag using Git supporting `archive --mtime`. The inspection ZIP is **not upload-approved**, not the standalone GitHub release ZIP, not a fourth GitHub asset and not the npm tarball. Future directory preparation requires a review of the current host root and submission contract; do not use this recipe for the parity branch.
+OpenAI's [submission workflow](https://developers.openai.com/plugins/deploy/submission) has a skills-only ZIP path. This historical recipe reproduces the **published v1.1.0 or v2.0.0** layout from the corresponding reviewed tag using Git supporting `archive --mtime`. The inspection ZIP is **not upload-approved**, not the standalone GitHub release ZIP, not a fourth GitHub asset and not the npm tarball. Do not use it for v3.0.0 or future releases; any new directory preparation requires a review of the relevant host root and submission contract.
 
 Set `version` and `sha` to the approved version and full release commit. For an existing tag, the recipe requires its peeled commit. The directory ZIP includes `icon.svg` and the skill's nested `LICENSE` when present in that revision, so the historical v1.1.0 member list remains unchanged.
 
@@ -177,7 +177,7 @@ PY
 sha256sum "$prep"
 ```
 
-For the v2.0.0 [Claude Code submission portal](https://code.claude.com/docs/en/plugins/publish) preparation, the plugin path is `skills` **at the v2.0.0 tag**, not the repository root or either ZIP. Do not apply the historical directory recipe to the [parity development packages](parity.md). Require separate owner approval and review the destination's submission, hosting and redistribution terms, including GPLv3 rights, notices and access to Corresponding Source. Neither vendor acceptance of GPL-3.0-only uploads nor compatibility with those terms has been established. If the destination cannot meet those obligations, do not submit. Local CLI validation or ZIP construction is not directory approval, listing or publication.
+For the historical v2.0.0 [Claude Code submission portal](https://code.claude.com/docs/en/plugins/publish) preparation, the plugin path was `skills` **at the v2.0.0 tag**, not the repository root or either ZIP. Do not apply that recipe to the [v3.0.0 packages](parity.md#current-feature-matrix). Require separate owner approval and review the destination's submission, hosting and redistribution terms, including GPLv3 rights, notices and access to Corresponding Source. Neither vendor acceptance of GPL-3.0-only uploads nor compatibility with those terms has been established. If the destination cannot meet those obligations, do not submit. Local CLI validation or ZIP construction is not directory approval, listing or publication.
 
 #### Plugin icon
 
@@ -363,7 +363,7 @@ else
 fi
 ```
 
-Separately inspect the registry anonymously. Set `npm_latest_before` to the previous release's npm version from the approved rollout baseline, not from this lookup (`1.1.0` before v2.0.0 and `1.0.0` before v1.1.0). A 404 at the **version endpoint** is required before the first publish attempt; the existing package and `latest` are expected to resolve.
+Separately inspect the registry anonymously. Set `npm_latest_before` to the previous release's npm version from the approved rollout baseline, not from this lookup (`2.0.0` before v3.0.0, `1.1.0` before v2.0.0 and `1.0.0` before v1.1.0). A 404 at the **version endpoint** is required before the first publish attempt; the existing package and `latest` are expected to resolve.
 
 ```bash
 registry=https://registry.npmjs.org
@@ -483,4 +483,6 @@ Record any blocked first-use step rather than claiming success from the byte com
 - Before any vendor-directory submission, obtain separate approval and review the then-current [directory terms and source obligations](#directory-preparation--local-only). No submission or listing is implied by CLI marketplace installation.
 
 v2.0.0 followed this sequence on 2026-11-28. See [status](status.md) for the observed results.
+
+v3.0.0 is also complete on GitHub and npm. See the [v3.0.0 release record](status.md#v300-release-identity) for public verification and consumer checks. That closure does not authorize another release or a vendor-directory submission.
 

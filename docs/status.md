@@ -1,18 +1,25 @@
 # Release status and evidence
 
-**eliVibe v2.0.0 was published on 2026-11-28 on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v2.0.0) and [npm](https://www.npmjs.com/package/elivibe/v/2.0.0) under GPL-3.0-only.** The v0.1.0–v1.1.0 releases remain MIT-licensed. Start with the [installation guide](installation.md). Post-release documentation on `main` does not change the tagged files, GitHub release assets or npm tarball.
+**eliVibe v3.0.0 is published and publicly verified** on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) and [npm](https://www.npmjs.com/package/elivibe/v/3.0.0), under GPL-3.0-only. Start with [installation and migration](installation.md) and the [published compatibility matrix](compatibility.md). The two packaged actions are now `elivibe:explain` and `elivibe:more`; standalone and OMP command names did not change.
 
-No intentional change to teaching instructions, invocation behavior or tool permissions. v2.0.0 adds two licensing lines (an SPDX `license` field and a copyright comment) to the skill's frontmatter; whether a host shows them to the model depends on the host and version. See [what reaches the model](privacy.md#licensing-frontmatter).
+## v3.0.0 release identity
 
-**Unreleased development uses [capability-based integration](../design/adr/0008-capability-based-integrations.md).** The [feature matrix](parity.md#current-feature-matrix) records what the candidate supports; [compatibility](compatibility.md) records released routes, and the [harness roadmap](harness-roadmap.md) lists research leads. Nothing here changes published v2.0.0 or the [contribution policy](../CONTRIBUTING.md#licensing-contributions).
+Signed annotated tag `v3.0.0`, object `c2a6918c1f8818c2d0a9ce969b91905de6dcec15`, peels to [protected main `a987d9ac`](https://github.com/taibenvenuti/elivibe/commit/a987d9acd50be7fad82694dac473dfa2e1d565cc), tree `017e270a68db6a422d8ab9c0b109f574ac62c9e5`. The [exact Corresponding Source](https://codeload.github.com/taibenvenuti/elivibe/tar.gz/a987d9acd50be7fad82694dac473dfa2e1d565cc) was accessible anonymously. Stable GitHub release `462998266` was published at `2026-11-30T06:39:47Z`; npm published at `2026-11-30T07:01:36.289Z`. At closure both `elivibe@3.0.0` and npm `latest` resolved to the approved GPL-3.0-only tarball.
 
-## Unreleased candidate and distribution boundaries
+| Public download | Bytes | Verified SHA-256 |
+|---|---:|---|
+| `elivibe-3.0.0.zip` | 82,725 | `7d164c4de21134cd40c67a54fad4f38d5915f153514e7b0c203528a32f123a5d` |
+| `elivibe-omp-3.0.0.tar.gz` | 25,276 | `dfdae7f0d257c09c56ea36ab7df27d661907a2a1ed81c1fc89dd8b369927c337` |
+| `SHA256SUMS` | 175 | `f069be9ca915b76930d7069355d8bd8ca9ae227f259e44b6c43171921c7ff37f` |
+| `elivibe-3.0.0.tgz` (npm) | 25,087 | `5f1c6f91d030ab32ad9ec027a7817a310da5e4d346fa79f0cf0b3df7c861bf35` |
 
-The [PR #13 development ledger](parity.md) records pinned native evidence for OMP 19.3.0, Codex CLI 0.172.0 and Claude Code 2.1.332. OMP retains its native integration. Codex has explicit prompt-only skills, not local controls or a veto. Claude's richer behavior requires native mod admission and does not include fork inheritance. The ledger distinguishes synthetic cases from scoped live observations. See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged invocation names.
+Registry integrity: `sha512-7xeDirYY2ENUAIdMyj5Rts5gLWt8t7EWcTwN37LxwoZoLltUSmmY287oD4pUX7cXug3EOuy7JpGoH49jBmJAuw==`. The earlier npm authentication stop was superseded by anonymous registry and download verification; all four public downloads matched the qualified bytes.
 
-The earlier engineering rehearsal correctly refused to build the candidate as published v2.0.0. The owner has since authorized **3.0.0 candidate qualification**, not a release; v2.0.0 remains the published version. A CLI marketplace registration pulls a repository ref; it is not an official listing. As of the 2026-11-29 investigation, neither vendor-directory route had been exercised by submission. The [directory boundaries](compatibility.md#cli-marketplaces-versus-vendor-directories) link the vendors' submission rules; directory eligibility and desktop, IDE, web or mobile behavior are separate from CLI evidence.
+OMP 19.3.0 installed from public npm, the pinned GitHub repo, the downloaded offline archive and the standalone ZIP. Codex CLI 0.172.0 and Claude Code 2.1.332 acquired the pinned Git marketplaces. Fresh profiles verified discovery, representative invocation and removal while preserving unrelated files and plugins. Model replies in these public acquisition checks were scripted, not fresh live-provider or learning-efficacy evidence. Git marketplace acquisition is not a vendor-directory listing. See [host-specific capabilities and limits](parity.md#current-feature-matrix); Pi and OpenCode remain [roadmap items](harness-roadmap.md), not released integrations.
 
 ## v2.0.0 release identity
+
+v2.0.0 was a licensing release, with no intentional change to teaching, invocation or tool permissions. Its two added skill frontmatter lines identify the SPDX license and copyright; [model visibility depends on the host](privacy.md#licensing-frontmatter). Earlier v0.1.0–v1.1.0 releases remain MIT-licensed.
 
 Released source: [`a4a03c1aef44558dd27087fc31b5b61f0513870d`](https://github.com/taibenvenuti/elivibe/commit/a4a03c1aef44558dd27087fc31b5b61f0513870d), tree `5c7f8916d831f5da9d590400501f1704e6836535`. Signed annotated tag `v2.0.0`, object `96c6d6332b2b749ad12084d0753f0389a20679ed`, tagged `2026-11-28T21:30:08Z`. GitHub reported the SSH signature verified (reason `valid`).
 

@@ -18,7 +18,7 @@ This is an authored illustration, not model output, an observation from a real r
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
 
-These instructions target v3.0.0. Use each pin only once its distribution is public. Until then, use the [published v2.0.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md), which use different packaged Codex and Claude Code commands. See the [release status](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/status.md) for what has been published and verified.
+The current release is [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0). Use the pinned commands below. To restore v2.0.0, follow the [migration and rollback guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#migrate-from-v200).
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 
@@ -38,7 +38,7 @@ claude plugin marketplace add 'taibenvenuti/elivibe#v3.0.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
-Run this from the project where you want eliVibe; `local` keeps the registration out of shared project settings. In a new Claude Code session, finish a task and enter `/elivibe:explain` on its own. Try `/elivibe:more` for a deeper explanation. Local `/elivibe` controls, source binding, automatic teaching and an explicit-turn tool veto require the host to admit the native mod; finding the skills does not prove admission. If the mod is not admitted, use only the explicit skills the host exposes.
+Run this from the project where you want eliVibe; `local` keeps the registration out of shared project settings. In a new Claude Code session, finish a task and enter `/elivibe:explain` on its own. Try `/elivibe:more` for a deeper explanation. Native features such as local `/elivibe` controls, source binding, automatic teaching and an explicit-turn tool veto are available when Claude Code's normal security policies permit them. Otherwise, use the explicit eliVibe skills Claude Code exposes.
 
 ### Oh My Pi (OMP)
 

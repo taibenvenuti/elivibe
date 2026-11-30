@@ -2,9 +2,11 @@
 
 Use the [status ledger](status.md) for release identities, hosted CI and actual public distribution results. The observations below apply to their own revisions. A synthetic reply can test a real host's routing and history; it cannot demonstrate a live model's judgment, reader comprehension, or improved safety.
 
+The [v3.0.0 public acceptance record](status.md#v300-release-identity) covers acquisition, discovery, representative invocation and removal on the named routes. Those fresh-profile checks used scripted replies. The [PR #13 review record](review-corrections.md#live-model-observation) has separate pre-release live observations on Claude Code, not a fresh live evaluation of the tagged release.
+
 ## Engineering checks
 
-Use the [development checks](development.md) and [native smoke procedure](development.md#native-omp-smoke) for the revision under review. Record the exact commit, host version, platform, package source, observed requests, and results. The checks below are for the OMP adapter (OMP 19.2.1, Linux x64/glibc). Use a disposable profile and synthetic replies, not your everyday account or data.
+Use the [development checks](development.md) and [native smoke procedure](development.md#native-omp-smoke) for the revision under review. Record the exact commit, host version, platform, package source, observed requests, and results. The checks below describe the OMP adapter's packaging smoke (OMP 19.2.1, Linux x64/glibc), separate from v3.0.0 public acquisition on OMP 19.3.0. Use a disposable profile and synthetic replies, not your everyday account or data.
 
 | Case | Evidence to look for |
 |---|---|
