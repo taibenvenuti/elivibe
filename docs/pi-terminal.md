@@ -47,13 +47,16 @@ Pi's [package contract](https://github.com/earendil-works/pi/blob/v1.7.0/package
 
 The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The candidate uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [staged archive instructions](installation.md#pi-terminal) use the same local-directory route; they do not establish public acquisition.
 
-### Install the candidate from a local checkout
+### Install the candidate archive in an isolated profile
 
-Use the reviewed checkout at an exact commit and Pi 1.7.0. From the checkout root, set up a private profile and run outside the checkout:
+Use Pi 1.7.0. Run from the directory containing the candidate archive and matching checksum manifest retained from the same signed build:
 
 ```sh
-package_dir="$(git rev-parse --show-toplevel)/adapters/pi"
+checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS)
+printf '%s\n' "$checksum" | sha256sum --check --strict - || exit 1
 scratch=$(mktemp -d)
+tar -xzf elivibe-pi-3.1.0.tar.gz -C "$scratch" || exit 1
+package_dir="$scratch/elivibe-pi-3.1.0"
 agent_dir="$scratch/agent"
 mkdir "$agent_dir" "$scratch/home" "$scratch/project"
 (cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \
@@ -64,7 +67,7 @@ mkdir "$agent_dir" "$scratch/home" "$scratch/project"
 
 In the terminal, `/elivibe-status` shows the invocation without credentials or a model call. Use `/skill:elivibe [question]` to ask for teaching through Pi's ordinary model route. The brackets describe optional prompt text, not literal brackets to type.
 
-The local source is linked, not copied. Keep the checkout in place while installed and restart or use `/reload` after updating its bytes. Do not mix the packaged and standalone copies in one profile. To unregister the local package without deleting the checkout:
+The local source is registered by path, not copied. Keep the extracted directory in place while registered. Do not mix the packaged and standalone copies in one profile. To unregister the local package without deleting the directory:
 
 ```sh
 (cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \

@@ -84,37 +84,20 @@ A profile is not a sandbox. Use the [native smoke procedure](development.md#nati
 
 Use the **Pi 1.7.0** terminal on Linux x64; the release qualification used Node 24.21.0. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
 
-After publication, download [elivibe-pi-3.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-pi-3.1.0.tar.gz) and the matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). For a pre-publication rehearsal, use only both files from the same reviewed build. Run this from their directory and stop if any step fails:
+After publication, download [elivibe-pi-3.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-pi-3.1.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). To rehearse with retained candidate files without touching your personal profile, follow the [isolated procedure](pi-terminal.md#install-the-candidate-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
 
 ```sh
 checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
   printf '%s\n' "$checksum" | sha256sum --check --strict - &&
-  scratch=$(mktemp -d) &&
-  tar -xzf elivibe-pi-3.1.0.tar.gz -C "$scratch" &&
-  mkdir "$scratch/agent" "$scratch/home" "$scratch/project"
+  mkdir -p "$HOME/.local/share/elivibe" &&
+  install_dir=$(mktemp -d "$HOME/.local/share/elivibe/pi-install.XXXXXXXX") &&
+  tar -xzf elivibe-pi-3.1.0.tar.gz -C "$install_dir" &&
+  pi install "$install_dir/elivibe-pi-3.1.0"
 ```
 
-In the same shell, register the **extracted directory**, not the tarball:
+Keep the extracted directory at that path. Start a fresh `pi` terminal in the profile that owns the registration. `/elivibe-status` displays the invocation without credentials or inference. After an ordinary handoff, enter `/skill:elivibe` followed by an optional question; this uses your normal Pi model access.
 
-```sh
-agent_dir="$scratch/agent"
-package_dir="$scratch/elivibe-pi-3.1.0"
-(cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \
-  pi install --agent-dir "$agent_dir" "$package_dir") &&
-(cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" \
-  pi --offline --agent-dir "$agent_dir")
-```
-
-In the terminal, enter `/elivibe-status`. It shows how to invoke the skill without credentials or a model request. The fresh profile does not inherit personal settings or authentication; neither `--offline` nor profile selection is a sandbox. If you later configure normal model access for this profile, keep the same HOME and `--agent-dir` and omit `--offline` for regular use. After a handoff, use `/skill:elivibe`, optionally followed by a question in the same command, and follow up in ordinary chat. No live Pi teaching result is claimed.
-
-Pi registers the local path instead of copying the package. Keep the directory while registered. Exit Pi before removing it, then use the same path and profile:
-
-```sh
-(cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \
-  pi remove --agent-dir "$agent_dir" "$package_dir")
-```
-
-Restart with the same run command to confirm both eliVibe entries are gone from completion; do not submit the removed commands as prompts. `pi remove` unregisters the package; it does not delete your extracted files. The repository root, an archive passed directly to `pi install`, and the OMP npm package are not this route. Package-manager update, upgrade and rollback are not qualified.
+To remove it, exit Pi, run `pi remove "$install_dir/elivibe-pi-3.1.0"` with the original absolute path and same profile, then restart Pi. Only delete the directory after unregistering it. To change versions, verify and extract the other pinned archive into a separate directory, unregister the old path, register the new one and restart. To roll back, reverse the registrations using the exact retained directories. This is manual path replacement, not automatic package upgrade. Do not pass the compressed archive, repository root, or OMP npm package to `pi install`.
 
 ## Try your first explanation
 
