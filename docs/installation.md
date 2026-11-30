@@ -24,9 +24,9 @@ claude plugin marketplace add 'taibenvenuti/elivibe#v3.0.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
-The `local` scope applies to this project on your machine (`.claude/settings.local.json`), not your shared project settings or other projects. Open a fresh session in the same project and look for `/elivibe:explain` and `/elivibe:more`. Try `/elivibe status` separately: skill discovery does not establish that the host admitted the native mod.
+The `local` scope applies to this project on your machine (`.claude/settings.local.json`), not your shared project settings or other projects. Open a fresh session in the same project and look for `/elivibe:explain` and `/elivibe:more`. Native features are available when Claude Code's normal security policies permit them. Otherwise, use the explicit eliVibe skills Claude Code exposes. `/elivibe status` checks the native controls separately from skill discovery.
 
-When admitted, `/elivibe help`, `/elivibe settings`, `/elivibe mode <off|manual|light|full>` and `/elivibe depth <auto|brief|detailed>` are local terminal controls. Bare `/elivibe:explain` or `/elivibe:explain --handoff <focus>` can bind a retained handoff. An ordinary question or `/elivibe:explain source: <excerpt>` does not establish a handoff identity for a later `more`. The mod can veto covered tool calls on explicit turns; a fork does not inherit source bindings or preferences. If the mod is not admitted, only the host-exposed explicit skills remain. Do not bypass normal workspace, plugin, hook or managed policy.
+With native features available, `/elivibe help`, `/elivibe settings`, `/elivibe mode <off|manual|light|full>` and `/elivibe depth <auto|brief|detailed>` are local terminal controls. Bare `/elivibe:explain` or `/elivibe:explain --handoff <focus>` can bind a retained handoff. An ordinary question or `/elivibe:explain source: <excerpt>` does not establish a handoff identity for a later `more`. The native integration can veto covered tool calls on explicit turns; a fork does not inherit source bindings or preferences.
 
 ## Oh My Pi (OMP)
 
@@ -92,14 +92,14 @@ Return a short technical handoff for a fictional API that stages an inventory ba
 |---|---|
 | Codex plugin | Select **explain** from eliVibe in the `$` picker, then send `$elivibe:explain Why does the transaction matter?` |
 | Codex standalone | `$elivibe Why does the transaction matter?` |
-| Claude Code plugin | With the mod admitted, use `/elivibe:explain --handoff Why does the transaction matter?`; otherwise use `/elivibe:explain Why does the transaction matter?` if the host exposes the skill. |
+| Claude Code plugin | If native features are available, use `/elivibe:explain --handoff Why does the transaction matter?`; otherwise use `/elivibe:explain Why does the transaction matter?` if Claude Code exposes the skill. |
 | Claude Code standalone | `/elivibe Why does the transaction matter?` |
 | OMP plugin | `/elivibe Why does the transaction matter?` (or `/elivibe` for the whole handoff) |
 | OMP standalone | `/skill:elivibe Why does the transaction matter?` (requires OMP skill commands enabled) |
 
 The explanation should be distinct from the unchanged handoff, not another verification. To go deeper, ask an ordinary follow-up: “If two batches are activated at once, what can't we conclude from this report?” Then continue working normally, for example: “Write one acceptance criterion for concurrent activation. Return only the criterion.”
 
-To deepen an explanation, use the host's `more` action when the previous explanation and original handoff are available. Codex uses conversational guidance; OMP and admitted Claude Code use native source selection. After an eligible Light/Full turn, the native action can discuss the whole answer, not a separate lesson. If the source is missing, use an ordinary focused follow-up with the relevant facts rather than expecting `more` to recover the old handoff. See the [command reference](commands.md).
+To deepen an explanation, use the host's `more` action when the previous explanation and original handoff are available. Codex uses conversational guidance; OMP and Claude Code with native features available use native source selection. After an eligible Light/Full turn, the native action can discuss the whole answer, not a separate lesson. If the source is missing, use an ordinary focused follow-up with the relevant facts rather than expecting `more` to recover the old handoff. See the [command reference](commands.md).
 
 Teaching stays inline. Explicit explanations add ordinary host turns and can increase generation and replay context. Native Light and Full modes add guidance to eligible ordinary turns, not a hidden model request. Use only material you can share through your active host and model setup; see [what reaches the model](privacy.md).
 

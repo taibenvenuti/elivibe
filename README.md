@@ -38,7 +38,7 @@ claude plugin marketplace add 'taibenvenuti/elivibe#v3.0.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
-Run this from the project where you want eliVibe; `local` keeps the registration out of shared project settings. In a new Claude Code session, finish a task and enter `/elivibe:explain` on its own. Try `/elivibe:more` for a deeper explanation. Local `/elivibe` controls, source binding, automatic teaching and an explicit-turn tool veto require the host to admit the native mod; finding the skills does not prove admission. If the mod is not admitted, use only the explicit skills the host exposes.
+Run this from the project where you want eliVibe; `local` keeps the registration out of shared project settings. In a new Claude Code session, finish a task and enter `/elivibe:explain` on its own. Try `/elivibe:more` for a deeper explanation. Native features such as local `/elivibe` controls, source binding, automatic teaching and an explicit-turn tool veto are available when Claude Code's normal security policies permit them. Otherwise, use the explicit eliVibe skills Claude Code exposes.
 
 ### Oh My Pi (OMP)
 
