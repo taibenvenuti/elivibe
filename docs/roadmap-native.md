@@ -1,6 +1,6 @@
 # Native harness research: Pi, OpenCode and Kilo Code
 
-This is an investigation backlog, not a support or release claim. It follows the [capability-based integration policy](../design/adr/0008-capability-based-integrations.md). Take the smallest native route that delivers a verified benefit. The teaching method stays in one canonical Agent Skill, the core stays harness-independent, and inference remains an ordinary host turn using host context, authentication and permissions. No extra model request, service, runtime dependency, automatic trust decision, mandatory consumer configuration or build. No adapter or structural change is authorized here.
+This is an investigation backlog, not a support or release claim. Pi and OpenCode are [post-v3.0.0 investigations](harness-roadmap.md), not part of v3.0.0; Kilo Code remains research only. Follow the [capability-based integration policy](../design/adr/0008-capability-based-integrations.md). Take the smallest native route that delivers a verified benefit. The teaching method stays in one canonical Agent Skill, the core stays harness-independent, and inference remains an ordinary host turn using host context, authentication and permissions. No extra model request, service, runtime dependency, automatic trust decision, mandatory consumer configuration or build. No adapter or structural change is authorized here.
 
 ## Evidence snapshot
 

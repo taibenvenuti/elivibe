@@ -2,7 +2,7 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-These instructions target v3.0.0. Use the Git pins only once the tag is public, the downloads only once their release assets are public, and `elivibe@3.0.0` only once it is on npm. Until a route is public, use its [published v2.0.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md). A repository CLI marketplace, a tagged GitHub release and publication to npm are separate; none is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories). Check the [release status](status.md) and [tested host surfaces](compatibility.md).
+The current release is v3.0.0, available by Git tag, GitHub release download, and as `elivibe@3.0.0` on npm. Use the pinned routes below; v2.0.0 is available for [rollback](#migrate-from-v200). The repository CLI marketplaces, GitHub release, and npm package are separate distribution routes; none is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories). See the [release status](status.md) and [tested host surfaces](compatibility.md).
 
 ## Codex
 
@@ -150,7 +150,7 @@ The old packaged `$elivibe:elivibe` and `/elivibe:elivibe` actions are not alias
 
 Close the active session and record the installed version, exact source and scope. Switch one installation at a time; a marketplace refresh alone doesn't change a pinned ref. Keep unrelated plugins and caches intact.
 
-| Route | Switch to v3.0.0 when available | Restore v2.0.0 |
+| Route | Switch to v3.0.0 | Roll back to v2.0.0 |
 |---|---|---|
 | Codex CLI | [Remove the old plugin and marketplace registration](#codex-plugin), then [install v3.0.0](#codex). | Remove the v3.0.0 plugin and marketplace registration. In the same profile, use the [v2.0.0 install commands](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#codex) and check `$elivibe:elivibe` in the fresh `$` picker. |
 | Claude Code CLI | [Remove the old plugin and marketplace registration](#claude-code-plugin) in their original scope, then [install v3.0.0](#claude-code). | Remove the v3.0.0 plugin and marketplace registration in the same scope. Use the [v2.0.0 install commands](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#claude-code) and check `/elivibe:elivibe` in a fresh session. |
@@ -177,7 +177,7 @@ checksum=$(awk '$2 == "elivibe-3.0.0.zip" { line = $0; count++ } END { if (count
 
 Stop if the manifest entry is missing, duplicated or doesn't verify. Use only the extracted `elivibe/` folder as the skill source. Leave the ZIP's root `README.md` and `LICENSE` in staging; keep the nested `elivibe/LICENSE` and copyright notice with the copied skill.
 
-**If the release ZIP isn't available:** use the pinned plugin path for your host once published, or, if the tag is public, download the [v3.0.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.0.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; if you require a checksum-verified bundle, wait for the release ZIP and its manifest. Neither source needs a clone or build.
+**If you cannot download the release ZIP:** you can download the [v3.0.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.0.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; for a checksum-verified bundle, use the release ZIP and its manifest. Neither source needs a clone or build.
 
 For the older OMP-only release, follow the [v1.0.0 standalone skill instructions](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md#standalone-skill). **Do not install that ZIP in Codex:** it lacks `agents/openai.yaml`, the file that keeps Codex invocation explicit-only.
 

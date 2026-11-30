@@ -1,12 +1,12 @@
 # 0008 — Support each host on the strength of its own evidence
 
-**Accepted product direction; unreleased implementation.** This supersedes [0007](0007-equivalent-host-integrations.md)'s requirement that every CLI deliver equivalent features before release. It does not change the behavior of [v2.0.0](../../docs/status.md), invalidate earlier failed experiments, or authorize publication. eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support.
+**Accepted product direction; first implemented in [v3.0.0](../../docs/status.md#v300-release-identity).** This supersedes [0007](0007-equivalent-host-integrations.md)'s requirement that every CLI deliver equivalent features before release. It did not change v2.0.0 behavior, invalidate earlier failed experiments, or authorize publication. eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support.
 
 ## The unit of support is a feature on a surface
 
 A *portable* integration delivers the canonical teaching method through explicit native invocation with minimal setup. An *extended* integration adds verified native behavior, for example source selection, preferences or lifecycle handling. *Native* describes the richest integration actually verified on that host. These are descriptions, not a ladder, certification badges or promises about every client a vendor ships. A portable skill can be a useful complete contribution.
 
-The [feature matrix](../../docs/parity.md#current-feature-matrix) is authoritative for the candidate; [published compatibility](../../docs/compatibility.md) stays version-specific. State **verified supported**, **supported with limitations**, **experimental**, **unsupported**, or **not yet verified** per capability, with release/commit, host version, client surface, evidence and limits. Do not promote a documented API, a prototype using an unrelated plugin, a synthetic model answer, an upstream request or a published package into evidence of installed product behavior. Status changes on one host do not require changes on the others. A regression on an already supported route is not an excuse to relabel it unsupported.
+The [feature matrix](../../docs/parity.md#current-feature-matrix) records capabilities and their evidence; [published compatibility](../../docs/compatibility.md) stays version-specific. State **verified supported**, **supported with limitations**, **experimental**, **unsupported**, or **not yet verified** per capability, with release/commit, host version, client surface, evidence and limits. Do not promote a documented API, a prototype using an unrelated plugin, a synthetic model answer, an upstream request or a published package into evidence of installed product behavior. Status changes on one host do not require changes on the others. A regression on an already supported route is not an excuse to relabel it unsupported.
 
 ## Keep the invariant small
 
@@ -25,6 +25,7 @@ Minimize repeated instructions, duplicated reports, lessons and skill bodies, an
 
 Teaching stays inline. On tested OMP paths, a separately supplied display-only row was excluded from subsequent requests; that did not split one streamed answer safely or establish equivalent client delivery. See the [research disposition](../../docs/privacy.md#research-evidence). Investigate exclusion on OMP, Pi and OpenCode in isolated experiments. No response splitting, transcript stripping, hidden replay edits or display-only lesson routing without separate architecture review and owner approval. A host need not isolate lessons to ship.
 
-## Consequences for this candidate
+<a id="consequences-for-this-candidate"></a>
+## Consequences for v3.0.0 and later
 
 Keep OMP's accepted native behavior, Claude's admitted native controls and safe independent forks, and Codex's explicit prompt-only skills. The [acceptance ledger](../../docs/parity.md) retains the original parity results. Codex [trusted skill provenance](https://github.com/openai/codex/issues/17132) and [model-free local actions](https://github.com/openai/codex/issues/64607), and Claude [historical fork inheritance](https://github.com/anthropics/claude-code/issues/99920), can upgrade individual rows later; none blocks a release that accurately discloses its limits. Pi and OpenCode are [next investigations](../../docs/harness-roadmap.md), not supported products. Independent review, exact-candidate CI, version/artifact checks and owner release approval remain separate gates.

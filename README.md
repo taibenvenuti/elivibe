@@ -18,7 +18,7 @@ This is an authored illustration, not model output, an observation from a real r
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
 
-These instructions target v3.0.0. Use each pin only once its distribution is public. Until then, use the [published v2.0.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md), which use different packaged Codex and Claude Code commands. See the [release status](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/status.md) for what has been published and verified.
+The current release is [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0). Use the pinned commands below. If you need to restore v2.0.0, see [Moving from v2.0.0](#moving-from-v200) for rollback guidance.
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 

@@ -1,6 +1,6 @@
 # Claude Code receipt size check
 
-2026-11-29 · Unreleased candidate · Claude Code 2.1.332, Linux x64, native SDK mode. The [native fixture](../dev/native_claude.py) captured `/v1/messages` on loopback with the `claude-sonnet-4-6` model setting and scripted responses. No provider, actual credentials or trust changes were involved. Three fresh profiles used either the unmodified host or a local-scope marketplace install of the same adapter with the old or new receipt label.
+2026-11-29 · Historical pre-v3.0.0 candidate measurement · Claude Code 2.1.332, Linux x64, native SDK mode. The [native fixture](../dev/native_claude.py) captured `/v1/messages` on loopback with the `claude-sonnet-4-6` model setting and scripted responses. No provider, actual credentials or trust changes were involved. Three fresh profiles used either the unmodified host or a local-scope marketplace install of the same adapter with the old or new receipt label.
 
 The [adapter](../adapters/claude/hooks/register.js) changed `eliVibe turn receipt: ` to `eliVibe:`. It still generates a full random UUID for each receipt and matches the complete receipt in the latest user message of the same session. Both versions vetoed a controlled Read during explicit explanation and allowed the next ordinary Read. Four focused unit cases also passed after the change, including rejection of a receipt from a prior message or different session.
 

@@ -2,14 +2,15 @@
 
 Use the row for the installed route. The [capability matrix](parity.md#current-feature-matrix) distinguishes native behavior from instructions to the model.
 
-| Published v2.0.0 route | Explain |
+| Published v3.0.0 route | Explain |
 |---|---|
 | OMP plugin | `/elivibe` or `/elivibe <question>`; settings and `more` below. |
 | OMP skill | `/skill:elivibe`, when host skill commands are enabled; no plugin controls or veto through this entry point. |
-| Codex CLI marketplace / standalone skill | `$elivibe:elivibe [question]` / `$elivibe [question]`. |
-| Claude Code CLI marketplace / standalone skill | `/elivibe:elivibe [question]` / `/elivibe [question]`. |
+| Codex CLI marketplace | `$elivibe:explain [question]`; `$elivibe:more [focus]` deepens a prior explanation. |
+| Claude Code CLI marketplace | `/elivibe:explain [question]` and `/elivibe:more`; local `/elivibe` controls and native source binding require Mod admission. |
+| Codex CLI / Claude Code CLI standalone skill | `$elivibe [question]` / `/elivibe [question]`. |
 
-For a published skill-only route, name the handoff or paste the relevant non-sensitive excerpt if it is unclear. Ask any deeper question in ordinary chat; there is no dedicated `more`, persistent setting or eliVibe-enforced tool veto.
+For the standalone skill or OMP skill entry point, name the handoff or paste the relevant non-sensitive excerpt if it is unclear. Ask deeper questions in ordinary chat; these entry points have no dedicated `more`, persistent settings or eliVibe-enforced tool veto.
 
 ## OMP commands
 
@@ -29,9 +30,13 @@ Manual and Off control automatic explanations within the active plugin; they do 
 
 Light and Full add instructions to ordinary turns, not a separate judgment or model request. Your selected depth applies in both modes. An explicit explanation or `more` is another ordinary turn using the active OMP model and conversation; it can include more context than the report alone. Say “skip eliVibe for this reply” or ask for an exact output format to keep that reply free of a supplement. The report is the source account; eliVibe does not approve actions or independently verify conclusions.
 
-## Unreleased CLI actions
+<a id="unreleased-cli-actions"></a>
 
-These names apply to development packages, not v2.0.0. OMP's names stay the same. In the corrected OMP and admitted Claude adapters, `more` after a separately identified explanation can deepen that interpretation against its own source. After an eligible automatic answer, it can deepen the **whole answer**, even if no lesson was generated. A heading in the report does not identify a lesson or end the evidence; later caveats still count. See the [correction record](review-corrections.md) for the difference from the earlier implementation.
+## Codex and Claude Code marketplace actions
+
+v3.0.0 replaces the packaged `$elivibe:elivibe` and `/elivibe:elivibe` names from v2.0.0; neither old name is an alias. OMP and standalone names are unchanged. See [migration and rollback](installation.md#migrate-from-v200).
+
+In OMP and the admitted Claude Mod, `more` after a separately identified explanation can deepen that interpretation against its own source. After an eligible automatic answer, it can deepen the **whole answer**, even if no lesson was generated. A heading in the report does not identify a lesson or end the evidence; later caveats still count. See the [historical correction record](review-corrections.md) for the difference from the earlier implementation.
 
 ### Codex CLI
 
@@ -40,6 +45,8 @@ These names apply to development packages, not v2.0.0. OMP's names stay the same
 - Ordinary follow-ups work without choosing the skill again. Request brief or detailed treatment in the question; there are no persistent eliVibe modes, local settings or scoped native veto. The terminal `$` picker exposes the action names; a typed or quoted token is not proof of native selection.
 
 ### Claude Code CLI
+
+The native behavior below requires the Mod. Without it, exposed `/elivibe:explain` and `/elivibe:more` actions are prompt guidance only: name or paste the relevant non-sensitive source if it is unclear.
 
 - `/elivibe:explain` selects a retained native handoff. Use `/elivibe:explain --handoff Why does this check matter?` to focus on that identified report and keep the pair eligible for `more`.
 - `/elivibe:explain QUESTION` can discuss a handoff, a pasted excerpt, or a source-free concept; the adapter cannot certify which source a free-form question meant. `/elivibe:explain source: The checksum matched. No restore was tested.` explicitly selects text you supplied, even if another handoff is visible. Neither form gives that excerpt an assistant-message identity. Ask the next question in ordinary conversation, or provide the excerpt again.

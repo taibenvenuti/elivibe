@@ -2,7 +2,7 @@
 
 See [ADR 0005](../design/adr/0005-host-managed-teaching-and-distribution.md) for the decision and [privacy](privacy.md) for what a normal host turn can disclose. This is a teaching layer, not a second agent that verifies the work.
 
-The [portable skill](../skills/elivibe/SKILL.md) defines one teaching method. [ADR 0008](../design/adr/0008-capability-based-integrations.md) prioritizes coverage and the richest verified capabilities per surface. Use the [candidate matrix](parity.md#current-feature-matrix) for unreleased behavior, [compatibility](compatibility.md) for published routes, and the [roadmap](harness-roadmap.md) for research leads.
+The [portable skill](../skills/elivibe/SKILL.md) defines one teaching method. [ADR 0008](../design/adr/0008-capability-based-integrations.md) prioritizes coverage and the richest verified capabilities per surface. Use the [capability matrix](parity.md#current-feature-matrix) for behavior and limits, [compatibility](compatibility.md) for published routes, and the [roadmap](harness-roadmap.md) for research leads.
 
 | Owner | Responsibility |
 |---|---|
@@ -19,7 +19,7 @@ In the OMP adapter, use `/elivibe`, `/elivibe <question>`, or `/elivibe more`. C
 
 An existing handoff stays at its original message. The new assistant response is supplementary interpretation and remains in the host conversation so the reader can refer to what was actually shown. Repeated explicit requests are intentional. There is no side-client callback that can append a belated result to another branch. Don't queue a new explanation behind unrelated work; retry once the host is idle. Don't manufacture the missing source from an earlier interpretation or another branch.
 
-Bare and `more` answer different questions. Bare selects the latest applicable completed ordinary answer. After a separately admitted explicit explanation, `more` uses that answer and **its own** retained source, not an unrelated intervening reply. In the corrected candidate, an eligible Light/Full turn identifies a *whole answer*, not a separately identified lesson. Deepening that answer keeps the complete account, including caveats after any apparent lesson heading. The model must not assume teaching occurred, discard a suffix, or treat interpretation as proof. If it cannot tell what the account establishes, it should say so. The adapter checks that the selected message is still available; it does not reconstruct missing evidence.
+Bare and `more` answer different questions. Bare selects the latest applicable completed ordinary answer. After a separately admitted explicit explanation, `more` uses that answer and **its own** retained source, not an unrelated intervening reply. In v3.0.0, an eligible Light/Full turn identifies a *whole answer*, not a separately identified lesson. Deepening that answer keeps the complete account, including caveats after any apparent lesson heading. The model must not assume teaching occurred, discard a suffix, or treat interpretation as proof. If it cannot tell what the account establishes, it should say so. The adapter checks that the selected message is still available; it does not reconstruct missing evidence.
 
 The OMP adapter saves and restores mode and depth through native `elivibe-settings` session entries on the current branch. It reads those two fields only; `adaptive` maps to `auto`, and old model, judge and approval fields have no effect. A content-free turn marker associates an interpretation with its source. It isn't the explanation and doesn't replace the assistant message. If compaction removes the source for a bare or deeper request, ask for a fresh handoff; don't silently treat the summary as the original. A focus question does not require a retained handoff: it can use one if relevant, or ask about a concept without claiming that a particular system uses it.
 
@@ -40,19 +40,21 @@ The package exposes one regular `skills/elivibe/SKILL.md`. OMP 19.2.1's `disable
 | Codex CLI | `$elivibe:elivibe` | `$elivibe` |
 | Claude Code CLI | `/elivibe:elivibe` | `/elivibe` |
 
-Both are explicit skill invocations. Ask a follow-up in ordinary text, and name or paste the source if it is no longer clear from the conversation. Earlier instructions and messages may still be present in host context; that's not adapter-managed source selection, restoration or automatic teaching. There is no equivalent of OMP `/elivibe more` in a skill-only install on any host.
+In v2.0.0 these were all explicit skill invocations. There was no dedicated `more`, adapter-managed source selection, preference restoration or automatic teaching on either host. Ask a follow-up in ordinary text, and name or paste the source if it is no longer clear from the conversation.
 
 The skill asks the model not to use tools just to explain. It adds neither permissions nor a deterministic tool veto. The host's permissions, authentication and request policy remain authoritative. See [compatibility](compatibility.md) for the scope of the CLI evidence; successful skill loading isn't evidence of how a live model will answer.
 
-## Unreleased candidate integrations
+<a id="unreleased-candidate-integrations"></a>
 
-| Host | Candidate path | Boundary |
+## Published v3.0.0 integrations
+
+| Host | Packaged route | Boundary |
 |---|---|---|
-| OMP CLI | Existing native adapter and bundled standalone skill. | Adapter-specific branch, settings and veto behavior does not apply to the bundled skill invocation. |
+| OMP CLI | Native adapter and bundled portable skill. | Adapter-specific branch, settings and veto behavior does not apply to the bundled skill invocation. |
 | Codex CLI | `$elivibe:explain [question]` and `$elivibe:more` are two explicit skills. | Uses available conversation context, not native report binding. No hooks, automatic teaching, persisted preferences or deterministic veto. The separate hook experiment is not part of the plugin. |
 | Claude Code CLI | `/elivibe:explain [question]` and `/elivibe:more`; when admitted, the runtime mod adds local terminal settings, automatic guidance, retained source binding and an explicit-turn veto for covered host calls. | Skill discovery is not evidence of mod admission. Native policy may leave only the skills. Resume and fork are different: same-session settings restoration was observed, while forks start fresh and do not bind the parent report or lesson. The veto is not a sandbox. |
 
-See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged names. The [development ledger](parity.md) keeps the pinned versions, observations and unresolved host boundaries; a synthetic reply, a real picker and a live model run answer different questions.
+Standalone skills keep their v2.0.0 names and do not acquire adapter features. See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged names. The [evidence ledger](parity.md) separates pinned public acquisition, scripted replies, real pickers and live-model observations.
 
 ## Adding another host
 
