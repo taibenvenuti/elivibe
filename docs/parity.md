@@ -6,7 +6,7 @@
 
 ## Current feature matrix
 
-**Pi is not a fourth published integration.** The [Pi 1.7.0 terminal checkpoint](pi-terminal.md#what-the-terminal-exercised) distinguishes observed standalone skill behavior from the blocked live teaching gate and the unimplemented package.
+**Pi is not a fourth published integration.** The [Pi 1.7.0 terminal checkpoint](pi-terminal.md) separates deterministic native package qualification from the blocked live teaching gate.
 
 Evidence is Linux x64 only. Public acquisition checked signed `v3.0.0` at [`a987d9ac`](https://github.com/taibenvenuti/elivibe/tree/a987d9acd50be7fad82694dac473dfa2e1d565cc) and the published npm tarball. The [2026-11-29 native checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) remains historical evidence for unchanged behavior; see the [corrections](review-corrections.md) for later source handling, packaging and efficiency checks. Status applies to the named capability, surface and evidence pin. Rows below the published routes summarize scoped qualification, not a retest of every capability after publication:
 

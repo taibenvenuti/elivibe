@@ -1,6 +1,6 @@
-# Pi terminal qualification: standalone skill only
+# Pi terminal qualification
 
-**No native eliVibe package was built or published.** The first live prompt on the authorized Pi account returned HTTP 401 before the model produced the source handoff. There is no live explanation, follow-up, or teaching-quality result. Scripted provider responses do not close that gate. Do not install the OMP package in Pi or expect `/elivibe-status`.
+**Engineering and live teaching are separate gates.** The [preliminary checkpoint](https://github.com/taibenvenuti/elivibe/tree/6653daef71b06be532b6553fb3e8cbb3b606d21b) recorded HTTP 401 before the model produced the source handoff. That attempt provides no live explanation, follow-up, or teaching-quality result. It does not invalidate deterministic routing evidence or prevent qualifying a native package. Neither type of evidence measures human learning.
 
 ## Pins and standalone route
 
@@ -37,13 +37,44 @@ The native terminal ran inside an unprivileged loopback-only sandbox with a priv
 | Ordinary follow-up, source-free question and continuation | Later requests carried the prior report and scripted explanation without a new activation. In a fresh session, a focused concept question expanded the skill with no earlier assistant answer. Pi kept its default tool schemas and executed a real `write` on an inert fixture. This establishes routing and tool behavior, not model judgment. |
 | Standalone lifecycle | Replaced the v1.1.0 skill with the canonical skill and used `/reload`: zero provider requests. After removal and cold restart, the former command became literal input; the unrelated control still completed and expanded. No trust file changed. This was file replacement, not package update or an exercise of project-trust denial. |
 | Live semantics | **Blocked.** One authorized attempt on the configured `openai-codex/gpt-5.6-terra` route returned HTTP 401 at the seed prompt. No retry, replacement provider, endpoint override, copied credentials or change to shared trust. The response does not diagnose why the route rejected this request. |
-| Pi package, native status, installed-artifact lifecycle | **Not implemented or tested.** No inference, transcript-mutation, restart, update, removal or performance claim for a product command. No automatic modes, persistent preferences, source binding, native tool veto or production context isolation. |
+| Scope exclusions | No automatic modes, persistent preferences, source binding, native tool veto or production context isolation. |
+
+No evidence established that the rejected route's authentication changed. To unblock live qualification, the owner can sign in to their existing account from Pi's normal profile with `/login openai-codex` (or `pi auth login openai-codex` in an interactive shell). Signing in updates stored auth and is not proof of model access. No sign-in, authentication probe, or live retry was performed during package work.
 
 ## Native implementation boundary
 
 Pi's [package contract](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/packages.md) declares extensions and skills in `package.json#pi`. Its [extension loader](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/extensions/loader.ts) runs executable code in-process. Project trust is not a sandbox. An explicit skill selection does not grant permission to install or run an extension. A pinned reinstall is not proof that `pi update` advances pins.
 
-The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) can handle a registered command before inference. `ctx.ui.notify` is a candidate for a terminal hint; source inspection is not installed-command acceptance. Keep teaching on the canonical skill. After independent review, the next bounded step is to repeat **only** the portable live fixture on a functioning, authorized ordinary Pi route. Revisit a native package only if that gate passes.
+The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The candidate uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. No public install route is claimed.
+
+### Install the candidate from a local checkout
+
+Use the reviewed checkout at an exact commit, Pi 1.7.0 and an isolated pre-existing test profile. Run from the checkout root:
+
+```sh
+package="$(git rev-parse --show-toplevel)/adapters/pi"
+pi install "$package"
+```
+
+In the terminal, `/elivibe-status` shows the invocation without credentials or a model call. Use `/skill:elivibe [question]` to ask for teaching through Pi's ordinary model route. The brackets describe optional prompt text, not literal brackets to type.
+
+The local source is linked, not copied. Keep the checkout in place while installed and restart or use `/reload` after updating its bytes. Do not mix the packaged and standalone copies in one profile. To unregister the local package without deleting the checkout:
+
+```sh
+pi remove "$package"
+```
+
+Restart Pi after removal. Do not pass the repository root or the published OMP npm package to Pi. Git and npm installs are separate routes and are not qualified here.
+
+The local candidate passed install, reload, restart, reinstall and removal in disposable profiles. Invoking status without credentials showed the hint and did not create a session or change the profile/configuration bytes. It was absent from the model-bound requests and the saved conversation during a scripted handoff and explicit teaching turn. The original report, expanded skill turn and scripted lesson persisted and resumed normally. Unrelated skill and extension resources remained active; install and removal changed only the package list. This does not qualify project-scoped trust prompts or other client surfaces for status rendering.
+
+Native RPC discovery counted exactly one `skill:elivibe` and one `elivibe-status`, both from the installed user-scoped package. A separate scripted ordinary turn made two loopback requests and executed Pi's real `write` tool; only the inert fixture was created, the native tool result persisted, and neither request contained eliVibe instructions.
+
+## Why skill instructions replay
+
+Pi 1.7.0 [expands the slash request before prompt dispatch](https://github.com/earendil-works/pi/blob/fb0fe823539f6d04850f6e34748c01f01f212e1f/packages/coding-agent/src/core/agent-session.ts#L2214-L2328). The skill block and question become one ordinary user message; the session persists that expanded message on `message_end`. The [active-branch projection](https://github.com/earendil-works/pi/blob/fb0fe823539f6d04850f6e34748c01f01f212e1f/packages/coding-agent/src/core/session-manager.ts#L476-L579) replays it on ordinary turns and resume. This is not repeated activation, and a collapsed terminal display does not reduce the input. [Compaction](https://github.com/earendil-works/pi/blob/fb0fe823539f6d04850f6e34748c01f01f212e1f/packages/coding-agent/src/core/compaction/compaction.ts#L861-L917) can also send the projected text to a separate summary request.
+
+One research lead is a branch-local native `context_edit` after a successful explicit turn. It can replace an exact message in the model projection without rewriting the transcript; native compaction and branch summarization consume projections. It cannot change a summary already sent, and a branch before the edit may not inherit it. Per-request `context` hooks do not update that durable projection. Before considering a projection edit, establish exact invocation identity and prove it preserves the user's question, technical report, explanation and natural references through retry, resume, branching, compaction and provider-specific continuation. No hook or filtering was implemented or tested here.
 
 ## Context cost on the wire
 
@@ -62,6 +93,20 @@ Reference count: `tiktoken` 0.12.0, `o200k_base`. For each captured HTTP body, t
 - **Instruction versus history:** the explanation added one 2,352-byte block (2,253 body + 99 wrapper). Pi stored it in the user turn, then replayed it three times (7,056 bytes total) without reactivating the skill. Each of those four requests was 2,378 wire bytes larger, or +9,512 over five turns. No extra inference request.
 - **Output versus replay:** first scripted explanations were 91, 93 and 95 bytes respectively, equal across arms. By the continuation the sessions retained 265, 271 and 277 bytes of educational replies; cumulative exact reply text replayed was 529, 541 and 553 bytes. Paired output and reply-history deltas were zero by construction. These are not measurements of how long a real model answers.
 - **Other paths:** both 503 and retry replayed the block (+4,756 wire bytes together); forced compaction embedded the skill and lesson in a summary request (+2,378). Sibling and post-compaction requests had zero byte delta. Local session naming made zero requests; no separate title request was captured in this run. No product control or retrieval mechanism existed to measure. Other serializers, opaque provider state and billing are unknown.
+
+### Increment attributable to the native package
+
+The same RPC fixtures compared the existing control and standalone captures with the exact installed local package, using the same two serializers and reference tokenizer. Totals cover three short conversations and the lifecycle probe per serializer. Each arm sent **25 requests per serializer**.
+
+| Arm | Chat Completions wire bytes | Anthropic Messages wire bytes | Visible text bytes, either | Reference input-text tokens, either |
+|---|---:|---:|---:|---:|
+| A — unmodified | 146,648 | 149,162 | 67,103 | 14,755 |
+| B — standalone | 191,830 | 194,344 | 111,829 | 23,495 |
+| C — installed | 192,438 | 194,952 | 112,437 | 23,685 |
+| C − B | +608 | +608 | +608 | +190 |
+| C − A | +45,790 | +45,790 | +45,334 | +8,930 |
+
+Every installed request matched the corresponding standalone request after normalizing only Pi's skill path and references directory. In this fixture, those paths add 32 bytes and 10 reference tokens per occurrence (19 occurrences per serializer); they vary with installation location. There was no marginal system text, model discovery metadata, bookkeeping, extra skill copy, or request. Handoff, sibling and post-compaction had zero delta. Scripted answers were identical; the stored expanded block in the lifecycle probe was 2,384 bytes versus 2,352 standalone. Billing, opaque provider state and real-model output remain unmeasured.
 
 ## Isolated renderer experiment
 
