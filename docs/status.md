@@ -45,6 +45,23 @@ Final link and source results: all 37 final URLs (36 GitHub documentation, archi
 - Scripted acquisition checks are not live-provider, context-saving or learning-efficacy evidence.
 - Earlier releases below are historical and keep their own identities and digests.
 
+## Unreleased: OMP source location (bug fix)
+
+**Observed in published v3.1.0 (OMP adapter only).** An explicit `/elivibe`, focus or `more` request could be refused with "The selected handoff changed during preparation" although the selected report was still in the conversation. The adapter predicted the report's position from the saved branch, then checked it against the context OMP actually prepared. OMP can replay fewer messages than it saves, so the positions disagreed. Two causes were reproduced with the official binaries, unmodified `elivibe@3.1.0`, isolated profiles and scripted loopback replies (OpenAI Chat Completions and Anthropic Messages):
+
+| Condition | OMP versions | v3.1.0 | Corrected |
+|---|---|---|---|
+| Report after `/clear` (RPC `clear_context`); the reset boundary stays in the branch | 19.3.0, 19.4.0 (19.2.1 has no `clear_context`) | Refused, no teaching request | Admitted, correct report |
+| Report after an unpaired tool call (navigating to a tool-call message whose result is off the branch) | 19.2.1, 19.3.0, 19.4.0 | Refused, no teaching request | Admitted, correct report |
+
+OMP also drops aborted or error turns when it reloads a session. That is a plausible third cause with the same shape, but in these fixtures v3.1.0 still bound the correct report before and after reload, so it is **not** a confirmed failure. Installing eliVibe after exiting and resuming a session did not by itself cause a refusal. The cause in the originally reported session is not known.
+
+**Correction.** The adapter now locates the selected report, and for `more` the selected explanation, in the context OMP prepares for each provider request. It requires one exact match on the message's timestamp, provider, model and text. It then fills that position into its own teaching instruction in the outgoing request through OMP's `before_provider_request` hook. If the report is absent or not uniquely identifiable, the turn is refused before any teaching request. If a retry or tool continuation in the same turn would locate it differently, the turn is refused. Bare, focus and `more` selection rules are unchanged, as are the tool veto, receipts and busy admission.
+
+**Evidence.** The native smoke passed on the official 19.2.1, 19.3.0 and 19.4.0 binaries; the same smoke fails on published v3.1.0 at the unpaired-tool step. A private native matrix covered both wire formats on all three versions: fresh and resumed sessions, install after exit, compaction, branch navigation, long tool histories, model and provider changes, repeated report text, aborted and error turns live and after reload, busy, steering and interrupted requests, and the tool veto. Negative controls (source removed, duplicated, or moved between requests) refused with no teaching request and no applied receipt. On matched successful sequences, request counts, wire bytes and `tiktoken` 0.12.0 `o200k_base` reference tokens were identical to v3.1.0; only Anthropic's per-session `metadata.user_id` differed. These are scripted requests, not live-model or billing evidence.
+
+**Deferred feature, not part of this fix.** A separate slice should define deliberate source selection: bare `/elivibe` explains the latest applicable report; a focused question is not bound to an unrelated latest report merely because one exists; the reader can deliberately choose an earlier retained report; pasted source text is used with honest provenance and no invented message identity; `more` deepens the correct prior explanation, with defined behavior after source-free and pasted-source explanations; and missing or ambiguous sources are reported without guessing. A notice naming the latest report is not by itself a sufficient fix for focused questions.
+
 ## v3.0.0 release identity
 
 Signed annotated tag `v3.0.0`, object `c2a6918c1f8818c2d0a9ce969b91905de6dcec15`, peels to [protected main `a987d9ac`](https://github.com/taibenvenuti/elivibe/commit/a987d9acd50be7fad82694dac473dfa2e1d565cc), tree `017e270a68db6a422d8ab9c0b109f574ac62c9e5`. The [exact Corresponding Source](https://codeload.github.com/taibenvenuti/elivibe/tar.gz/a987d9acd50be7fad82694dac473dfa2e1d565cc) was accessible anonymously. Stable GitHub release `462998266` was published at `2026-11-30T06:39:47Z`; npm published at `2026-11-30T07:01:36.289Z`. At closure both `elivibe@3.0.0` and npm `latest` resolved to the approved GPL-3.0-only tarball.

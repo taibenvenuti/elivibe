@@ -8,6 +8,8 @@ The [Pi 1.7.0 qualification](pi-terminal.md) is limited to Linux x64 and a user-
 
 The [published archive route](installation.md#pi-terminal) verifies and extracts `elivibe-pi-3.1.0.tar.gz` into a persistent directory before passing it to `pi install`, and unregisters that directory before any change or removal. It is the only Pi route. Do not infer support for other platforms or client surfaces, the tarball, repository root, npm or Git installs, Pi package-manager upgrade/rollback, or parity with the other hosts from this evidence. Existing historical host pins and evidence remain below.
 
+**Known OMP issue in v3.1.0:** after `/clear`, or after returning to an unfinished tool call, an OMP explanation of a retained report can be refused with "The selected handoff changed during preparation". As a workaround, paste the report into an `/elivibe` question. An [unreleased correction](status.md#unreleased-omp-source-location-bug-fix) locates the report in the context OMP actually sends.
+
 ## Tested combinations at v3.0.0
 
 Public verification on Linux x64 used the signed `v3.0.0` tag at [`a987d9ac`](https://github.com/taibenvenuti/elivibe/tree/a987d9acd50be7fad82694dac473dfa2e1d565cc) and the pinned npm package. Acquisition and lifecycle checks used disposable profiles (Claude: local project scope). The inference checks used scripted loopback replies, not live models.
