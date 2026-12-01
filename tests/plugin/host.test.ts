@@ -34,6 +34,8 @@ function host() {
   let aborts = 0;
   let failApplied = false;
   let send: (text: string) => void | Promise<void>;
+  // Provider payload as the host would build it; undefined skips before_provider_request entirely.
+  let shape: ((request: { systemPrompt: string[] }) => object) | undefined = request => request;
   const ctx = {
     agent: { id: "Main", kind: "main" }, mode: "tui", hasUI: true,
     isIdle: () => isIdle, hasPendingMessages: () => pending, abort: () => { aborts++; },
@@ -66,7 +68,7 @@ function host() {
     const provider = emit("context", { messages: payload })?.messages ?? payload;
     if (aborts !== priorAborts) return;
     const request = { messages: [...provider], systemPrompt: [...systemPrompt], model };
-    emit("before_provider_request", { payload: request });
+    if (shape) emit("before_provider_request", { payload: shape(request) });
     requests.push(request);
     return request.systemPrompt[1];
   }
@@ -101,6 +103,7 @@ function host() {
     set pending(value: boolean) { pending = value; }, set select(value: string | undefined) { select = value; },
     set failApplied(value: boolean) { failApplied = value; },
     set send(value: typeof send) { send = value; },
+    set payload(value: typeof shape) { shape = value; },
     switchBranch(value: Entry[], event = "session_tree") {
       branch = value;
       messages.length = 0;
@@ -495,6 +498,7 @@ test("retries keep the located source and fail closed if it moves", async () => 
   };
   await h.command();
   assert.equal(h.requests.length, 2);
+  assert.equal(h.branch.filter(entry => entry.customType === "elivibe-applied").length, 1);
   assert.equal(h.emit("tool_call"), undefined);
   h.start("Ordinary follow-up");
   assert.equal(h.requests.at(-1)?.systemPrompt[1], undefined);
@@ -520,4 +524,81 @@ test("session preferences migrate without credentials and explicit readiness fai
   h.isIdle = true; h.pending = true;
   await h.command("question");
   assert.match(h.notices.at(-1)!, /Wait for OMP/);
+});
+
+const receipts = (h: { branch: Entry[] }) => h.branch.filter(entry => entry.customType === "elivibe-applied").length;
+
+test("a source-bound explanation is confirmed only when its locator reaches one outgoing request", async () => {
+  for (const [name, shape] of [
+    ["hook skipped", undefined],
+    ["placeholder absent", () => ({ system: ["host policy"] })],
+    ["placeholder duplicated", (request: { systemPrompt: string[] }) => ({ system: [...request.systemPrompt, request.systemPrompt[1]] })],
+  ] as const) {
+    const h = host();
+    h.answer();
+    h.payload = shape;
+    await h.command();
+    assert.equal(h.requests.length, 1, name);
+    assert.equal(receipts(h), 0, name);
+    assert.equal(h.emit("tool_call"), undefined, name);
+    h.payload = request => request;
+    await h.command("more");
+    assert.match(h.notices.at(-1)!, /No eliVibe explanation/, name);
+    assert.equal(h.requests.length, 1, name);
+    // The unconfirmed answer neither becomes a handoff nor hides the original one.
+    await h.command();
+    assert.match(h.policy(), /selected source is assistant message 1 \(/, name);
+    assert.equal(receipts(h), 1, name);
+  }
+});
+
+test("normal locator delivery confirms once and keeps more", async () => {
+  const h = host();
+  h.answer();
+  h.send = text => {
+    h.start(text);
+    assert.equal(receipts(h), 1);
+    h.wire();
+    assert.equal(receipts(h), 1);
+    h.answer(explanation);
+    h.end();
+  };
+  await h.command();
+  const policy = h.policy();
+  assert.equal(policy.split("selected source is assistant message 1 (").length, 2);
+  assert.doesNotMatch(policy, /was not located/);
+  assert.equal(h.requests.at(-1)?.messages.at(-1)?.content, "/elivibe");
+  h.send = text => { h.start(text); h.answer(explanation); h.end(); };
+  await h.command("more");
+  assert.match(h.policy(), /selected source is assistant message 1.*Deepen assistant message 2/s);
+  assert.equal(receipts(h), 2);
+});
+
+test("a cancelled or refused delivery leaves no receipt and ordinary tools work", async () => {
+  const h = host();
+  h.answer();
+  h.payload = undefined;
+  h.send = text => { h.start(text); h.answer("Partial explanation", "aborted"); h.end(); };
+  await h.command();
+  h.payload = request => request;
+  assert.equal(receipts(h), 0);
+  assert.equal(h.emit("tool_call"), undefined);
+  h.send = text => { h.messages.length = 0; assert.equal(h.start(text), undefined); h.end(); };
+  await h.command();
+  assert.match(h.notices.at(-1)!, /not reliably present/);
+  assert.equal(receipts(h), 0);
+  assert.equal(h.emit("tool_call"), undefined);
+  h.start("Ordinary work");
+  assert.equal(h.requests.at(-1)?.systemPrompt[1], undefined);
+});
+
+test("automatic teaching and source-free explanations keep context-time confirmation", async () => {
+  const h = host();
+  h.payload = undefined;
+  await h.command("what is an outbox?");
+  assert.doesNotMatch(h.policy(), /was not located|selected source/);
+  assert.equal(receipts(h), 1);
+  await h.command("light");
+  assert.match(h.start("Fix the parser")!, /Light teaching policy/);
+  assert.equal(receipts(h), 2);
 });

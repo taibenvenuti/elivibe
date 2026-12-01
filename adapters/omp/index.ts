@@ -45,8 +45,8 @@ type Run = {
   agent: string;
   session: string;
   explicit?: Pending;
-  // Model-visible stand-in for the source locator until this request's prepared context resolves it.
-  placeholder: string;
+  // Model-visible stand-in for the source locator; set only when the run selects a source.
+  placeholder?: string;
   locator?: string;
   baseline: string | null;
   applied: boolean;
@@ -158,15 +158,21 @@ function replayPosition(messages: Message[], answer: Answer | undefined, end: nu
   if (answer) return answerPosition(messages, answer, { end }) ?? answerPosition(messages, answer, { backward: true, end });
 }
 
-// Fills this run's own instruction text inside the outgoing request; no history is touched.
-function substitute(value: unknown, from: string, to: string): void {
-  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return;
+// Fills this run's own instruction text inside the outgoing request and counts replacements; no history is touched.
+function substitute(value: unknown, from: string, to: string): number {
+  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return 0;
   const record = value as Record<string, unknown>;
+  let count = 0;
   for (const key of Object.keys(record)) {
     const item = record[key];
-    if (typeof item !== "string") substitute(item, from, to);
-    else if (item.includes(from)) record[key] = item.split(from).join(to);
+    if (typeof item !== "string") count += substitute(item, from, to);
+    else if (item.includes(from)) {
+      const parts = item.split(from);
+      record[key] = parts.join(to);
+      count += parts.length - 1;
+    }
   }
+  return count;
 }
 
 function refuse(request: Pending, ctx: ExtensionContext, message: string) {
@@ -228,12 +234,13 @@ export default function elivibe(pi: ExtensionAPI): void {
       return;
     }
     const id = randomUUID();
-    const placeholder = `[eliVibe source ${id} was not located; do not guess which handoff was selected. Ask the reader to paste it.]`;
+    const placeholder = explicit?.source || explicit?.interpretation
+      ? `[eliVibe source ${id} was not located; do not guess which handoff was selected. Ask the reader to paste it.]` : undefined;
     let instructions: string;
     if (explicit) {
       instructions = teachingPolicy("explicit", config.depth, methodology);
       // OMP fixes the policy before it prepares the replayed context, so the position is filled in per request.
-      if (explicit.source || explicit.interpretation) instructions += `\n${placeholder}`;
+      if (placeholder) instructions += `\n${placeholder}`;
       if (!explicit.interpretation && explicit.intent === "more") instructions += "\nDeepen the whole selected candidate handoff from an automatic turn. It is uncertain whether it contains an eliVibe supplement; do not assume a heading identifies one.";
       else if (!explicit.interpretation && explicit.intent === "explain") instructions += "\nExplain the selected technical handoff; do not rewrite it.";
       else if (!explicit.interpretation) instructions += "\nAnswer the requested question or focus. Use source context only insofar as it is relevant.";
@@ -320,22 +327,27 @@ export default function elivibe(pi: ExtensionAPI): void {
       if (latest.role === "user" && latest.steering) return withoutMarkers;
     }
 
-    if (!current.applied) {
-      current.applied = true;
-      try {
-        pi.appendEntry(APPLIED, current.id);
-      } catch {
-        // Teaching still works if the host cannot persist follow-up identity.
-      }
-    }
+    // A source-bound run is confirmed only once its locator reaches an outgoing request.
+    if (!current.placeholder) confirm(current);
     return withoutMarkers;
   });
 
+  function confirm(current: Run) {
+    if (current.applied) return;
+    current.applied = true;
+    try {
+      pi.appendEntry(APPLIED, current.id);
+    } catch {
+      // Teaching still works if the host cannot persist follow-up identity.
+    }
+  }
+
   pi.on("before_provider_request", (event, ctx) => {
     const current = run;
-    if (current?.locator !== undefined && current.session === ctx.sessionManager.getSessionId() && current.agent === ctx.agent.id) {
-      substitute(event.payload, current.placeholder, current.locator);
-    }
+    if (!current?.placeholder || current.locator === undefined || current.explicit?.refused
+      || current.session !== ctx.sessionManager.getSessionId() || current.agent !== ctx.agent.id) return;
+    // Several copies would mean the host serialized the policy unexpectedly; teach, but do not confirm the binding.
+    if (substitute(event.payload, current.placeholder, current.locator) === 1) confirm(current);
   });
 
   // OMP's pre-execution veto is turn-local. It does not remove provider tool schemas
