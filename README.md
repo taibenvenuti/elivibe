@@ -18,7 +18,7 @@ This is an authored illustration, not model output, an observation from a real r
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
 
-These are the staged instructions for **v3.1.0**. Use its pins and downloads only after the [release status](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/status.md) confirms the relevant channel is public. Until then, [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) is the published release; use its [installation guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md).
+These instructions are pinned to **v3.1.0**. Check the [tagged source on GitHub](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/README.md) for Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) for downloadable assets, and the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) independently for OMP's npm install. These routes may become available at different times. If your route is not available, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md).
 
 Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
 
@@ -50,7 +50,7 @@ In a new OMP session, finish a task and enter `/elivibe` on its own. Prefer GitH
 
 ### Pi terminal
 
-On Pi **1.7.0** (Linux x64 tested), [verify and extract the v3.1.0 Pi archive, then install its directory into a separate Pi profile](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal). Do not install the tarball, repository root or OMP npm package into Pi. In that profile, `/elivibe-status` is local help with no model request. Use `/skill:elivibe [question]` for an ordinary model turn. There is no automatic teaching, native source binding or tool veto on this route. Scripted checks establish routing and lifecycle, not live model behavior.
+On Pi **1.7.0** (Linux x64 tested), [verify and extract the v3.1.0 Pi archive, then register its directory with Pi](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal). This uses your usual Pi profile. Do not install the tarball, repository root or OMP npm package into Pi. In that profile, `/elivibe-status` is local help with no model request. Use `/skill:elivibe [question]` for an ordinary model turn. There is no automatic teaching, native source binding or tool veto on this route. Scripted checks establish routing and lifecycle, not live model behavior.
 
 For any host, add a focused follow-up in the same conversation. For the example above, ask “What would opening the restored archive actually prove?” Adapt the question to your report's evidence, then continue coding without invoking eliVibe again. No report handy? [Try a copyable fictional handoff](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#try-your-first-explanation).
 

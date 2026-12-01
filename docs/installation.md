@@ -2,7 +2,7 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-These are the staged **v3.1.0** instructions, not a publication announcement. Use a pin or download only after [release status](status.md) confirms its channel is public. Until then, follow the [published v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). The repository CLI marketplaces, GitHub release assets, and OMP npm package are separate distribution routes; none is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
+These instructions are pinned to **v3.1.0**; they do not establish publication. Check the [GitHub tag](https://github.com/taibenvenuti/elivibe/tree/v3.1.0) for Codex and Claude Code catalog installs and OMP Git installs. Check the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) and the specific download links below for archives. Check the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) independently for OMP's npm package. If your route is not available, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). The [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) supplements these endpoints with observed verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
 
 ## Codex
 
