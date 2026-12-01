@@ -6,6 +6,8 @@
 
 ## Current feature matrix
 
+**Pi is not a fourth published integration.** The [staged Pi 1.7.0 terminal route](installation.md#pi-terminal) adds one local status command to the portable skill. Its deterministic capability evidence and blocked live teaching gate are separate from v3.0.0 public acquisition.
+
 Evidence is Linux x64 only. Public acquisition checked signed `v3.0.0` at [`a987d9ac`](https://github.com/taibenvenuti/elivibe/tree/a987d9acd50be7fad82694dac473dfa2e1d565cc) and the published npm tarball. The [2026-11-29 native checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) remains historical evidence for unchanged behavior; see the [corrections](review-corrections.md) for later source handling, packaging and efficiency checks. Status applies to the named capability, surface and evidence pin. Rows below the published routes summarize scoped qualification, not a retest of every capability after publication:
 
 - **V** — verified supported; **L** — supported with limitations; **E** — experimental; **U** — unsupported; **N** — not yet verified.
@@ -31,6 +33,17 @@ Evidence is Linux x64 only. Public acquisition checked signed `v3.0.0` at [`a987
 The [public v3.0.0 checks](compatibility.md#tested-combinations-at-v300) matched the marketplace checkouts to the signed tag. OMP RPC, Codex App Server and Claude SDK each kept the original handoff once in the applicable explanation request; the OMP standalone probe verified explicit-only skill loading instead. The public Codex and Claude checks discovered `more` but did not invoke it. These checks did not re-run the historical terminal picker, fork, compaction or update/rollback fixtures, nor did they validate provider behavior.
 
 The two Codex upstream contracts (trusted native skill selection for scoped veto and true local plugin actions) and Claude's historical fork-state contract remain real gaps, not release gates requiring identical behavior. See the [prior upstream evidence and issue links](#release-and-remaining-work). Do not substitute raw prompt parsing, guessed fork lineage, a model-backed settings action or a separate launcher.
+
+### Staged Pi 1.7.0 terminal capabilities
+
+| Capability | Qualification and limit |
+|---|---|
+| Explicit teaching and follow-up | **L** `/skill:elivibe [question]` expands the canonical skill into an ordinary Pi model turn. Scripted replies verified that the handoff stayed intact and the explanation replayed on follow-up and resume. **U** Automatic teaching, tracked source binding, persistent eliVibe preferences, a dedicated `more` action and a native veto. |
+| Local controls | **V** The terminal `/elivibe-status` hint made no model request and did not add session content. RPC verified discovery and zero-call handling, not terminal rendering on other clients. |
+| Install and lifecycle | **L** Native local-directory install/removal in a private profile, with reload, restart, reinstall and unrelated-resource checks. The [staged release route](installation.md#pi-terminal) uses the extracted directory, not direct tarball input. **N** Public acquisition, project-scoped trust prompts and advancement or rollback via `pi update`. |
+| Live teaching | **N** The preliminary route returned HTTP 401 before a source handoff. Scripted transport and paired measurements do not establish live answers, provider usage, or human learning. |
+
+See the [pinned Pi evidence](pi-terminal.md), including [context and replay measurements](pi-terminal.md#context-cost-on-the-wire). The package does not isolate teaching from the model or take over Pi's permissions.
 
 ### Context and efficiency matrix
 
@@ -69,6 +82,7 @@ The +3,104 bytes / +642 reference tokens were one extra user-role item containin
 - **OMP adapter:** use native terminal for picker save/cancel and RPC for deterministic policy/payload checks. Verify Manual/Off, independent depth, representative Light/Full, opt-out/exact format, zero-call local controls, explicit source and `more` after an intervening reply, refusal on missing identity, abort and later tools, branch cutoff and resume. Treat bundled skill commands as a separate guidance-only route.
 - **Codex CLI skill:** verify the installed action names and bytes, explicit picker selection separately from submitted App Server requests, no initial skill injection for ordinary unselected prompts, action-specific guidance and retained handoff/lesson in the actual request, ordinary follow-up and native removal. Evaluate ambiguous/missing context, unrelated intervening turns and self-contained questions with actual model replies before claiming their semantic success. Do not require or advertise Mod-like veto, local controls or preferences.
 - **Claude Code admitted Mod:** verify actual Mod admission, ordinary native policy, negative origins, local refusal without model requests, source positions, covered Read denial and next-turn recovery. Exercise SDK interruption/compaction/fork separation independently from terminal composer preferences/pane and real Light/Full first replies. Same-ID resume is required; a new fork must default and refuse unavailable source identity, not silently inherit post-cutoff state. Disabled-hook discovery verifies the downgrade only, not fallback teaching quality or Mod guarantees.
+- **Pi terminal:** use the named [local-directory route](installation.md#pi-terminal) and Pi 1.7.0 in a private profile and a scratch project. Check the no-inference status hint in the terminal; use scripted RPC for one exact skill registration, unchanged handoff, ordinary follow-up, session replay and ordinary tools. Remove the same registration and check both entries are gone while unrelated controls survive. Keep live-provider and public-download checks distinct.
 - **Contexts and future surfaces:** verify exclusion and display separately, including actual request and summary/replay paths and the exact client. Do not extrapolate CLI, SDK, RPC, terminal or ACP evidence to desktop, IDE, web, mobile, other versions or providers. Unchanged accepted behavior can retain its scoped evidence; renew it when the host pin, relevant payload/adapter behavior, or distribution path changes.
 
 ## Historical parity checkpoint

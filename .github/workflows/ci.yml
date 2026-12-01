@@ -74,7 +74,7 @@ jobs:
           printf '%s  %s\n' e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca \
             "$RUNNER_TEMP/omp" | sha256sum --check
           chmod +x "$RUNNER_TEMP/omp"
-      - name: Exercise the verified artifacts in an isolated native session
+      - name: Verify the release artifacts and exercise OMP in an isolated native session
         run: |
           sha=$(git rev-parse HEAD)
           candidate=$(node -p 'require("./package.json").version')

@@ -2,6 +2,10 @@
 
 **eliVibe v3.0.0 is published and publicly verified** on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) and [npm](https://www.npmjs.com/package/elivibe/v/3.0.0), under GPL-3.0-only. Start with [installation and migration](installation.md) and the [published compatibility matrix](compatibility.md). The two packaged actions are now `elivibe:explain` and `elivibe:more`; standalone and OMP command names did not change.
 
+## v3.1.0 release preparation
+
+The [staged instructions](installation.md) pin v3.1.0, but this record does not confirm a v3.1.0 tag, upload, registry entry, marketplace acquisition or public download. The additional Pi route is a versioned GitHub release archive installed as an extracted directory in an isolated Pi 1.7.0 profile. [Deterministic qualification and context counts](pi-terminal.md) are separate from the live provider attempt that stopped at HTTP 401 before the source handoff. There is no live Pi teaching result.
+
 ## v3.0.0 release identity
 
 Signed annotated tag `v3.0.0`, object `c2a6918c1f8818c2d0a9ce969b91905de6dcec15`, peels to [protected main `a987d9ac`](https://github.com/taibenvenuti/elivibe/commit/a987d9acd50be7fad82694dac473dfa2e1d565cc), tree `017e270a68db6a422d8ab9c0b109f574ac62c9e5`. The [exact Corresponding Source](https://codeload.github.com/taibenvenuti/elivibe/tar.gz/a987d9acd50be7fad82694dac473dfa2e1d565cc) was accessible anonymously. Stable GitHub release `462998266` was published at `2026-11-30T06:39:47Z`; npm published at `2026-11-30T07:01:36.289Z`. At closure both `elivibe@3.0.0` and npm `latest` resolved to the approved GPL-3.0-only tarball.

@@ -1,7 +1,7 @@
 {
   "name": "elivibe",
   "displayName": "eliVibe",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Learning companion for AI coding agents: conceptual explanations of Claude Code handoffs.",
   "author": {
     "name": "Tai Benvenuti"
@@ -11,7 +11,7 @@
   "license": "GPL-3.0-only",
   "skills": "./skills",
   "icon": "./icon.png",
-  "documentationUrl": "https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md",
+  "documentationUrl": "https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md",
   "supportUrl": "https://github.com/taibenvenuti/elivibe/issues",
-  "privacyPolicyUrl": "https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md"
+  "privacyPolicyUrl": "https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/privacy.md"
 }

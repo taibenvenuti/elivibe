@@ -2,14 +2,14 @@
 
 eliVibe explains how the pieces of a technical handoff fit together, why they matter, and what the available evidence leaves open. It preserves the original handoff and does not verify the work independently.
 
-Install the current release, v3.0.0, from your project directory:
+Use these staged v3.1.0 commands from your project directory once the GitHub tag is public. Until then, use the [published v3.0.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#claude-code).
 
 ```sh
-claude plugin marketplace add 'taibenvenuti/elivibe#v3.0.0' --scope local &&
+claude plugin marketplace add 'taibenvenuti/elivibe#v3.1.0' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
-Start a fresh session in that project. See [installation and rollback](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#migrate-from-v200), [capabilities by host](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/parity.md#current-feature-matrix), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/privacy.md).
+Start a fresh session in that project. See [installation and rollback](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#migrate-from-v200), [capabilities by host](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/parity.md#current-feature-matrix), and [what reaches the model](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/privacy.md).
 
 - When native features are available, bare `/elivibe:explain` uses the latest intact handoff; `/elivibe:explain --handoff <focus>` focuses on that same handoff.
 - For a free-form question or pasted context, use `/elivibe:explain QUESTION`; use `/elivibe:explain source: TEXT` to explicitly replace retained context with the pasted facts. Neither binds a handoff for a later `more`.

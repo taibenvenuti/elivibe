@@ -2,6 +2,12 @@
 
 eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. The [v3.0.0 release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) is GPL-3.0-only. See [installation](installation.md) for route and migration commands, [status](status.md) for exact identities, and the [host feature matrix](parity.md#current-feature-matrix) for capabilities and evidence limits.
 
+## Staged v3.1.0 addition: Pi terminal
+
+The [Pi 1.7.0 qualification](pi-terminal.md) is limited to Linux x64 and a user-scoped native local directory in an isolated profile. The package adds the explicit `/skill:elivibe` invocation and `/elivibe-status`, a local terminal hint. Scripted requests exercised the inline explanation path, follow-up, ordinary tools and resume. There is no automatic teaching, native source binding, saved eliVibe preferences or scoped tool veto. A live provider attempt returned HTTP 401 before the initial handoff; no live teaching or explanation was observed.
+
+The [staged archive route](installation.md#pi-terminal) verifies and extracts `elivibe-pi-3.1.0.tar.gz` before passing its directory to `pi install`. Do not infer publication, other platforms or client surfaces, or support for the tarball, repository root, registry install or Pi package-manager upgrade/rollback from this evidence. Existing published host pins and evidence remain below.
+
 ## Tested combinations at v3.0.0
 
 Public verification on Linux x64 used the signed `v3.0.0` tag at [`a987d9ac`](https://github.com/taibenvenuti/elivibe/tree/a987d9acd50be7fad82694dac473dfa2e1d565cc) and the pinned npm package. Acquisition and lifecycle checks used disposable profiles (Claude: local project scope). The inference checks used scripted loopback replies, not live models.
@@ -86,6 +92,7 @@ Adding this project's marketplace source to a CLI is neither a tagged GitHub rel
 - [v0.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v0.1.0): OMP 19.2.1 on Linux x64, with synthetic lifecycle checks. Its [older routing limits](https://github.com/taibenvenuti/elivibe/blob/v0.1.0/docs/compatibility.md) apply to those archives, not the current ordinary-host architecture.
 - [v1.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v1.0.0): OMP 19.2.1 on Linux x64. The exact GitHub tag, public npm package, native archive, and standalone ZIP passed discovery, first use, and removal with synthetic replies; registry update and rollback used fixtures. The v1.0.0 standalone ZIP did not ship Codex's explicit-only policy.
 - Native Windows x64: local 0.2.0 build at `d412c3ca89d90cc6748c3ca3c10fb5542b6f76c5`, OMP 19.2.1. The archive linked and discovered both interfaces, then uninstalled without changing the extracted files. Disposable profile, not a sandbox; no registry install or live Windows inference checked. The [historical live OMP walkthrough](product-qa.md#observed-development-walkthrough) used an earlier revision on WSL Linux x64 at `b85ae4420cdb6a86ef99d45eab0be024c8a9f522`, not Windows or 1.1.0.
+- **Pi 1.7.0, Linux terminal (unreleased candidate):** [standalone and native package evidence](pi-terminal.md). Deterministic host behavior is separate from the blocked live teaching walkthrough and from published acquisition.
 - **Future only:** See the [harness roadmap](harness-roadmap.md) for possible routes and the evidence still required on untested hosts and surfaces.
 
 These results do not establish other host versions, platforms or providers, directory acceptance, security certification, or explanation effectiveness.

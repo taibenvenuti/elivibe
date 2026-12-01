@@ -22,9 +22,12 @@ function generated(file, value) {
   }
 }
 
-const canonical = read("skills/elivibe/SKILL.md").toString("utf8");
-const [, frontmatter, methodology] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(canonical) ?? [];
+const canonical = read("skills/elivibe/SKILL.md");
+const [, frontmatter, methodology] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(canonical.toString("utf8")) ?? [];
 if (!frontmatter?.includes("name: elivibe\n") || !methodology?.trim()) throw new Error("Invalid canonical teaching skill");
+
+generated("adapters/pi/skills/elivibe/SKILL.md", canonical);
+generated("adapters/pi/LICENSE", read("skills/LICENSE"));
 
 for (const host of ["claude", "codex"]) {
   const plugin = `adapters/${host}`;

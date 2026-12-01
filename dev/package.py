@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Tai Benvenuti
 
-"""Build and verify the two eliVibe archives from a Git commit."""
+"""Build and verify the eliVibe release archives from a Git commit."""
 
 import argparse
 import gzip
@@ -68,6 +68,13 @@ HOST_FILES = {
     )
     for directory, files in HOST_FILES.items()
 }
+PI = "elivibe-pi"
+PI_ROOT = "adapters/pi"
+PI_MANIFEST = f"{PI_ROOT}/package.json"
+PI_ENTRY = f"{PI_ROOT}/index.ts"
+PI_GENERATED = {f"{PI_ROOT}/LICENSE": PLUGIN_LICENSE, f"{PI_ROOT}/{SKILL}": SKILL}
+PI_SOURCES = (PI_MANIFEST, PI_ENTRY, *PI_GENERATED)
+RELEASE_TREES = {**HOST_FILES, PI_ROOT: PI_SOURCES}
 CATALOGS = {".agents/plugins": CODEX_CATALOG, ".claude-plugin": CLAUDE_CATALOG}
 CODEX_POLICY = b"policy:\n  allow_implicit_invocation: false\n"
 LICENSE_ID = "GPL-3.0-only"
@@ -320,6 +327,33 @@ def validate_claude(sources: dict[str, bytes], version: str) -> None:
         raise ValueError("Claude plugin README must have at least 40 words")
 
 
+def validate_pi(sources: dict[str, bytes], version: str) -> None:
+    manifest = json.loads(sources[PI_MANIFEST])
+    description = (
+        manifest.pop("description", None) if isinstance(manifest, dict) else None
+    )
+    if (
+        not isinstance(description, str)
+        or not description.strip()
+        or manifest
+        != {
+            "name": PI,
+            "version": version,
+            "license": LICENSE_ID,
+            "private": True,
+            "type": "module",
+            "pi": {"extensions": ["./index.ts"], "skills": [f"./{SKILL}"]},
+        }
+        or manifest["private"] is not True
+    ):
+        raise ValueError(f"invalid Pi package manifest: {PI_MANIFEST}")
+    if not sources[PI_ENTRY].strip():
+        raise ValueError(f"empty Pi extension: {PI_ENTRY}")
+    for copy, canonical in PI_GENERATED.items():
+        if sources[copy] != sources[canonical]:
+            raise ValueError(f"{copy} differs from {canonical}")
+
+
 def host_directories(files: tuple[str, ...]) -> dict[str, set[str]]:
     directories: dict[str, set[str]] = {}
     for name in files:
@@ -335,7 +369,7 @@ def validate_checkout_metadata(root: Path, version: str) -> None:
     for directory in (".agents", *CATALOGS, "adapters"):
         if not stat.S_ISDIR((root / directory).lstat().st_mode):
             raise ValueError(f"invalid host manifest directory: {directory}")
-    for files in HOST_FILES.values():
+    for files in RELEASE_TREES.values():
         for directory, children in sorted(host_directories(files).items()):
             path = root / directory
             if (
@@ -345,10 +379,11 @@ def validate_checkout_metadata(root: Path, version: str) -> None:
                 raise ValueError(f"unexpected host plugin tree: {directory}")
     sources = {}
     for name in (
+        SKILL,
         PLUGIN_LICENSE,
         *SKILL_METADATA,
         *CATALOGS.values(),
-        *(name for files in HOST_FILES.values() for name in files),
+        *(name for files in RELEASE_TREES.values() for name in files),
     ):
         path = root / name
         mode = path.lstat().st_mode
@@ -358,6 +393,7 @@ def validate_checkout_metadata(root: Path, version: str) -> None:
     validate_host_assets(sources)
     validate_codex(sources, version)
     validate_claude(sources, version)
+    validate_pi(sources, version)
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -434,7 +470,7 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
         *NATIVE_SOURCES,
         "skills",
         *CATALOGS,
-        *HOST_FILES,
+        *RELEASE_TREES,
         "NOTICE",
         *OTHER_DISCOVERY_PATHS,
     )
@@ -468,7 +504,7 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
         }
         if members != {stem, catalog.encode()}:
             raise ValueError(f"unexpected marketplace tree: {directory}")
-    for directory, files in HOST_FILES.items():
+    for directory, files in RELEASE_TREES.items():
         stem = directory.encode()
         members = {
             name for name in entries if name == stem or name.startswith(stem + b"/")
@@ -483,7 +519,7 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
         *NATIVE_SOURCES,
         *SKILL_METADATA,
         *CATALOGS.values(),
-        *(name for files in HOST_FILES.values() for name in files),
+        *(name for files in RELEASE_TREES.values() for name in files),
         PLUGIN_LICENSE,
         SKILL_LICENSE,
     )
@@ -504,7 +540,23 @@ def release_sources(root: Path, version: str, commit: str) -> dict[str, bytes]:
     validate_host_assets(sources)
     validate_codex(sources, version)
     validate_claude(sources, version)
+    validate_pi(sources, version)
     return sources
+
+
+def tar_gz(members: dict[str, bytes]) -> bytes:
+    output = io.BytesIO()
+    with (
+        gzip.GzipFile(filename="", fileobj=output, mode="wb", mtime=0) as compressed,
+        tarfile.open(
+            fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT
+        ) as archive,
+    ):
+        for name, data in members.items():
+            member = tarfile.TarInfo(name)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+    return output.getvalue()
 
 
 def artifacts(
@@ -526,21 +578,19 @@ def artifacts(
                 member.create_system = 3
                 member.external_attr = (stat.S_IFREG | 0o644) << 16
                 archive.writestr(member, sources[source])
-    native = io.BytesIO()
-    with (
-        gzip.GzipFile(filename="", fileobj=native, mode="wb", mtime=0) as compressed,
-        tarfile.open(
-            fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT
-        ) as archive,
-    ):
-        for name in (*NATIVE_SOURCES, "NOTICE"):
-            if name in sources:
-                member = tarfile.TarInfo(f"{NATIVE}/{name}")
-                member.size = len(sources[name])
-                archive.addfile(member, io.BytesIO(sources[name]))
+    native = {
+        f"{NATIVE}/{name}": sources[name]
+        for name in (*NATIVE_SOURCES, "NOTICE")
+        if name in sources
+    }
+    pi = {
+        f"{PI}-{version}/{name.removeprefix(f'{PI_ROOT}/')}": sources[name]
+        for name in PI_SOURCES
+    }
     files = {
         f"elivibe-{version}.zip": portable.getvalue(),
-        f"{NATIVE}-{version}.tar.gz": native.getvalue(),
+        f"{NATIVE}-{version}.tar.gz": tar_gz(native),
+        f"{PI}-{version}.tar.gz": tar_gz(pi),
     }
     files[SUMS] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in files.items()

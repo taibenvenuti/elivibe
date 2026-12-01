@@ -56,6 +56,10 @@ The skill asks the model not to use tools just to explain. It adds neither permi
 
 Standalone skills keep their v2.0.0 names and do not acquire adapter features. See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged names. The [evidence ledger](parity.md) separates pinned public acquisition, scripted replies, real pickers and live-model observations.
 
+## Staged Pi terminal package
+
+The [Pi adapter](../adapters/pi/index.ts) registers `/elivibe-status` as a local terminal hint. Its [package manifest](../adapters/pi/package.json) also declares the unchanged canonical skill; `/skill:elivibe` uses Pi's normal conversation and model. This is native package registration for explicit prompt guidance and local help, not source binding, automatic teaching, persisted preferences or a scoped tool veto. See the [staged local-directory route](installation.md#pi-terminal) and [qualified surface](pi-terminal.md).
+
 ## Adding another host
 
 Start with the smallest native route that helps users. Prove discovery, explicit invocation and removal on a pinned surface and version. Add executable integration only for a specific benefit the skill alone cannot deliver, with evidence for every capability claimed. Source identity, compaction, trust, persistence, cancellation, tools and ordinary-turn behavior each need checks if the integration depends on them. See the [compatibility matrix](compatibility.md), the [harness roadmap](harness-roadmap.md) and the [contributor guide](../CONTRIBUTING.md).
