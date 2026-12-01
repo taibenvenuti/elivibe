@@ -1,14 +1,14 @@
 # Host capabilities and acceptance evidence
 
-**Published: [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0), on GitHub and npm.** [ADR 0008](../design/adr/0008-capability-based-integrations.md) sets the goal: cover more surfaces and use the richest verified native capabilities on each, without requiring feature parity. This page separates capability evidence from public-release observations. [Compatibility](compatibility.md) records published routes; [the roadmap](harness-roadmap.md) covers unverified surfaces.
+**Published: [v3.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0), on GitHub and npm** (public hosts OMP 19.2.1, Claude Code 2.1.332, Codex 0.172.0), following [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0). [ADR 0008](../design/adr/0008-capability-based-integrations.md) sets the goal: cover more surfaces and use the richest verified native capabilities on each, without requiring feature parity. This page separates capability evidence from public-release observations. [Compatibility](compatibility.md) records published routes; [the roadmap](harness-roadmap.md) covers unverified surfaces.
 
 **Historical engineering review:** independent verification of [`4a322885`](https://github.com/taibenvenuti/elivibe/commit/4a322885e45913629b52b991ee8c61d35a2c1bd3) closed [CTRL-1](review-corrections.md#independent-re-review-local-controls-and-source-freshness) and returned **A — approve for version preparation**. Both original high findings and the other accepted dispositions remained closed. The earlier rejection and bounded correction evidence are retained. That review approved engineering behavior, not merge or publication.
 
 ## Current feature matrix
 
-**Pi is not a fourth published integration.** The [staged Pi 1.7.0 terminal route](installation.md#pi-terminal) adds one local status command to the portable skill. Its deterministic capability evidence and blocked live teaching gate are separate from v3.0.0 public acquisition.
+**Pi is a published v3.1.0 release-archive route, not a capability-parity integration.** The [Pi 1.7.0 terminal route](installation.md#pi-terminal) (Linux x64, archive only; no npm or Git install) adds one local status command to the portable skill. Its deterministic capability evidence and blocked live teaching gate (HTTP 401) are separate from the other hosts' evidence, and no upgrade path or parity is claimed.
 
-Evidence is Linux x64 only. Public acquisition checked signed `v3.0.0` at [`a987d9ac`](https://github.com/taibenvenuti/elivibe/tree/a987d9acd50be7fad82694dac473dfa2e1d565cc) and the published npm tarball. The [2026-11-29 native checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) remains historical evidence for unchanged behavior; see the [corrections](review-corrections.md) for later source handling, packaging and efficiency checks. Status applies to the named capability, surface and evidence pin. Rows below the published routes summarize scoped qualification, not a retest of every capability after publication:
+Evidence is Linux x64 only. Public acquisition checked signed `v3.1.0` at [`f2022196`](https://github.com/taibenvenuti/elivibe/tree/f2022196d4f7f9b5c4cc765f76bf993cef33eb36), the four GitHub release assets and the published npm tarball. The [2026-11-29 native checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) remains historical evidence for unchanged behavior; see the [corrections](review-corrections.md) for later source handling, packaging and efficiency checks. Status applies to the named capability, surface and evidence pin. Rows below the published routes summarize scoped qualification, not a retest of every capability after publication:
 
 - **V** — verified supported; **L** — supported with limitations; **E** — experimental; **U** — unsupported; **N** — not yet verified.
 - **Native** describes a host mechanism; **guidance** describes model instructions, not enforcement. Scripted replies prove integration behavior, not source reasoning or teaching quality.
@@ -34,13 +34,13 @@ The [public v3.0.0 checks](compatibility.md#tested-combinations-at-v300) matched
 
 The two Codex upstream contracts (trusted native skill selection for scoped veto and true local plugin actions) and Claude's historical fork-state contract remain real gaps, not release gates requiring identical behavior. See the [prior upstream evidence and issue links](#release-and-remaining-work). Do not substitute raw prompt parsing, guessed fork lineage, a model-backed settings action or a separate launcher.
 
-### Staged Pi 1.7.0 terminal capabilities
+### Pi 1.7.0 terminal capabilities
 
 | Capability | Qualification and limit |
 |---|---|
 | Explicit teaching and follow-up | **L** `/skill:elivibe [question]` expands the canonical skill into an ordinary Pi model turn. Scripted replies verified that the handoff stayed intact and the explanation replayed on follow-up and resume. **U** Automatic teaching, tracked source binding, persistent eliVibe preferences, a dedicated `more` action and a native veto. |
 | Local controls | **V** The terminal `/elivibe-status` hint made no model request and did not add session content. RPC verified discovery and zero-call handling, not terminal rendering on other clients. |
-| Install and lifecycle | **L** Native local-directory install/removal in a private profile, with reload, restart, reinstall and unrelated-resource checks. The [staged release route](installation.md#pi-terminal) uses the extracted directory, not direct tarball input. **N** Public acquisition, project-scoped trust prompts and advancement or rollback via `pi update`. |
+| Install and lifecycle | **L** Native local-directory install/removal in a private profile, with reload, restart, reinstall and unrelated-resource checks. The [published release route](installation.md#pi-terminal) uses the extracted directory, unregistered before change or removal, not direct tarball input. **N** Public-profile acquisition checks, project-scoped trust prompts and advancement or rollback via `pi update`. |
 | Live teaching | **N** The preliminary route returned HTTP 401 before a source handoff. Scripted transport and paired measurements do not establish live answers, provider usage, or human learning. |
 
 See the [pinned Pi evidence](pi-terminal.md), including [context and replay measurements](pi-terminal.md#context-cost-on-the-wire). The package does not isolate teaching from the model or take over Pi's permissions.

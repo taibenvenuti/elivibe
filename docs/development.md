@@ -46,7 +46,7 @@ The native sandbox checks its own non-root identity, dropped capabilities, disti
 
 ## Codex and Claude Code package checks
 
-When changing the [Codex and Claude Code integrations shipped in v3.0.0](parity.md#current-feature-matrix), regenerate checked-in host resources with `node dev/generate-host-resources.mjs`. Regular product checks compare those bytes and exercise the adapter contracts without a provider account. See [integration authoring](integration-authoring.md) and the [paired context-efficiency fixture](context-efficiency.md) for a new host. On Linux with the respective CLI (Codex 0.172.0 or Claude Code 2.1.332), run the native fixture against the revision under review:
+When changing the [Codex and Claude Code integrations shipped in v3.1.0](parity.md#current-feature-matrix), regenerate checked-in host resources with `node dev/generate-host-resources.mjs`. Regular product checks compare those bytes and exercise the adapter contracts without a provider account. See [integration authoring](integration-authoring.md) and the [paired context-efficiency fixture](context-efficiency.md) for a new host. On Linux with the respective CLI (Codex 0.172.0 or Claude Code 2.1.332), run the native fixture against the revision under review:
 
 ```sh
 python3.14 dev/native_codex.py
@@ -55,7 +55,7 @@ python3.14 dev/native_claude.py
 
 Both create disposable homes and loopback-only network namespaces. The drivers use synthetic responses and no production hook trust or authentication. Exit 77 means a prerequisite was unavailable, not a pass. The Claude driver uses native SDK entrypoints; it does not prove terminal composer mode changes or onboarding. Qualification of a real install, hosted CI, and a live model walkthrough are separate results.
 
-The [v3.0.0 release record](status.md#v300-release-identity) covers public acquisition separately. For reproduction, use the signed release tag; a checkout with the same manifest version is not the released tree.
+The [v3.1.0 release record](status.md#v310-release-identity) covers public acquisition separately. For reproduction, use the signed release tag; a checkout with the same manifest version is not the released tree.
 
 ### Published v2.0.0 and historical skill-only checks
 

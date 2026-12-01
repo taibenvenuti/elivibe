@@ -46,7 +46,7 @@ The skill asks the model not to use tools just to explain. It adds neither permi
 
 <a id="unreleased-candidate-integrations"></a>
 
-## Published v3.0.0 integrations
+## Published v3.1.0 integrations
 
 | Host | Packaged route | Boundary |
 |---|---|---|
@@ -56,9 +56,9 @@ The skill asks the model not to use tools just to explain. It adds neither permi
 
 Standalone skills keep their v2.0.0 names and do not acquire adapter features. See [migration and rollback](installation.md#migrate-from-v200) for the breaking packaged names. The [evidence ledger](parity.md) separates pinned public acquisition, scripted replies, real pickers and live-model observations.
 
-## Staged Pi terminal package
+## Pi terminal package
 
-The [Pi adapter](../adapters/pi/index.ts) registers `/elivibe-status` as a local terminal hint. Its [package manifest](../adapters/pi/package.json) also declares the unchanged canonical skill; `/skill:elivibe` uses Pi's normal conversation and model. This is native package registration for explicit prompt guidance and local help, not source binding, automatic teaching, persisted preferences or a scoped tool veto. See the [staged local-directory route](installation.md#pi-terminal) and [qualified surface](pi-terminal.md).
+The [Pi adapter](../adapters/pi/index.ts) registers `/elivibe-status` as a local terminal hint. Its [package manifest](../adapters/pi/package.json) also declares the unchanged canonical skill; `/skill:elivibe` uses Pi's normal conversation and model. This is native package registration for explicit prompt guidance and local help, not source binding, automatic teaching, persisted preferences or a scoped tool veto. See the [extracted-directory route](installation.md#pi-terminal) and [qualified surface](pi-terminal.md).
 
 ## Adding another host
 
