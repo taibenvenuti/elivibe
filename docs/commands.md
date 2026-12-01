@@ -9,7 +9,7 @@ Use the row for the installed route. The [capability matrix](parity.md#current-f
 | Codex CLI marketplace | `$elivibe:explain [question]`; `$elivibe:more [focus]` deepens a prior explanation. |
 | Claude Code CLI marketplace | `/elivibe:explain [question]` and `/elivibe:more`; local `/elivibe` controls and native source binding require Mod admission. |
 | Codex CLI / Claude Code CLI standalone skill | `$elivibe [question]` / `/elivibe [question]`. |
-| Pi terminal (staged v3.1.0) | `/skill:elivibe [question]`; `/elivibe-status` shows local help without a model call. |
+| Pi terminal (v3.1.0) | `/skill:elivibe [question]`; `/elivibe-status` shows local help without a model call. |
 
 For the standalone skill, OMP skill entry point or Pi skill, name the handoff or paste the relevant non-sensitive excerpt if it is unclear. Ask deeper questions in ordinary chat; these entry points have no dedicated `more`, persistent settings or eliVibe-enforced tool veto.
 

@@ -2,7 +2,7 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-These instructions are pinned to **v3.1.0**; they do not establish publication. Check the [GitHub tag](https://github.com/taibenvenuti/elivibe/tree/v3.1.0) for Codex and Claude Code catalog installs and OMP Git installs. Check the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) and the specific download links below for archives. Check the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) independently for OMP's npm package. If your route is not available, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). The [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) supplements these endpoints with observed verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
+These instructions are pinned to **v3.1.0**, the current published release, tested with OMP 19.2.1, Claude Code 2.1.332 and Codex 0.172.0 on Linux x64. Use the [GitHub tag](https://github.com/taibenvenuti/elivibe/tree/v3.1.0) for Codex and Claude Code catalog installs and OMP Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) for archives, and the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) for OMP's npm package. To roll back, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). The [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) supplements these endpoints with observed verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
 
 ## Codex
 
@@ -82,9 +82,9 @@ A profile is not a sandbox. Use the [native smoke procedure](development.md#nati
 
 ## Pi terminal
 
-Use the **Pi 1.7.0** terminal on Linux x64; the release qualification used Node 24.21.0. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
+Use the **Pi 1.7.0** terminal on Linux x64; the release qualification used Node 24.21.0. The published GitHub release archive is the only supported Pi route: do not install from npm or Git, and do not pass the tarball, repository root or OMP npm package to `pi install`. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
 
-After publication, download [elivibe-pi-3.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-pi-3.1.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). To rehearse with retained candidate files without touching your personal profile, follow the [isolated procedure](pi-terminal.md#install-the-candidate-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
+Download [elivibe-pi-3.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-pi-3.1.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). To verify the release in a separate isolated profile, follow the [isolated procedure](pi-terminal.md#install-the-candidate-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
 
 ```sh
 checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
@@ -95,9 +95,9 @@ checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if 
   pi install "$install_dir/elivibe-pi-3.1.0"
 ```
 
-Keep the extracted directory at that path. Start a fresh `pi` terminal in the profile that owns the registration. `/elivibe-status` displays the invocation without credentials or inference. After an ordinary handoff, enter `/skill:elivibe` followed by an optional question; this uses your normal Pi model access.
+Keep the extracted directory at that path; Pi loads directly from it. Start a fresh `pi` terminal in the profile that owns the registration. `/elivibe-status` displays the invocation without credentials or inference. After an ordinary handoff, enter `/skill:elivibe` followed by an optional question; this uses your normal Pi model access. A live provider attempt returned HTTP 401 before the source handoff, so no live Pi teaching has been observed.
 
-To remove it, exit Pi, run `pi remove "$install_dir/elivibe-pi-3.1.0"` with the original absolute path and same profile, then restart Pi. Only delete the directory after unregistering it. To change versions, verify and extract the other pinned archive into a separate directory, unregister the old path, register the new one and restart. To roll back, reverse the registrations using the exact retained directories. This is manual path replacement, not automatic package upgrade. Do not pass the compressed archive, repository root, or OMP npm package to `pi install`.
+To change or remove it, exit Pi and unregister first: run `pi remove "$install_dir/elivibe-pi-3.1.0"` with the original absolute path and same profile, then restart Pi. Only delete the directory after unregistering it. To change versions, verify and extract the other pinned archive into a separate directory, unregister the old path, register the new one and restart. To roll back, reverse the registrations using the exact retained directories. This is manual path replacement, not automatic package upgrade.
 
 ## Try your first explanation
 
@@ -135,7 +135,7 @@ A resumed branch keeps its saved mode and depth. In particular, a saved **Light*
 
 Record the installed version, source, and scope before changing anything. Change the pin deliberately to update or roll back; a marketplace refresh alone doesn't advance a pinned tag. Use the same profile or project where you installed eliVibe, and leave unrelated registrations and caches alone.
 
-To roll back to the last published release, use its [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). For older releases, see [migration from v2.0.0](#migrate-from-v200) or the [published v2.0.0 rollback guide](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#update-roll-back-or-uninstall). Keep your previous verified copy until you've checked the replacement; do not overwrite linked directories. For Pi, use the [profile-specific removal steps](#pi-terminal); v3.0.0 did not ship a Pi package.
+To roll back to the previous published release, use its [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). For older releases, see [migration from v2.0.0](#migrate-from-v200) or the [published v2.0.0 rollback guide](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#update-roll-back-or-uninstall). Keep your previous verified copy until you've checked the replacement; do not overwrite linked directories. For Pi, use the [profile-specific removal steps](#pi-terminal); v3.0.0 did not ship a Pi package.
 
 ### Codex plugin
 
@@ -197,7 +197,7 @@ checksum=$(awk '$2 == "elivibe-3.1.0.zip" { line = $0; count++ } END { if (count
 
 Stop if the manifest entry is missing, duplicated or doesn't verify. Use only the extracted `elivibe/` folder as the skill source. Leave the ZIP's root `README.md` and `LICENSE` in staging; keep the nested `elivibe/LICENSE` and copyright notice with the copied skill.
 
-**If you cannot download the release ZIP:** you can download the [v3.1.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.1.0.zip) once the tag is public. Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; for a checksum-verified bundle, use the release ZIP and its manifest. Neither source needs a clone or build.
+**If you cannot download the release ZIP:** you can download the [v3.1.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.1.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; for a checksum-verified bundle, use the release ZIP and its manifest. Neither source needs a clone or build.
 
 For the older OMP-only release, follow the [v1.0.0 standalone skill instructions](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md#standalone-skill). **Do not install that ZIP in Codex:** it lacks `agents/openai.yaml`, the file that keeps Codex invocation explicit-only.
 

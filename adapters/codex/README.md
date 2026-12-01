@@ -2,7 +2,7 @@
 
 eliVibe explains how the pieces of a technical handoff fit together, why they matter, and what the available evidence leaves open. It preserves the original handoff and does not verify the work independently.
 
-Use these staged v3.1.0 commands from your shell once the GitHub tag is public. Until then, use the [published v3.0.0 instructions](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md#codex).
+Use these v3.1.0 commands from your shell.
 
 ```sh
 codex plugin marketplace add taibenvenuti/elivibe@v3.1.0 &&

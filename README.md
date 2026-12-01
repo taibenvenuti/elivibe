@@ -12,15 +12,15 @@ eliVibe is an open-source learning companion for AI coding agents. It turns ever
 
 **eliVibe supplement:** “A checksum is a fingerprint of the bytes. Matching one is evidence that the copy matches the reference, not that the application can use those bytes. A restore test checks the missing link: can the application actually open and use the restored data?”
 
-This is an authored illustration, not model output, an observation from a real restore, or evidence of teaching effectiveness. The staged v3.1.0 guide has a [longer handoff and deeper questions](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/qa-examples.md#9-a-full-handoff-with-follow-up-questions).
+This is an authored illustration, not model output, an observation from a real restore, or evidence of teaching effectiveness. The v3.1.0 guide has a [longer handoff and deeper questions](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/qa-examples.md#9-a-full-handoff-with-follow-up-questions).
 
 ## Try it
 
 Use a coding agent you already have working. eliVibe uses that agent's ordinary conversation and model, with no separate account, key, or build. Install **one** copy per host.
 
-These instructions are pinned to **v3.1.0**. Check the [tagged source on GitHub](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/README.md) for Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) for downloadable assets, and the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) independently for OMP's npm install. These routes may become available at different times. If your route is not available, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md).
+These instructions are pinned to **v3.1.0**, the current published release, tested with OMP 19.2.1, Claude Code 2.1.332 and Codex 0.172.0 on Linux x64. Its routes are the [tagged source on GitHub](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/README.md) for Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) for downloadable assets, and the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) for OMP's npm install. To roll back, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md).
 
-Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, where publication is separate from a tagged GitHub release.
+Codex and Claude Code use this repository's catalogs; eliVibe is not listed in their vendor directories. The OMP command uses npm, separate from the tagged GitHub release.
 
 ### Codex
 
@@ -50,7 +50,7 @@ In a new OMP session, finish a task and enter `/elivibe` on its own. Prefer GitH
 
 ### Pi terminal
 
-On Pi **1.7.0** (Linux x64 tested), [verify and extract the v3.1.0 Pi archive, then register its directory with Pi](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal). This uses your usual Pi profile. Do not install the tarball, repository root or OMP npm package into Pi. In that profile, `/elivibe-status` is local help with no model request. Use `/skill:elivibe [question]` for an ordinary model turn. There is no automatic teaching, native source binding or tool veto on this route. Scripted checks establish routing and lifecycle, not live model behavior.
+On Pi **1.7.0** (Linux x64 only), [verify and extract the published v3.1.0 Pi archive, then register its persistent extracted directory with Pi](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal). The archive is the only Pi route: do not use `pi install` with npm or Git sources, the tarball, the repository root or the OMP npm package. To change or remove it, unregister the old directory first. `/skill:elivibe [question]` is an ordinary Pi model turn, and `/elivibe-status` is local help with no model request. There is no automatic teaching, native source binding or tool veto. Scripted checks establish routing and lifecycle; the live Pi teaching attempt returned HTTP 401, so no live Pi teaching has been observed.
 
 For any host, add a focused follow-up in the same conversation. For the example above, ask “What would opening the restored archive actually prove?” Adapt the question to your report's evidence, then continue coding without invoking eliVibe again. No report handy? [Try a copyable fictional handoff](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#try-your-first-explanation).
 

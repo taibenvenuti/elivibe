@@ -9,7 +9,7 @@
 | OMP adapter: help, status, settings or a preference change | Local controls. No explanation request. |
 | Admitted Claude Code Mod | Explicit actions use an ordinary model turn. Light and Full add guidance to eligible terminal composer turns, not SDK work. Local controls do not ask the model to explain. |
 | Prompt-only skill (Codex actions, Claude actions without the Mod, or a standalone, OMP or Pi skill invocation) | Uses the host's normal turn. No eliVibe modes, stored preferences or native source tracking; the host can still retain the conversation. |
-| Staged Pi terminal package: `/elivibe-status` | Local terminal help, not a model turn or a stored teaching message. |
+| Pi terminal package (v3.1.0 GitHub release archive): `/elivibe-status` | Local terminal help, not a model turn or a stored teaching message. |
 
 Your host chooses the route, credentials and context under its usual policy. Context may include earlier messages, tool output, other integrations' context and a summary after compaction. eliVibe adds no model client, separate credentials, auxiliary judge, telemetry, hidden fallback or permissions. Accepting a task in one host is not authorization to send it elsewhere.
 
@@ -23,7 +23,7 @@ The project does not collect conversations. If you [give feedback](../CONTRIBUTI
 
 ## Does eliVibe use more context?
 
-Yes. **Teaching stays inline.** Neither the published routes nor the staged Pi package isolate explanations from model history. These effects are separate:
+Yes. **Teaching stays inline.** Neither the published routes nor the Pi terminal package isolate explanations from model history. These effects are separate:
 
 | What to count or check | What happens |
 |---|---|

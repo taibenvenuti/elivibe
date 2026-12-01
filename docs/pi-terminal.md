@@ -1,6 +1,6 @@
 # Pi terminal qualification
 
-**Engineering and live teaching are separate gates.** The [preliminary checkpoint](https://github.com/taibenvenuti/elivibe/tree/6653daef71b06be532b6553fb3e8cbb3b606d21b) recorded HTTP 401 before the model produced the source handoff. That attempt provides no live explanation, follow-up, or teaching-quality result. It does not invalidate deterministic routing evidence or prevent qualifying a native package. Neither type of evidence measures human learning.
+**Pi slice 1 is complete: v3.1.0 ships the terminal package as a public GitHub release archive only, with no npm or other registry route.** Engineering and live teaching are separate gates. The deterministic results below qualify the package; they are separate from the historical [preliminary checkpoint](https://github.com/taibenvenuti/elivibe/tree/6653daef71b06be532b6553fb3e8cbb3b606d21b), which recorded HTTP 401 before the model produced the source handoff. That attempt provides no live explanation, follow-up, or teaching-quality result. It does not invalidate deterministic routing evidence or prevent qualifying a native package. Neither type of evidence measures human learning.
 
 ## Pins and standalone route
 
@@ -45,11 +45,11 @@ No evidence established that the rejected route's authentication changed. To unb
 
 Pi's [package contract](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/packages.md) declares extensions and skills in `package.json#pi`. Its [extension loader](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/extensions/loader.ts) runs executable code in-process. Project trust is not a sandbox. An explicit skill selection does not grant permission to install or run an extension. A pinned reinstall is not proof that `pi update` advances pins.
 
-The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The candidate uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [staged archive instructions](installation.md#pi-terminal) use the same local-directory route; they do not establish public acquisition.
+The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The package uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [archive instructions](installation.md#pi-terminal) use the local-directory route for the public GitHub release archive; no other acquisition route is established.
 
 ### Install the candidate archive in an isolated profile
 
-Use Pi 1.7.0. Run from the directory containing the candidate archive and matching checksum manifest retained from the same signed build:
+Use Pi 1.7.0. Run from the directory containing the archive and its matching checksum manifest, either retained from the same signed build before publication or downloaded from the same GitHub release afterward:
 
 ```sh
 checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS)

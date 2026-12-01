@@ -1,10 +1,49 @@
 # Release status and evidence
 
-**eliVibe v3.0.0 is published and publicly verified** on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) and [npm](https://www.npmjs.com/package/elivibe/v/3.0.0), under GPL-3.0-only. Start with [installation and migration](installation.md) and the [published compatibility matrix](compatibility.md). The two packaged actions are now `elivibe:explain` and `elivibe:more`; standalone and OMP command names did not change.
+**eliVibe v3.1.0 is published and publicly verified** on [GitHub](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) and [npm](https://www.npmjs.com/package/elivibe/v/3.1.0), under GPL-3.0-only. Start with [installation and migration](installation.md) and the [published compatibility matrix](compatibility.md). The Codex and Claude Code packaged actions are `elivibe:explain` and `elivibe:more`; standalone and OMP command names did not change. Pi 1.7.0 on Linux x64 is supported as a terminal extension installed from the extracted versioned GitHub release archive; only the separate context-isolation work remains experimental.
 
-## v3.1.0 release preparation
+## v3.1.0 release identity
 
-The [staged instructions](installation.md) pin v3.1.0, but this record does not confirm a v3.1.0 tag, upload, registry entry, marketplace acquisition or public download. The additional Pi route is a versioned GitHub release archive installed as an extracted directory in an isolated Pi 1.7.0 profile. [Deterministic qualification and context counts](pi-terminal.md) are separate from the live provider attempt that stopped at HTTP 401 before the source handoff. There is no live Pi teaching result.
+Signed annotated tag `v3.1.0`, object `35b342232ce851b9d14a861fd600416fd5763fd7`, peels to [protected main `f2022196`](https://github.com/taibenvenuti/elivibe/commit/f2022196d4f7f9b5c4cc765f76bf993cef33eb36) (`f2022196d4f7f9b5c4cc765f76bf993cef33eb36`), tree `9e72486d6b50e7b1d38cfbb2dc5c1c96d5702fab`; its parent is main `cf66284c9e854d1ffef3e2fd6f2ca1e0fc2aa688`. The tag was verified with a good SSH signature for the owner's GitHub noreply identity (RSA key `SHA256:UF6ZjHpgG1MKi+vsxDRzuJKydcssW5oDM4/RL0bn69g`); GitHub also reported the tag signature as verified. Tag creation used the owner-authorized existing administrator exception to creation ruleset `28233828`, the same mechanism as v3.0.0; immutability ruleset `28233825` was unchanged and the tag push created only `v3.1.0`.
+
+[PR #15](https://github.com/taibenvenuti/elivibe/pull/15) was squash-merged at `2026-12-01T07:29:06Z`. The independently approved head `d90e562c8278658a7543f23fed312df80236e1fd` has the same tree `9e72486d6b50e7b1d38cfbb2dc5c1c96d5702fab` as the merged commit; its pull-request run was `46591970069`. The [actual main push run `46598723934`](https://github.com/taibenvenuti/elivibe/actions/runs/46598723934) for `f2022196d4f7f9b5c4cc765f76bf993cef33eb36` succeeded in both jobs, Product checks (Linux, Python 3.14, Node 24) and Native OMP smoke (Linux x64). Pull-request and actual-main runs are different evidence; the second is the release-commit result.
+
+GitHub draft release `464679471` was created with the four assets below, inspected, then published unchanged as the stable (non-draft, non-prerelease) release at `2026-12-01T11:56:46Z`. Before and after publication the asset IDs, sizes and digests were identical. The [exact Corresponding Source](https://codeload.github.com/taibenvenuti/elivibe/tar.gz/refs/tags/v3.1.0) was accessible anonymously, and `LICENSE`, `docs/installation.md`, `adapters/pi/index.ts` and the Pi skill matched tagged blobs.
+
+| Public asset | Asset ID | Bytes | Verified SHA-256 |
+|---|---:|---:|---|
+| `elivibe-3.1.0.zip` | 817138150 | 83,528 | `724121a2ea6b5781ceb899af173dfad5f6572c9868bca2d7ef3d7ce5223c00d9` |
+| `elivibe-omp-3.1.0.tar.gz` | 817138146 | 25,683 | `09638ce34a955ac5629421c56872e3ae6353e8e2a6ff1d071aad77410092f7bd` |
+| `elivibe-pi-3.1.0.tar.gz` | 817138145 | 13,987 | `770552602a4b20a4eee10b9577c703bb58e36e2a9e191f9c1773a50f29071ea0` |
+| `SHA256SUMS` | 817138147 | 265 | `faa1cd088ec5d51b7ddad0fd486f4aa6812c2da1bc7c66b05dcc3a185d2d3005` |
+
+The npm tarball is not a GitHub asset: `elivibe-3.1.0.tgz`, SHA-256 `50a44bb013a80edc4efccedbd424737c61390eeebf04028c2eac79781aaf24ac`, registry integrity `sha512-mjRCUBQpz+yY7yVWtgbQ3p3xic0vB2JS1CSNhPxQUurU3UZ9HMHexZTF4xPnEXBOhzaWk0X2B7ah/OOFJ+i5rw==`, six files (`LICENSE`, `package.json`, `README.md`, the canonical skill, the OMP adapter and core). The approved npm tarball bytes were checked separately against the registry download. The GitHub assets were compared separately with the retained approved binaries and anonymous downloads; neither comparison implies that the npm tarball matches any GitHub asset.
+
+npm publisher and account: `twilightsaurus`, through one interactive `npm publish` that exited 0 with `+ elivibe@3.1.0`, public access, `latest`, and no separate dist-tag write. Immediate pre-write gates confirmed the account and that `3.1.0` was absent (registry 404, `latest` `3.0.0`). An earlier authentication check (`whoami`) failed with `E401` and wrote nothing. The registry records publication of `3.1.0` at `2026-12-01T12:52:29.438Z`. Anonymous polls returned 404 before that time; the first 200 followed, and `latest` then moved from `3.0.0` to `3.1.0`. There was one publish and no retry.
+
+### v3.1.0 consumer routes and links
+
+Each route was checked separately from public sources with empty isolated homes, no credentials or shared Git configuration. Replies were scripted loopback or fixture responses, so these results establish acquisition, discovery, routing, replay and removal, not live model quality, teaching efficacy or fresh interactive onboarding.
+
+| Route | Result |
+|---|---|
+| OMP 19.2.1, public npm `elivibe@3.1.0` | Installed, discovered, invoked and removed; unrelated plugin and skill preserved |
+| OMP, pinned GitHub tag | Same lifecycle passed; original report bound |
+| OMP, downloaded `elivibe-omp-3.1.0.tar.gz` | Passed after checksum verification against `SHA256SUMS` |
+| OMP, standalone `elivibe-3.1.0.zip` | Discovered as a project skill, skill body injected once, removal clean |
+| Codex CLI 0.172.0, Git marketplace `v3.1.0` | `codex plugin marketplace add` then `plugin add`; both Git-matching skills enabled, no hooks; handoff unchanged, `explain` and `more` routed; plugin and marketplace removed |
+| Claude Code 2.1.332, Git marketplace `taibenvenuti/elivibe@v3.1.0`, local scope | Installed, discovered, invoked and removed; not a vendor-directory listing |
+| Pi 1.7.0, `elivibe-pi-3.1.0.tar.gz` | Checksum and pin verified; extracted directory registered in an isolated profile; the lifecycle receipt and scripted loopback routing and replay passed. The ordinary profile's contents were not read and its metadata was unchanged. No live inference was attempted |
+
+Final link and source results: all 37 final URLs (36 GitHub documentation, archive and earlier-tag links plus `https://registry.npmjs.org/elivibe/3.1.0`) returned 200, and ten anchors were verified; 106 anonymous tagged-source file and link entries matched the local `v3.1.0` archive, including `LICENSE` and the exact host roots. Git marketplace acquisition is not a vendor-directory listing. [Deterministic qualification and context counts](pi-terminal.md) are separate from the earlier live Pi provider attempt that stopped at HTTP 401 before the source handoff; there is no live Pi teaching result.
+
+### Evidence distinctions
+
+- Tag and source identity (signature, peeled commit, tree, anonymous Corresponding Source) is separate from build identity (asset digests, npm tarball).
+- Pull-request CI, actual-main CI, and public acquisition are distinct receipts; none substitutes for another.
+- GitHub binary comparisons (the four release assets) and the npm tarball comparison (SHA-256 and registry SHA-512) are separate; the npm tarball is not a GitHub asset and was not compared with them.
+- Scripted acquisition checks are not live-provider, context-saving or learning-efficacy evidence.
+- Earlier releases below are historical and keep their own identities and digests.
 
 ## v3.0.0 release identity
 
