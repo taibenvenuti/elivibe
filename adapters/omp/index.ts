@@ -45,8 +45,9 @@ type Run = {
   agent: string;
   session: string;
   explicit?: Pending;
-  sourcePosition?: number;
-  interpretationPosition?: number;
+  // Model-visible stand-in for the source locator until this request's prepared context resolves it.
+  placeholder: string;
+  locator?: string;
   baseline: string | null;
   applied: boolean;
 };
@@ -153,8 +154,19 @@ function answerPosition(messages: Message[], target: Answer, { backward = false,
   return position;
 }
 
-function replayPosition(messages: Message[], answer: Answer | undefined) {
-  if (answer) return answerPosition(messages, answer) ?? answerPosition(messages, answer, { backward: true });
+function replayPosition(messages: Message[], answer: Answer | undefined, end: number) {
+  if (answer) return answerPosition(messages, answer, { end }) ?? answerPosition(messages, answer, { backward: true, end });
+}
+
+// Fills this run's own instruction text inside the outgoing request; no history is touched.
+function substitute(value: unknown, from: string, to: string): void {
+  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return;
+  const record = value as Record<string, unknown>;
+  for (const key of Object.keys(record)) {
+    const item = record[key];
+    if (typeof item !== "string") substitute(item, from, to);
+    else if (item.includes(from)) record[key] = item.split(from).join(to);
+  }
 }
 
 function refuse(request: Pending, ctx: ExtensionContext, message: string) {
@@ -215,33 +227,22 @@ export default function elivibe(pi: ExtensionAPI): void {
       run = undefined;
       return;
     }
-    let sourcePosition: number | undefined;
-    let interpretationPosition: number | undefined;
+    const id = randomUUID();
+    const placeholder = `[eliVibe source ${id} was not located; do not guess which handoff was selected. Ask the reader to paste it.]`;
     let instructions: string;
     if (explicit) {
-      const retained = branch.slice(retainedStart(branch)).flatMap(entry => entry.type === "message" ? [entry.message] : []);
-      sourcePosition = replayPosition(retained, explicit.source);
-      interpretationPosition = replayPosition(retained, explicit.interpretation);
-      if ((explicit.source && sourcePosition === undefined) || (explicit.interpretation && interpretationPosition === undefined)) {
-        refuse(explicit, ctx, "The selected handoff cannot be located reliably. Paste it into an /elivibe question.");
-        return;
-      }
       instructions = teachingPolicy("explicit", config.depth, methodology);
-      if (sourcePosition !== undefined) instructions += sourcePosition > 0
-        ? `\nThe selected source is assistant message ${sourcePosition} (count only assistant messages with visible text or tool calls from the beginning of this context).`
-        : `\nTo locate the selected source, count backward from the current user request to assistant message ${-sourcePosition}, counting only messages with visible text or tool calls.`;
-      if (interpretationPosition !== undefined) instructions += interpretationPosition > 0
-        ? `\nDeepen assistant message ${interpretationPosition} without treating the explanation as verified evidence. Count only assistant messages with visible text or tool calls from the beginning of this context.`
-        : `\nCount backward from the current user request and deepen assistant message ${-interpretationPosition}, counting only messages with visible text or tool calls; do not treat the explanation as verified evidence.`;
-      else if (explicit.intent === "more") instructions += "\nDeepen the whole selected candidate handoff from an automatic turn. It is uncertain whether it contains an eliVibe supplement; do not assume a heading identifies one.";
-      else if (explicit.intent === "explain") instructions += "\nExplain the selected technical handoff; do not rewrite it.";
-      else instructions += "\nAnswer the requested question or focus. Use source context only insofar as it is relevant.";
+      // OMP fixes the policy before it prepares the replayed context, so the position is filled in per request.
+      if (explicit.source || explicit.interpretation) instructions += `\n${placeholder}`;
+      if (!explicit.interpretation && explicit.intent === "more") instructions += "\nDeepen the whole selected candidate handoff from an automatic turn. It is uncertain whether it contains an eliVibe supplement; do not assume a heading identifies one.";
+      else if (!explicit.interpretation && explicit.intent === "explain") instructions += "\nExplain the selected technical handoff; do not rewrite it.";
+      else if (!explicit.interpretation) instructions += "\nAnswer the requested question or focus. Use source context only insofar as it is relevant.";
       if (explicit.source?.automatic) instructions += "\nUse the whole selected message as context, including all caveats and unverified claims. Do not treat any interpretation in it as verified evidence.";
     } else {
       if (mode !== "light" && mode !== "full") return;
       instructions = teachingPolicy(mode, config.depth, methodology);
     }
-    run = { id: randomUUID(), agent: ctx.agent.id, session, explicit, sourcePosition, interpretationPosition,
+    run = { id, agent: ctx.agent.id, session, explicit, placeholder,
       baseline: ctx.sessionManager.getLeafId(), applied: false };
     return {
       // In-context developer messages become user messages on chat routes without developer-role support.
@@ -285,11 +286,26 @@ export default function elivibe(pi: ExtensionAPI): void {
         refuse(request, ctx, REQUEST_CHANGED);
         return withoutMarkers;
       }
-      if ((request.source && answerPosition(event.messages, request.source, { backward: (current.sourcePosition ?? 0) < 0, end: latestUser }) !== current.sourcePosition)
-        || (request.interpretation && answerPosition(event.messages, request.interpretation, { backward: (current.interpretationPosition ?? 0) < 0, end: latestUser }) !== current.interpretationPosition)) {
+      const sourcePosition = replayPosition(event.messages, request.source, latestUser);
+      const interpretationPosition = replayPosition(event.messages, request.interpretation, latestUser);
+      if ((request.source && sourcePosition === undefined) || (request.interpretation && interpretationPosition === undefined)) {
+        refuse(request, ctx, "The selected handoff is not reliably present in OMP's current context (for example after /clear or compaction). Paste it into an /elivibe question.");
+        return withoutMarkers;
+      }
+      const lines: string[] = [];
+      if (sourcePosition !== undefined) lines.push(sourcePosition > 0
+        ? `The selected source is assistant message ${sourcePosition} (count only assistant messages with visible text or tool calls from the beginning of this context).`
+        : `To locate the selected source, count backward from the current user request to assistant message ${-sourcePosition}, counting only messages with visible text or tool calls.`);
+      if (interpretationPosition !== undefined) lines.push(interpretationPosition > 0
+        ? `Deepen assistant message ${interpretationPosition} without treating the explanation as verified evidence. Count only assistant messages with visible text or tool calls from the beginning of this context.`
+        : `Count backward from the current user request and deepen assistant message ${-interpretationPosition}, counting only messages with visible text or tool calls; do not treat the explanation as verified evidence.`);
+      const locator = lines.join("\n");
+      // Retries and tool continuations prepare the context again; the selection must not move.
+      if (current.locator !== undefined && current.locator !== locator) {
         refuse(request, ctx, "The selected handoff changed during preparation. Paste the handoff or retry /elivibe.");
         return withoutMarkers;
       }
+      current.locator = locator;
       if (!request.accepted && request.intent === "more" && !request.interpretation) {
         ctx.ui.notify("Deepening the whole latest automatic-eligible answer, not a confirmed prior lesson. If you meant another handoff, ask a focused /elivibe question.", "info");
       }
@@ -313,6 +329,13 @@ export default function elivibe(pi: ExtensionAPI): void {
       }
     }
     return withoutMarkers;
+  });
+
+  pi.on("before_provider_request", (event, ctx) => {
+    const current = run;
+    if (current?.locator !== undefined && current.session === ctx.sessionManager.getSessionId() && current.agent === ctx.agent.id) {
+      substitute(event.payload, current.placeholder, current.locator);
+    }
   });
 
   // OMP's pre-execution veto is turn-local. It does not remove provider tool schemas

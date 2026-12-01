@@ -65,8 +65,10 @@ function host() {
     const priorAborts = aborts;
     const provider = emit("context", { messages: payload })?.messages ?? payload;
     if (aborts !== priorAborts) return;
-    requests.push({ messages: [...provider], systemPrompt, model });
-    return systemPrompt[1];
+    const request = { messages: [...provider], systemPrompt: [...systemPrompt], model };
+    emit("before_provider_request", { payload: request });
+    requests.push(request);
+    return request.systemPrompt[1];
   }
   function end(willContinue = false) {
     emit("agent_end", { willContinue, messages });
@@ -299,7 +301,7 @@ test("More does not substitute a prior explicit lesson when the automatic candid
     assert.match(h.policy(), /selected source is assistant message 3/);
     assert.equal(retry, undefined);
     assert.equal(h.aborts, 1);
-    assert.match(h.notices.at(-1)!, /selected handoff changed/);
+    assert.match(h.notices.at(-1)!, /not reliably present.*Paste it/);
     assert.equal(h.notices.filter(notice => notice.startsWith("Deepening the whole latest")).length, 1);
   }
 });
@@ -388,7 +390,7 @@ test("a request whose source disappears in preparation cannot substitute a diffe
   h.send = text => {
     h.messages.length = 0;
     assert.equal(h.start(text), undefined);
-    assert.match(h.notices.at(-1)!, /selected handoff changed.*Paste the handoff/);
+    assert.match(h.notices.at(-1)!, /not reliably present.*Paste it/);
     assert.equal(h.requests.length, 0);
     assert.equal(h.emit("tool_call")?.block, true);
     h.end();
@@ -455,8 +457,47 @@ test("a source between visible incomplete replies cannot be located reliably", a
   };
   await h.command();
   assert.equal(h.requests.length, 0);
-  assert.match(h.notices.at(-1)!, /cannot be located reliably.*Paste it/);
+  assert.match(h.notices.at(-1)!, /not reliably present.*Paste it/);
   assert.equal(h.notices.length, 1);
+});
+
+test("the source is located in the prepared context, not the journal", async () => {
+  for (const dropped of [
+    { type: "reset_boundary" },
+    { role: "assistant", content: [{ type: "toolCall", id: "call", name: "write", arguments: {} }], stopReason: "toolUse" },
+  ]) {
+    const h = host();
+    h.answer("An earlier report before the dropped history.");
+    if ("role" in dropped) h.push({ ...dropped, timestamp: 1, model: "host-model", provider: "test" } as never);
+    else h.branch.push({ ...dropped, id: "reset" });
+    h.messages.length = 0;
+    h.answer();
+    await h.command();
+    assert.equal(h.requests.length, 1);
+    assert.match(h.policy(), /selected source is assistant message 1 \(/);
+    assert.doesNotMatch(h.policy(), /was not located/);
+    assert.deepEqual(h.requests[0].messages[0], h.messages[0]);
+    assert.ok(h.branch.some(entry => entry.customType === "elivibe-applied"));
+  }
+});
+
+test("retries keep the located source and fail closed if it moves", async () => {
+  const h = host();
+  h.answer();
+  h.send = text => {
+    const resolved = h.start(text)!;
+    assert.equal(h.wire(), resolved);
+    h.messages.unshift({ role: "assistant", content: [{ type: "text", text: "Inserted." }], stopReason: "stop", timestamp: -1, model: "host-model", provider: "test" });
+    assert.equal(h.wire(), undefined);
+    assert.match(h.notices.at(-1)!, /changed during preparation/);
+    assert.equal(h.emit("tool_call")?.block, true);
+    h.end();
+  };
+  await h.command();
+  assert.equal(h.requests.length, 2);
+  assert.equal(h.emit("tool_call"), undefined);
+  h.start("Ordinary follow-up");
+  assert.equal(h.requests.at(-1)?.systemPrompt[1], undefined);
 });
 
 test("session preferences migrate without credentials and explicit readiness failures are actionable", async () => {
