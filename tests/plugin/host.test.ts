@@ -29,8 +29,19 @@ function coalescedOpenAI(request: Request, role = "system", separator = "\n\n"):
 const anthropic = ({ model, systemPrompt, messages }: Request): Payload => ({
   model, messages, system: systemPrompt.map(text => ({ type: "text", text, cache_control: { type: "ephemeral" } })),
 });
+const responses = ({ model, systemPrompt, messages }: Request): Payload => ({
+  model, stream: true, prompt_cache_key: "cache", store: false,
+  input: [...systemPrompt.map(text => ({ type: "message", role: "developer", content: [{ type: "input_text", text }] })),
+    ...messages.map(message => {
+      const text = typeof message.content === "string" ? message.content : message.content.flatMap(part => part.type === "text" ? [part.text] : []).join("");
+      return message.role === "assistant"
+        ? { type: "message", role: "assistant", content: [{ type: "output_text", text }] }
+        : { role: "user", content: [{ type: "input_text", text }] };
+    })],
+});
 const wirePolicy = (payload: Payload | undefined) => payload?.system?.[1]?.text
-  ?? (payload?.messages?.filter(message => message.role === "developer" || message.role === "system")[1]?.content as string | undefined);
+  ?? (payload?.messages?.filter(message => message.role === "developer" || message.role === "system")[1]?.content as string | undefined)
+  ?? ((payload?.input as { role: string; content: { text: string }[] }[] | undefined)?.filter(item => item.role === "developer")[1]?.content[0].text);
 
 function host() {
   let now = 0;
@@ -43,6 +54,7 @@ function host() {
   const notices: string[] = [];
   const submissions: { prompt: string; options: unknown }[] = [];
   const requests: (Request & { payload: Payload; original: Payload })[] = [];
+  let requestId: string | undefined;
   let systemPrompt = ["host policy"];
   let turnIndex = 0;
   let turnOpen = false;
@@ -73,9 +85,9 @@ function host() {
     else branch.push({ type: "message", id, message });
     return id;
   }
-  function answer(text = source, stopReason = "stop") {
+  function answer(text = source, stopReason = "stop", responseId?: string) {
     const message = { role: "assistant", content: [{ type: "text" as const, text }], stopReason,
-      timestamp: now + 1, model, provider: "test", api: ctx.model.api };
+      timestamp: now + 1, model, provider: "test", api: ctx.model.api, requestId, responseId };
     if (turnOpen) emit("assistant_message", { message });
     return push(message);
   }
@@ -125,10 +137,10 @@ function host() {
     const provider = context ? emit("context", { messages: input })?.messages ?? input : input;
     if (aborts !== priorAborts) return;
     const next = { messages: [...provider], systemPrompt: [...systemPrompt], model };
-    const original = (shape ?? openAI)(next);
+    const original = (shape ?? (ctx.model.api === "openai-codex-responses" ? responses : openAI))(next);
     const outgoing = shape ? request(original) : original;
     requests.push({ ...next, original, payload: outgoing });
-    if (status !== null) emit("after_provider_response", { status, headers: {} });
+    if (status !== null) emit("after_provider_response", { status, headers: {}, ...(requestId && { requestId }) });
     return wirePolicy(outgoing);
   }
   function end(willContinue = false) {
@@ -168,6 +180,7 @@ function host() {
   emit("session_start");
   return {
     emit, ctx, messages, notices, submissions, requests, answer, start, wire, request, end, push, toolTurn,
+    set requestId(value: string | undefined) { requestId = value; },
     policy: () => wirePolicy(requests.at(-1)?.payload) ?? "",
     async command(args = "") {
       await command(args, ctx);
@@ -905,7 +918,7 @@ test("a paused or interrupted run cannot persist a source-bound receipt before t
     assert.equal(receipts(h), 0);
     assert.equal(h.emit("tool_call")?.block, true);
     // The host can terminate an interrupted continuation without this paused answer.
-    h.emit("agent_end", { messages: [] });
+    h.emit("agent_end", { messages: h.messages.slice(0, -1) });
   };
   await h.command();
   await h.command("more");
@@ -998,5 +1011,252 @@ test("Light, Full and source-free explanations retain context-time confirmation 
     resumed.switchBranch(JSON.parse(JSON.stringify(h.branch)), "session_start");
     await resumed.command("more");
     assert.match(resumed.policy(), /selected source is assistant message 3.*Deepen the whole selected candidate handoff/s);
+  }
+});
+
+const codexApi = "openai-codex-responses";
+
+test("a Responses SSE turn confirms its located policy and More copy-on-write", async () => {
+  const h = host();
+  h.answer();
+  h.ctx.model.api = codexApi;
+  h.requestId = "req-1";
+  const unrelated = Object.freeze({ nested: { control: "preserve" } });
+  h.payload = request => ({ ...responses(request), client_metadata: unrelated, unrelatedAlias: unrelated });
+  await h.command();
+  const { original, payload } = h.requests[0];
+  assert.notEqual(payload, original);
+  assert.match(wirePolicy(original)!, placeholder);
+  assert.match(wirePolicy(payload)!, located);
+  assert.doesNotMatch(JSON.stringify(payload), placeholder);
+  assert.equal(JSON.stringify(payload).match(/selected source is assistant message 1/g)?.length, 1);
+  assert.equal(payload.client_metadata, unrelated);
+  assert.equal(payload.unrelatedAlias, unrelated);
+  const input = payload.input as unknown[];
+  const before = original.input as unknown[];
+  assert.equal(input.length, before.length);
+  input.forEach((item, i) => { if (i !== 1) assert.equal(item, before[i], `input ${i}`); });
+  assert.equal(receipts(h), 1);
+  await h.command("more");
+  assert.match(h.policy(), /selected source is assistant message 1.*Deepen assistant message 2/s);
+  assert.equal(receipts(h), 2);
+});
+
+test("a misplaced, aliased, duplicated or unobserved Responses locator cannot be confirmed", async t => {
+  const marker = (request: Request) => request.systemPrompt[1].match(placeholder)?.[0] ?? "";
+  const bare = (request: Request) => ({ ...request, systemPrompt: ["host policy", request.systemPrompt[1].replace(placeholder, "")] });
+  const malformed: [string, ((request: Request) => Payload) | undefined][] = [
+    ["hook skipped", undefined],
+    ["placeholder absent", request => responses({ ...request, systemPrompt: ["host policy"] })],
+    ["duplicate in one input_text", request => responses({ ...request, systemPrompt: ["host policy", request.systemPrompt[1].repeat(2)] })],
+    ["duplicate developer item", request => responses({ ...request, systemPrompt: [...request.systemPrompt, request.systemPrompt[1]] })],
+    ["duplicate input_text part", request => {
+      const body = responses(request);
+      const item = (body.input as { content: unknown[] }[])[1];
+      item.content.push(item.content[0]);
+      return body;
+    }],
+    ["copied into instructions", request => ({ ...responses(request), instructions: marker(request) })],
+    ["moved into instructions", request => ({ ...responses(bare(request)), instructions: marker(request) })],
+    ["moved into client metadata", request => ({ ...responses(bare(request)), client_metadata: { policy: marker(request) } })],
+    ["moved into a user input item", request => responses({ ...bare(request), messages: [{ role: "user", content: marker(request) }, ...request.messages] })],
+    ["carried by an assistant input item", request => {
+      const body = responses(bare(request));
+      (body.input as unknown[]).push({ type: "message", role: "assistant", content: [{ type: "output_text", text: request.systemPrompt[1] }] });
+      return body;
+    }],
+    ["wrong part type", request => {
+      const body = responses(request);
+      (body.input as { content: { type: string }[] }[])[1].content[0].type = "output_text";
+      return body;
+    }],
+    ["input_text fields on an array are not serialized", request => {
+      const body = responses(request);
+      (body.input as { content: unknown[] }[])[1].content[0] = Object.assign([], {
+        type: "input_text", text: request.systemPrompt[1],
+      });
+      body.client_metadata = { policy: marker(request) };
+      return body;
+    }],
+    ["instructions only", request => ({ ...responses(bare(request)), input: [], instructions: request.systemPrompt[1] })],
+    ["item type absent", request => {
+      const body = responses(request);
+      delete (body.input as { type?: string }[])[1].type;
+      return body;
+    }],
+    ["string content", request => {
+      const body = responses(request);
+      (body.input as { content: unknown }[])[1].content = request.systemPrompt[1];
+      return body;
+    }],
+    ["chat alias field", request => ({ ...openAI(request), input: [] })],
+    ["anthropic alias field", request => ({ ...anthropic(request), input: [] })],
+    ["changed policy", request => responses({ ...request, systemPrompt: ["host policy", `${request.systemPrompt[1]}\nAltered.`] })],
+    ["same developer item aliased twice", request => {
+      const body = responses(request);
+      const input = body.input as unknown[];
+      input.push(input[1]);
+      return body;
+    }],
+    ["same developer item aliased to a nonpolicy field", request => {
+      const body = responses(request);
+      body.client_metadata = { control: (body.input as unknown[])[1] };
+      return body;
+    }],
+  ];
+  for (const [name, shape] of malformed) await t.test(name, async () => {
+    const h = host();
+    h.answer();
+    h.ctx.model.api = codexApi;
+    let before: string | undefined;
+    h.payload = shape && (request => {
+      const body = shape(request);
+      before = JSON.stringify(body);
+      return body;
+    });
+    await h.command();
+    assert.equal(h.requests.length, 1, name);
+    if (before) assert.ok(JSON.stringify(h.requests[0].payload) === before, "ambiguous outgoing payload was rewritten");
+    assert.equal(receipts(h), 0, name);
+    assert.equal(h.emit("tool_call"), undefined, name);
+    h.payload = responses;
+    await h.command("more");
+    assert.match(h.notices.at(-1)!, /No eliVibe explanation/, name);
+    assert.equal(h.requests.length, 1, name);
+    await h.command();
+    assert.match(h.policy(), /selected source is assistant message 1 \(/, name);
+    assert.equal(receipts(h), 1, name);
+  });
+});
+
+test("an uncorroborated Responses completion keeps the locator but leaves no receipt", async t => {
+  for (const missing of ["no response hook", "different request id", "second response"] as const) await t.test(missing, async () => {
+    const h = host();
+    h.answer();
+    h.ctx.model.api = codexApi;
+    h.payload = responses;
+    h.requestId = "req-1";
+    h.send = text => {
+      const status = missing === "no response hook" ? null : 200;
+      assert.match(h.start(text, { status })!, located);
+      if (missing === "different request id") h.requestId = "req-2";
+      if (missing === "second response") h.emit("after_provider_response", { status: 200, headers: {}, requestId: "req-1" });
+      h.answer(explanation, "stop", missing === "no response hook" ? undefined : "resp-1");
+      h.end();
+    };
+    await h.command();
+    assert.match(JSON.stringify(h.requests[0].payload), located, missing);
+    assert.equal(receipts(h), 0, missing);
+    assert.equal(h.emit("tool_call"), undefined, missing);
+    h.requestId = undefined;
+    h.send = text => { h.start(text); h.answer(explanation); h.end(); };
+    await h.command("more");
+    assert.equal(h.submissions.length, 1, missing);
+    assert.match(h.notices.at(-1)!, /No eliVibe explanation/, missing);
+  });
+});
+
+test("Responses WebSocket confirmation requires a response id and the terminal request's locator", async t => {
+  for (const lane of ["handshake only", "no response id", "non-success", "intact continuation", "removed placeholder", "changed shape", "missed continuation hook"] as const) await t.test(lane, async () => {
+    const h = host();
+    h.answer();
+    h.ctx.model.api = codexApi;
+    h.payload = responses;
+    h.send = text => {
+      assert.match(h.start(text, { status: null })!, located);
+      if (h.submissions.length === 1) h.emit("after_provider_response", {
+        status: 101, headers: {}, requestId: "handshake", metadata: { transport: "websocket", phase: "handshake" },
+      });
+      if (lane === "non-success") {
+        h.emit("after_provider_response", { status: 429, headers: {} });
+      } else if (h.submissions.length === 1 && lane !== "handshake only" && lane !== "no response id") {
+        assert.equal(h.toolTurn()?.block, true);
+        if (lane === "missed continuation hook") h.payload = undefined;
+        if (lane === "changed shape") h.payload = openAI;
+        if (lane === "removed placeholder") h.payload = request => responses({
+          ...request, systemPrompt: ["host policy", request.systemPrompt[1].replace(placeholder, "")],
+        });
+        const policy = h.wire(undefined, { status: null })!;
+        if (lane === "intact continuation") assert.match(policy, located);
+        else if (lane === "removed placeholder") assert.doesNotMatch(policy, placeholder);
+        else assert.match(policy, placeholder);
+      }
+      h.requestId = "turn-request";
+      h.answer(explanation, "stop", lane === "no response id" ? undefined : `resp-${h.submissions.length}`);
+      h.end();
+    };
+    await h.command();
+    const eligible = lane === "handshake only" || lane === "intact continuation";
+    assert.equal(receipts(h), eligible ? 1 : 0);
+    h.payload = responses;
+    await h.command("more");
+    if (eligible) {
+      assert.match(h.policy(), /selected source is assistant message 1/);
+      assert.match(h.policy(), lane === "handshake only" ? /Deepen assistant message 2/ : /Deepen assistant message 3/);
+      assert.equal(receipts(h), 2);
+    } else {
+      assert.equal(h.submissions.length, 1);
+      assert.match(h.notices.at(-1)!, /No eliVibe explanation/);
+    }
+  });
+});
+
+test("Chat and Anthropic response ids do not substitute for a missing HTTP response hook", async t => {
+  for (const [api, shape] of [["openai-completions", openAI], ["anthropic-messages", anthropic]] as const) await t.test(api, async () => {
+    const h = host();
+    h.answer();
+    h.ctx.model.api = api;
+    h.payload = shape;
+    h.send = text => {
+      assert.match(h.start(text, { status: null })!, located);
+      h.answer(explanation, "stop", "resp-1");
+      h.end();
+    };
+    await h.command();
+    assert.equal(receipts(h), 0);
+    await h.command("more");
+    assert.equal(h.submissions.length, 1);
+    assert.match(h.notices.at(-1)!, /No eliVibe explanation/);
+  });
+});
+
+test("a stale agent_end, even for an identical prompt, cannot clear a newer run's state or tool veto", async t => {
+  for (const origin of ["parked ordinary report", "replayed identical explicit run"] as const) {
+    for (const at of ["after the request", "after the tool veto"] as const) await t.test(`${origin} ${at}`, async () => {
+      const h = host();
+      let stale: Message[];
+      if (origin === "parked ordinary report") {
+        h.start("technical handoff");
+        h.answer();
+        stale = h.messages.slice();
+      } else {
+        h.answer();
+        h.send = text => {
+          const from = h.messages.length;
+          h.start(text);
+          h.answer(explanation);
+          h.end();
+          stale = h.messages.slice(from);
+        };
+        await h.command();
+        assert.equal(receipts(h), 1);
+      }
+      const before = receipts(h);
+      h.send = text => {
+        assert.match(h.start(text)!, located);
+        if (at === "after the request") h.emit("agent_end", { messages: stale });
+        assert.equal(h.emit("tool_call")?.block, true, "veto survives the stale event");
+        assert.equal(h.toolTurn()?.block, true);
+        if (at === "after the tool veto") h.emit("agent_end", { messages: stale });
+        assert.equal(h.emit("tool_call")?.block, true, "veto survives the stale event");
+        assert.match(h.wire()!, located);
+        h.answer(explanation);
+        h.end();
+      };
+      await h.command();
+      assert.equal(receipts(h), before + 1);
+      assert.equal(h.aborts, 0);
+      assert.equal(h.emit("tool_call"), undefined);
+    });
   }
 });

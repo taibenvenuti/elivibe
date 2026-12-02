@@ -256,9 +256,10 @@ function trustedPolicy(payload: unknown, api: string | undefined, instructions: 
   substitution?: { placeholder: string; locator: string }, alreadyLocated = false,
 ): { payload?: Record<string, unknown> } | undefined {
   const chat = api === "openai-completions";
-  if ((!chat && api !== "anthropic-messages") || !instructions || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
+  const codex = api === "openai-codex-responses";
+  if ((!chat && !codex && api !== "anthropic-messages") || !instructions || !payload || typeof payload !== "object" || Array.isArray(payload)) return;
   const original = payload as Record<string, unknown>;
-  const field = chat ? "messages" : "system";
+  const field = chat ? "messages" : codex ? "input" : "system";
   const fieldValue = Object.getOwnPropertyDescriptor(original, field);
   if (!fieldValue?.enumerable || !("value" in fieldValue) || !Array.isArray(fieldValue.value)) return;
   const blocks = fieldValue.value;
@@ -274,6 +275,24 @@ function trustedPolicy(payload: unknown, api: string | undefined, instructions: 
 
   const text = chat ? "content" : "text";
   const kind = chat ? "role" : "type";
+  if (codex) {
+    // OMP's Codex serializer emits each system prompt as one developer message with one input_text part.
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i];
+      const part = block && typeof block === "object" && !Array.isArray(block)
+        && own(block, "type") && block.type === "message" && own(block, "role")
+        && (block.role === "developer" || block.role === "system")
+        && own(block, "content") && Array.isArray(block.content) && block.content.length === 1 ? block.content[0] : undefined;
+      if (!part || typeof part !== "object" || Array.isArray(part) || !own(part, "type") || part.type !== "input_text"
+        || !own(part, "text") || part.text !== expected) continue;
+      if (alreadyLocated || !substitution) return {};
+      if (!locator || !uniqueSerializedText(located, locator, placeholder)) return;
+      const changed = blocks.slice();
+      changed[i] = { ...block, content: [{ ...part, text: located }] };
+      return { payload: { ...original, [field]: changed } };
+    }
+    return;
+  }
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     const policy = block && typeof block === "object" && !Array.isArray(block) && own(block, kind)
@@ -357,6 +376,9 @@ export default function elivibe(pi: ExtensionAPI): void {
   pi.on("agent_end", (event, ctx) => {
     const current = run;
     if (!current || current.session !== ctx.sessionManager.getSessionId() || current.agent !== ctx.agent.id) return;
+    // A delayed agent_end from an earlier prompt must not settle a newer run.
+    if (!event.messages.some(message => message.role === "custom" && message.customType === TURN
+      && (message.details as { id?: unknown } | undefined)?.id === current.id)) return;
     const completion = current.completion;
     current.attempt = current.completion = undefined;
     if (event.willContinue) return;
@@ -557,6 +579,8 @@ export default function elivibe(pi: ExtensionAPI): void {
     const attempt = activeRun(ctx)?.attempt;
     const proof = attempt?.proof;
     if (!attempt || !proof || !sameModel(proof.model, ctx.model)) return;
+    // A WebSocket handshake is connection evidence, not a response to this turn.
+    if ((event.metadata as { transport?: unknown } | undefined)?.transport === "websocket") return;
     if (event.status < 200 || event.status >= 300 || proof.response) attempt.proof = undefined;
     else proof.response = { requestId: event.requestId };
   });
@@ -567,9 +591,12 @@ export default function elivibe(pi: ExtensionAPI): void {
     const attempt = current.attempt;
     current.attempt = current.completion = undefined;
     const proof = attempt?.proof;
-    if (!attempt || !proof?.response || !stoppedText(message)
+    // Codex WebSocket turns expose no per-turn HTTP response; the server-assigned response ID on this
+    // normally stopped answer is the only per-turn evidence. It is not a request ID and is not compared.
+    const answered = proof?.response || (proof?.model.api === "openai-codex-responses" && !!message.responseId);
+    if (!attempt || !proof || !answered || !stoppedText(message)
       || message.api !== proof.model.api || message.provider !== proof.model.provider || message.model !== proof.model.id
-      || (proof.response.requestId && message.requestId && proof.response.requestId !== message.requestId)) return;
+      || (proof.response?.requestId && message.requestId && proof.response.requestId !== message.requestId)) return;
     if (!trustedPolicy(proof.payload, proof.model.api, current.instructions, runSubstitution(current), true)) return;
     // OMP awaits this hook before the finalized assistant enters context and persistence.
     current.completion = { anchor: attempt.anchor, message };
