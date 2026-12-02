@@ -21,6 +21,11 @@ const openAI = ({ model, systemPrompt, messages }: Request): Payload => ({
   messages: [...systemPrompt.map(content => ({ role: "developer", content })),
     ...messages.map(message => message.role === "toolResult" ? { ...message, role: "tool" } : message)],
 });
+function coalescedOpenAI(request: Request, role = "system", separator = "\n\n"): Payload {
+  const body = openAI({ ...request, systemPrompt: [] });
+  body.messages!.unshift({ role, content: request.systemPrompt.join(separator) });
+  return body;
+}
 const anthropic = ({ model, systemPrompt, messages }: Request): Payload => ({
   model, messages, system: systemPrompt.map(text => ({ type: "text", text, cache_control: { type: "ephemeral" } })),
 });
@@ -604,16 +609,31 @@ const receipts = (h: { branch: Entry[] }) => h.branch.filter(entry => entry.cust
 const placeholder = /\[eliVibe source [\w-]+ was not located;[^\]]+\]/;
 const located = /selected source is assistant message 1/;
 
-test("stock wire carries one source locator and More after normal stop", async () => {
-  const h = host();
-  h.answer();
-  await h.command();
-  assert.equal(h.policy().match(/selected source is assistant message 1/g)?.length, 1);
-  assert.doesNotMatch(h.policy(), placeholder);
-  assert.equal(h.requests[0].payload.messages?.at(-1)?.content, "/elivibe");
-  await h.command("more");
-  assert.match(h.policy(), /selected source is assistant message 1.*Deepen assistant message 2/s);
-  assert.equal(receipts(h), 2);
+test("stock wire carries one source locator and More after normal stop", async t => {
+  for (const role of ["system", "developer"]) await t.test(role, async () => {
+    const h = host();
+    h.answer();
+    const hostPrefix = "Host policy.\n\nAnother host instruction.\n\tKeep whitespace.";
+    let before = "";
+    h.payload = request => {
+      const body = coalescedOpenAI({ ...request, systemPrompt: [hostPrefix, request.systemPrompt[1]] }, role);
+      before = body.messages![0].content as string;
+      return body;
+    };
+    await h.command();
+    const first = h.requests[0].payload.messages!;
+    const outgoing = first[0].content as string;
+    const locator = outgoing.match(/The selected source is assistant message 1 \([^\n]+\)\./)?.[0];
+    assert.ok(locator);
+    assert.match(before, placeholder);
+    assert.ok(outgoing.startsWith(`${hostPrefix}\n\n`));
+    assert.equal(outgoing, before.replace(placeholder, locator));
+    assert.equal(outgoing.match(/selected source is assistant message 1/g)?.length, 1);
+    assert.equal(first.at(-1)?.content, "/elivibe");
+    await h.command("more");
+    assert.match(h.requests.at(-1)?.payload.messages?.[0].content as string, /selected source is assistant message 1.*Deepen assistant message 2/s);
+    assert.equal(receipts(h), 2);
+  });
 });
 
 test("a misplaced, duplicated, absent or unobserved locator cannot be confirmed", async t => {
@@ -632,6 +652,13 @@ test("a misplaced, duplicated, absent or unobserved locator cannot be confirmed"
       return openAI({ ...request, systemPrompt: ["host policy"], messages: [{ role: "user", content: marker }, ...request.messages] });
     }],
     ["changed policy instruction", request => openAI({ ...request, systemPrompt: ["host policy", `${request.systemPrompt[1]}\nAltered.`] })],
+    ["coalesced policy without a blank delimiter", request => coalescedOpenAI(request, "system", "\n")],
+    ["coalesced policy with an altered tail", request => coalescedOpenAI({ ...request, systemPrompt: [...request.systemPrompt, "Altered."] })],
+    ["coalesced policy copied into user metadata", request => ({ ...coalescedOpenAI(request), user: request.systemPrompt[1].match(placeholder)?.[0] })],
+    ["coalesced policy marker moved to user metadata", request => ({
+      ...coalescedOpenAI({ ...request, systemPrompt: ["host policy", request.systemPrompt[1].replace(placeholder, "")] }),
+      user: request.systemPrompt[1].match(placeholder)?.[0],
+    })],
     ["system role after conversation messages", request => {
       const body = openAI(request);
       body.messages!.push(...body.messages!.splice(1, 1));

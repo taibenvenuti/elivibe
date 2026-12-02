@@ -279,11 +279,19 @@ function trustedPolicy(payload: unknown, api: string | undefined, instructions: 
     const policy = block && typeof block === "object" && !Array.isArray(block) && own(block, kind)
       && (chat ? block.role === "system" || block.role === "developer" : block.type === "text");
     if (chat && !policy) break;
-    if (!policy || !own(block, text) || block[text] !== expected) continue;
+    if (!policy || !own(block, text)) continue;
+    const actual = block[text];
+    if (typeof actual !== "string") continue;
+    const prefix = actual.length - expected.length;
+    // Chat can serialize all system prompts as one message, joined by blank lines.
+    if (actual !== expected && !(chat && i === 0 && prefix > 2
+      && blocks[1]?.role !== "system" && blocks[1]?.role !== "developer"
+      && actual.endsWith("\n\n", prefix) && actual.endsWith(expected))) continue;
     if (alreadyLocated || !substitution) return {};
-    if (!locator || !uniqueSerializedText(located, locator, placeholder)) return;
+    const replacement = prefix ? actual.slice(0, prefix) + located : located;
+    if (!locator || !uniqueSerializedText(replacement, locator, placeholder)) return;
     const changed = blocks.slice();
-    changed[i] = { ...block, [text]: located };
+    changed[i] = { ...block, [text]: replacement };
     return { payload: { ...original, [field]: changed } };
   }
 }
