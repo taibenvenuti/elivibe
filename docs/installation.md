@@ -2,14 +2,14 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-These instructions are pinned to **v3.1.0**, the current published release, tested with OMP 19.2.1, Claude Code 2.1.332 and Codex 0.172.0 on Linux x64. Use the [GitHub tag](https://github.com/taibenvenuti/elivibe/tree/v3.1.0) for Codex and Claude Code catalog installs and OMP Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) for archives, and the [npm registry version](https://registry.npmjs.org/elivibe/3.1.0) for OMP's npm package. To roll back, use the [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). The [maintained status ledger](https://github.com/taibenvenuti/elivibe/blob/main/docs/status.md) supplements these endpoints with observed verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
+These instructions are staged for **v3.1.1** on Linux x64. Use each pin only once its channel is public: the [tagged source on GitHub](https://github.com/taibenvenuti/elivibe/blob/v3.1.1/README.md) for Codex and Claude Code catalog installs and OMP Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1) for archives, or the [npm registry version](https://registry.npmjs.org/elivibe/3.1.1) for OMP's npm package. To install the published release now or roll back, use the [v3.1.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md). The [status ledger](status.md) records verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
 
 ## Codex
 
 From your shell:
 
 ```sh
-codex plugin marketplace add taibenvenuti/elivibe@v3.1.0 &&
+codex plugin marketplace add taibenvenuti/elivibe@v3.1.1 &&
   codex plugin add elivibe@elivibe
 ```
 
@@ -20,7 +20,7 @@ Open a fresh session in that Codex profile. In the `$` picker, choose **explain*
 From your project directory:
 
 ```sh
-claude plugin marketplace add 'taibenvenuti/elivibe#v3.1.0' --scope local &&
+claude plugin marketplace add 'taibenvenuti/elivibe#v3.1.1' --scope local &&
   claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
@@ -31,7 +31,7 @@ With native features available, `/elivibe help`, `/elivibe settings`, `/elivibe 
 ## Oh My Pi (OMP)
 
 ```sh
-omp plugin install elivibe@3.1.0
+omp plugin install elivibe@3.1.1
 ```
 
 If you're replacing an existing install, [check its source first](#check-the-installation) and [migrate a v0.1.0 link](#move-from-a-v010-linked-install) before installing. Open a new OMP session and use `/elivibe` for [your first explanation](#try-your-first-explanation).
@@ -42,22 +42,22 @@ Use the intended OMP profile and pick **one** source. See the [capability and ac
 
 | Source | How to install |
 |---|---|
-| GitHub release tag | `omp plugin install 'github:taibenvenuti/elivibe#v3.1.0'` |
+| GitHub release tag | `omp plugin install 'github:taibenvenuti/elivibe#v3.1.1'` |
 | Offline native archive | [Verify and extract the release archive, then link its `elivibe-omp/` directory](#verify-and-link-an-offline-archive). |
-| Pinned npm release | `omp plugin install elivibe@3.1.0` |
+| Pinned npm release | `omp plugin install elivibe@3.1.1` |
 
 OMP's standalone binary embeds the package-manager runtime; no separate Python, uv, Node or Bun installation is needed. OMP can share its user plugin directory across profiles. Check the active profile and installation path before changing an existing registration.
 
 ## Verify and link an offline archive
 
-Download [elivibe-omp-3.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-omp-3.1.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). Keep both files together, including if you transfer them to an offline machine. On Linux/WSL, open a shell in that download directory and run:
+Once the v3.1.1 GitHub release is public, download [elivibe-omp-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-omp-3.1.1.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). Keep both files together, including if you transfer them to an offline machine. On Linux/WSL, open a shell in that download directory and run:
 
 ```sh
-checksum=$(awk '$2 == "elivibe-omp-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
+checksum=$(awk '$2 == "elivibe-omp-3.1.1.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
   printf '%s\n' "$checksum" | sha256sum --check --strict - &&
   mkdir -p "$HOME/.local/share/elivibe" &&
   install_dir=$(mktemp -d "$HOME/.local/share/elivibe/install.XXXXXXXX") &&
-  tar -xzf elivibe-omp-3.1.0.tar.gz -C "$install_dir" &&
+  tar -xzf elivibe-omp-3.1.1.tar.gz -C "$install_dir" &&
   omp plugin link "$install_dir/elivibe-omp"
 ```
 
@@ -72,8 +72,8 @@ Before updating, look at `dependencies.elivibe` in the **plugin manager's** `pac
 
 | Source | What identifies it |
 |---|---|
-| npm | A version or range such as `3.1.0` or `^3.1.0`. The listing gives the version actually installed. |
-| GitHub | A value such as `github:taibenvenuti/elivibe#v3.1.0`; keep this ref separately from the version shown in the listing. |
+| npm | A version or range such as `3.1.1` or `^3.1.1`. The listing gives the version actually installed. |
+| GitHub | A value such as `github:taibenvenuti/elivibe#v3.1.1`; keep this ref separately from the version shown in the listing. |
 | Linked directory | No dependency entry **and** the listed path is a symlink. On Linux/WSL, `readlink -f -- "/path/from/the/listing"` gives the actual directory to keep. |
 
 If the evidence doesn't match one of these cases, don't force a reinstall over it.
@@ -82,22 +82,22 @@ A profile is not a sandbox. Use the [native smoke procedure](development.md#nati
 
 ## Pi terminal
 
-Use the **Pi 1.7.0** terminal on Linux x64; the release qualification used Node 24.21.0. The published GitHub release archive is the only supported Pi route: do not install from npm or Git, and do not pass the tarball, repository root or OMP npm package to `pi install`. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
+Use the **Pi 1.7.0** terminal on Linux x64; the v3.1.0 release qualification used Node 24.21.0. The GitHub release archive is the only supported Pi route: do not install from npm or Git, and do not pass the tarball, repository root or OMP npm package to `pi install`. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
 
-Download [elivibe-pi-3.1.0.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-pi-3.1.0.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). To verify the release in a separate isolated profile, follow the [isolated procedure](pi-terminal.md#install-the-candidate-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
+Once the v3.1.1 GitHub release is public, download [elivibe-pi-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-pi-3.1.1.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). To verify the release in a separate isolated profile, follow the [isolated procedure](pi-terminal.md#install-the-candidate-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
 
 ```sh
-checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
+checksum=$(awk '$2 == "elivibe-pi-3.1.1.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
   printf '%s\n' "$checksum" | sha256sum --check --strict - &&
   mkdir -p "$HOME/.local/share/elivibe" &&
   install_dir=$(mktemp -d "$HOME/.local/share/elivibe/pi-install.XXXXXXXX") &&
-  tar -xzf elivibe-pi-3.1.0.tar.gz -C "$install_dir" &&
-  pi install "$install_dir/elivibe-pi-3.1.0"
+  tar -xzf elivibe-pi-3.1.1.tar.gz -C "$install_dir" &&
+  pi install "$install_dir/elivibe-pi-3.1.1"
 ```
 
 Keep the extracted directory at that path; Pi loads directly from it. Start a fresh `pi` terminal in the profile that owns the registration. `/elivibe-status` displays the invocation without credentials or inference. After an ordinary handoff, enter `/skill:elivibe` followed by an optional question; this uses your normal Pi model access. A live provider attempt returned HTTP 401 before the source handoff, so no live Pi teaching has been observed.
 
-To change or remove it, exit Pi and unregister first: run `pi remove "$install_dir/elivibe-pi-3.1.0"` with the original absolute path and same profile, then restart Pi. Only delete the directory after unregistering it. To change versions, verify and extract the other pinned archive into a separate directory, unregister the old path, register the new one and restart. To roll back, reverse the registrations using the exact retained directories. This is manual path replacement, not automatic package upgrade.
+To change or remove it, exit Pi and unregister first: run `pi remove "$install_dir/elivibe-pi-3.1.1"` with the original absolute path and same profile, then restart Pi. Only delete the directory after unregistering it. To change versions, verify and extract the other pinned archive into a separate directory, unregister the old path, register the new one and restart. To roll back, reverse the registrations using the exact retained directories. This is manual path replacement, not automatic package upgrade.
 
 ## Try your first explanation
 
@@ -135,7 +135,7 @@ A resumed branch keeps its saved mode and depth. In particular, a saved **Light*
 
 Record the installed version, source, and scope before changing anything. Change the pin deliberately to update or roll back; a marketplace refresh alone doesn't advance a pinned tag. Use the same profile or project where you installed eliVibe, and leave unrelated registrations and caches alone.
 
-To roll back to the previous published release, use its [v3.0.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.0.0/docs/installation.md). For older releases, see [migration from v2.0.0](#migrate-from-v200) or the [published v2.0.0 rollback guide](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#update-roll-back-or-uninstall). Keep your previous verified copy until you've checked the replacement; do not overwrite linked directories. For Pi, use the [profile-specific removal steps](#pi-terminal); v3.0.0 did not ship a Pi package.
+To roll back to the previous published release, use its [v3.1.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md). For older releases, see [migration from v2.0.0](#migrate-from-v200) or the [published v2.0.0 rollback guide](https://github.com/taibenvenuti/elivibe/blob/v2.0.0/docs/installation.md#update-roll-back-or-uninstall). Keep your previous verified copy until you've checked the replacement; do not overwrite linked directories. For Pi, [unregister the v3.1.1 directory](#pi-terminal) before reinstalling your verified v3.1.0 directory.
 
 ### Codex plugin
 
@@ -153,7 +153,7 @@ To roll back to the previous published release, use its [v3.0.0 guide](https://g
 
 ### OMP plugin
 
-- **Registry source only:** confirm this is an npm install before running `omp plugin install elivibe@3.1.0 --force`. To roll back a registry install to v3.0.0, use `omp plugin install elivibe@3.0.0 --force`. These are pinned reinstalls, not `omp plugin upgrade`. Never force over a GitHub install, local link, or unknown source.
+- **Registry source only:** confirm this is an npm install before running `omp plugin install elivibe@3.1.1 --force`. To roll back a registry install to v3.1.0, use `omp plugin install elivibe@3.1.0 --force`. These are pinned reinstalls, not `omp plugin upgrade`. Never force over a GitHub install, local link, or unknown source.
 - **GitHub source:** record the installed tag or commit. Uninstall the current registration and install from the exact tag in the target release's guide. To roll back, reinstall the previous verified ref.
 - **Linked directory:** keep the previous verified directory outside skill discovery. Unregister the current link and `omp plugin link` the new extracted directory, or link the previous directory to roll back. Don't overwrite a linked path or use `omp plugin upgrade` on a link. A rollback to v0.1.0 restores its old side-request behavior.
 - **Disable:** run `omp plugin disable elivibe`. This keeps the registration and files, but `omp plugin list --json` shows `enabled: false` and a new session offers neither `/elivibe` nor `/skill:elivibe`. This was tested on OMP 19.2.1 with GitHub-tag, linked-archive, and npm installs.
@@ -185,19 +185,19 @@ For contributors qualifying a candidate rather than installing a public release,
 
 ### Standalone ZIP
 
-Download [elivibe-3.1.0.zip](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/elivibe-3.1.0.zip) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.0/SHA256SUMS). Keep both files for reinstall. On Linux/WSL, run this from the download directory, outside skill discovery:
+Once the v3.1.1 GitHub release is public, download [elivibe-3.1.1.zip](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-3.1.1.zip) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). Keep both files for reinstall. On Linux/WSL, run this from the download directory, outside skill discovery:
 
 ```sh
-checksum=$(awk '$2 == "elivibe-3.1.0.zip" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
+checksum=$(awk '$2 == "elivibe-3.1.1.zip" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
   printf '%s\n' "$checksum" | sha256sum --check --strict - &&
-  staging=$(mktemp -d "$PWD/elivibe-3.1.0.XXXXXXXX") &&
-  unzip -q elivibe-3.1.0.zip -d "$staging" &&
+  staging=$(mktemp -d "$PWD/elivibe-3.1.1.XXXXXXXX") &&
+  unzip -q elivibe-3.1.1.zip -d "$staging" &&
   printf 'Skill source: %s/elivibe\n' "$staging"
 ```
 
 Stop if the manifest entry is missing, duplicated or doesn't verify. Use only the extracted `elivibe/` folder as the skill source. Leave the ZIP's root `README.md` and `LICENSE` in staging; keep the nested `elivibe/LICENSE` and copyright notice with the copied skill.
 
-**If you cannot download the release ZIP:** you can download the [v3.1.0 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.1.0.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; for a checksum-verified bundle, use the release ZIP and its manifest. Neither source needs a clone or build.
+**If you cannot download the release ZIP:** you can download the [v3.1.1 GitHub source archive](https://github.com/taibenvenuti/elivibe/archive/refs/tags/v3.1.1.zip). Extract it outside skill discovery and use `skills/elivibe/` inside the extracted source tree. The release `SHA256SUMS` does not cover this GitHub-generated archive; for a checksum-verified bundle, use the release ZIP and its manifest. Neither source needs a clone or build.
 
 For the older OMP-only release, follow the [v1.0.0 standalone skill instructions](https://github.com/taibenvenuti/elivibe/blob/v1.0.0/docs/installation.md#standalone-skill). **Do not install that ZIP in Codex:** it lacks `agents/openai.yaml`, the file that keeps Codex invocation explicit-only.
 

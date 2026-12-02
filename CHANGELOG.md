@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.1.1 — prepared, not published
+
+- Fixed incorrect explanation refusals when OMP prepares a different history than it stores, including after `/clear` and when it omits an unpaired tool call. These cases were reproduced; the cause of the originally reported session failure was not established.
+- `/elivibe more` now follows the specific completed answer whose request contained the selected report locator. A delayed end-of-run event can no longer clear a newer explanation or disable its scoped tool veto.
+- Bare and focused explanations, `more`, and resume work on the qualified Codex Responses routes. After a vetoed tool call, a chained WebSocket explanation can finish without being eligible for native `more`. Ask an ordinary follow-up, or select SSE for a continuation that supports `more`.
+
+The current published version is [v3.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0).
+
 ## [v3.0.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.0.0) — 2026-11-30
 
 Published the GitHub release and archives, the repository marketplaces for Codex and Claude Code at the signed tag, and the [OMP package `elivibe@3.0.0` on npm](https://www.npmjs.com/package/elivibe/v/3.0.0). v3.0.0 is the current release; v2.0.0 remains available for rollback.

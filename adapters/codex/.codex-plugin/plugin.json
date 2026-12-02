@@ -1,6 +1,6 @@
 {
   "name": "elivibe",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Learning companion for AI coding agents: conceptual explanations of Codex handoffs.",
   "author": {
     "name": "Tai Benvenuti"
@@ -16,7 +16,7 @@
     "capabilities": [],
     "websiteURL": "https://github.com/taibenvenuti/elivibe#readme",
     "supportURL": "https://github.com/taibenvenuti/elivibe/issues",
-    "privacyPolicyURL": "https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/privacy.md",
+    "privacyPolicyURL": "https://github.com/taibenvenuti/elivibe/blob/v3.1.1/docs/privacy.md",
     "composerIcon": "./icon.png",
     "logo": "./icon.png"
   }

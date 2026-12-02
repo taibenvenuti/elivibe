@@ -1,14 +1,14 @@
 # eliVibe compatibility
 
-eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. The [v3.1.0 release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0) is published and GPL-3.0-only. See [installation](installation.md) for route and migration commands, [status](status.md) for exact identities, and the [host feature matrix](parity.md#current-feature-matrix) for capabilities and evidence limits. The public hosts for this release are OMP 19.2.1, Claude Code 2.1.332 and Codex 0.172.0, on Linux x64.
+eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. [Installation](installation.md) stages the GPL-3.0-only [v3.1.1 release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1); the pin is not evidence of public acquisition. The published v3.1.0 checks used OMP 19.2.1, Claude Code 2.1.332 and Codex 0.172.0 on Linux x64. See [status](status.md) for exact identities and the [host feature matrix](parity.md#current-feature-matrix) for capabilities and evidence limits.
 
 ## v3.1.0 addition: Pi terminal
 
 The [Pi 1.7.0 qualification](pi-terminal.md) is limited to Linux x64 and a user-scoped native local directory in an isolated profile. The package adds the explicit `/skill:elivibe [question]` invocation and `/elivibe-status`, a local terminal hint. Scripted requests exercised the inline explanation path, follow-up, ordinary tools and resume. There is no automatic teaching, native source binding, saved eliVibe preferences or scoped tool veto. A live provider attempt returned HTTP 401 before the initial handoff; no live Pi teaching or explanation was observed.
 
-The [published archive route](installation.md#pi-terminal) verifies and extracts `elivibe-pi-3.1.0.tar.gz` into a persistent directory before passing it to `pi install`, and unregisters that directory before any change or removal. It is the only Pi route. Do not infer support for other platforms or client surfaces, the tarball, repository root, npm or Git installs, Pi package-manager upgrade/rollback, or parity with the other hosts from this evidence. Existing historical host pins and evidence remain below.
+The [staged v3.1.1 archive route](installation.md#pi-terminal) verifies and extracts `elivibe-pi-3.1.1.tar.gz` into a persistent directory before passing it to `pi install`, and unregisters that directory before any change or removal. It is the only Pi route, as in v3.1.0. Do not infer support for other platforms or client surfaces, the tarball, repository root, npm or Git installs, Pi package-manager upgrade/rollback, or parity with the other hosts from the v3.1.0 evidence.
 
-**Known OMP issue in v3.1.0:** after `/clear`, or after returning to an unfinished tool call, an OMP explanation of a retained report can be refused with "The selected handoff changed during preparation". As a workaround, paste the report into an `/elivibe` question. An [unreleased correction](status.md#unreleased-omp-source-location-bug-fix) locates the report in the context OMP actually sends.
+**OMP source-location correction in staged v3.1.1:** after `/clear` or after returning to an unfinished tool call, published v3.1.0 could refuse to explain a retained report with "The selected handoff changed during preparation". On v3.1.0, the workaround is to paste the report into an `/elivibe` question. The correction locates the report in the context OMP actually sends; see [status](status.md) for the scope and evidence.
 
 ## Tested combinations at v3.0.0
 

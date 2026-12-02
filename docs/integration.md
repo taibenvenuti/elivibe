@@ -21,13 +21,26 @@ An existing handoff stays at its original message. The new assistant response is
 
 Bare and `more` answer different questions. Bare selects the latest applicable completed ordinary answer. After a separately admitted explicit explanation, `more` uses that answer and **its own** retained source, not an unrelated intervening reply. In v3.0.0, an eligible Light/Full turn identifies a *whole answer*, not a separately identified lesson. Deepening that answer keeps the complete account, including caveats after any apparent lesson heading. The model must not assume teaching occurred, discard a suffix, or treat interpretation as proof.
 
-OMP can replay fewer messages than it saves, for example after `/clear` or an unpaired tool call. The adapter locates the selected message in the context OMP prepares for each request. If the message is missing or not uniquely identifiable, or a retry in the same turn would locate it differently, the request is refused before teaching. The adapter does not reconstruct missing evidence.
+OMP can replay fewer messages than it saves, for example after `/clear` or an unpaired tool call. In the [staged v3.1.1 OMP correction](status.md#unreleased-omp-source-location-bug-fix), the adapter locates the selected message in the context OMP prepares for each request. If the message is missing or not uniquely identifiable, or a retry in the same turn would locate it differently, the request is refused before teaching. The adapter does not reconstruct missing evidence.
 
-For a new source-bound explanation, finding the source is not enough for `more`. The adapter must put its locator in the trusted system policy for the request that produced **that completed answer**. A tool call and its continuation can belong to the same explanation turn but produce different assistant messages. Confirmation from the first request does not carry over. Without proof for the completed answer, `more` refuses rather than selecting an older explanation. An unchanged placeholder asks the model not to guess; if something removed it, there is no evidence even that this fallback reached the model.
+With this correction, finding the source is not enough for `more`. The adapter must put its locator in the trusted system policy for the request that produced **that completed answer**. A tool call and its continuation can belong to the same explanation turn but produce different assistant messages. Confirmation from the first request does not carry over. Without proof for the completed answer, `more` refuses rather than selecting an older explanation. An unchanged placeholder asks the model not to guess; if something removed it, there is no evidence even that this fallback reached the model.
 
 The OMP adapter saves and restores mode and depth through native `elivibe-settings` session entries on the current branch. It reads those two fields only; `adaptive` maps to `auto`, and old model, judge and approval fields have no effect. A content-free turn marker associates an interpretation with its source. It isn't the explanation and doesn't replace the assistant message. If compaction removes the source for a bare or deeper request, ask for a fresh handoff; don't silently treat the summary as the original. A focus question does not require a retained handoff: it can use one if relevant, or ask about a concept without claiming that a particular system uses it.
 
 During an explicit explanation the adapter vetoes tools at OMP's `tool_call` hook; it doesn't replace the host's active tool list or hide every schema from the model. A model can ask for a tool and receive a refusal. Native policy and other extensions are not under eliVibe's control. The automatic modes leave ordinary task tools alone. Teaching instructions are not enforcement of output quality or format. See the [native checks](development.md#native-omp-smoke) for how to distinguish payload, tool execution and displayed output.
+
+### OMP Codex WebSocket and `more`
+
+In the staged v3.1.1 correction, a Codex explanation can arrive after a blocked tool call on WebSocket but still be ineligible for `/elivibe more`: OMP's continuation has the tool result, not the teaching instruction that locates the handoff. The tool is still blocked, ordinary follow-ups still work, and WebSocket explanations that finish without that continuation can still seed `more`. [Published v3.1.0 behaved differently](status.md#unreleased-omp-source-location-bug-fix).
+
+If you just want to go deeper, ask a follow-up in chat or use `/elivibe explain <question>` with the relevant non-sensitive facts. To use source-bound `/elivibe more` after a valid tool continuation, switch OMP's Codex transport to SSE. Add this to OMP's active agent `config.yml` (normally `~/.omp/agent/config.yml`; for a named profile, `~/.omp/profiles/<name>/agent/config.yml`). If that agent already uses `config.yaml`, edit it instead. Keep any existing `providers` entries:
+
+```yaml
+providers:
+  openaiWebsockets: "off"
+```
+
+If your launch environment sets `PI_CODEX_WEBSOCKET`, clear that override before restarting OMP. With the original handoff still available, run a fresh `/elivibe` explanation for it, then use `/elivibe more`. Changing transport does not make the earlier WebSocket answer eligible. This is an OMP setting, not an eliVibe preference.
 
 ## In-turn teaching and discovery
 
