@@ -45,18 +45,20 @@ No evidence established that the rejected route's authentication changed. To unb
 
 Pi's [package contract](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/packages.md) declares extensions and skills in `package.json#pi`. Its [extension loader](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/extensions/loader.ts) runs executable code in-process. Project trust is not a sandbox. An explicit skill selection does not grant permission to install or run an extension. A pinned reinstall is not proof that `pi update` advances pins.
 
-The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The package uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [archive instructions](installation.md#pi-terminal) use the local-directory route for the public GitHub release archive; no other acquisition route is established.
+The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The package uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [v3.1.0 archive instructions](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal) use the local-directory route for the public GitHub release archive; no other acquisition route is established.
 
 ### Install the candidate archive in an isolated profile
 
-Use Pi 1.7.0. Run from the directory containing the archive and its matching checksum manifest, either retained from the same signed build before publication or downloaded from the same GitHub release afterward:
+Use Pi 1.7.0. Set `version` to the exact version under test. Run from the directory containing the archive and its matching checksum manifest, either retained from the same signed build before publication or downloaded from the same GitHub release afterward:
 
 ```sh
-checksum=$(awk '$2 == "elivibe-pi-3.1.0.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS)
+version=3.1.1
+archive="elivibe-pi-$version.tar.gz"
+checksum=$(awk -v target="$archive" '$2 == target { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) || exit 1
 printf '%s\n' "$checksum" | sha256sum --check --strict - || exit 1
 scratch=$(mktemp -d)
-tar -xzf elivibe-pi-3.1.0.tar.gz -C "$scratch" || exit 1
-package_dir="$scratch/elivibe-pi-3.1.0"
+tar -xzf "$archive" -C "$scratch" || exit 1
+package_dir="$scratch/elivibe-pi-$version"
 agent_dir="$scratch/agent"
 mkdir "$agent_dir" "$scratch/home" "$scratch/project"
 (cd "$scratch/project" && env -i PATH="$PATH" TERM="${TERM:-xterm}" HOME="$scratch/home" PI_OFFLINE=1 \

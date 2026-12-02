@@ -24,9 +24,13 @@ from pathlib import Path
 from time import monotonic
 from zipfile import ZipFile
 
-OMP_VERSION = "19.2.1"
-# GitHub can1357/oh-my-pi v19.2.1, omp-linux-x64 release asset.
-OMP_SHA256 = "e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca"
+# GitHub can1357/oh-my-pi omp-linux-x64 release assets; CI runs the first.
+OMP_PINS = {
+    "e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca": "19.2.1",
+    "426c08121237d300912ae86359bc3d5c56feb52e0b8b2159d7ec782468faed96": "19.3.0",
+    "2f1c455f5c29d349608971fbb0f2b188e94868924fd447ef5107ac43209463f5": "19.4.0",
+}
+OMP_VERSION = os.environ.get("SMOKE_OMP_VERSION", "")
 HOSTED_LABEL = "bwrap//&unpriv_bwrap (enforce)"
 TRIAL = Path("/trial")
 WORK = TRIAL / "work"
@@ -234,9 +238,10 @@ def isolate(args):
         shutil.copyfile(omp, pinned)
         with pinned.open("rb") as file:
             actual = hashlib.file_digest(file, "sha256").hexdigest()
-        if actual != OMP_SHA256:
+        version = OMP_PINS.get(actual)
+        if version is None:
             raise SystemExit(
-                f"Expected OMP {OMP_VERSION} Linux x64 SHA-256 {OMP_SHA256}; got {actual}"
+                f"Expected a qualified OMP Linux x64 binary ({', '.join(OMP_PINS.values())}); got SHA-256 {actual}"
             )
         pinned.chmod(0o500)
         paths = {
@@ -287,6 +292,9 @@ def isolate(args):
             "--ro-bind",
             str(Path(__file__).resolve()),
             "/inputs/smoke.py",
+            "--setenv",
+            "SMOKE_OMP_VERSION",
+            version,
             "--setenv",
             "PATH",
             "/usr/bin",
@@ -815,6 +823,10 @@ def exercise(sink, peers, *, hosted, netns):
             assert "SMOKE_SOURCE_REPORT" not in instructions, (
                 "report copied into policy"
             )
+            assert "was not located; do not guess" not in json.dumps(call), (
+                prompt,
+                "unresolved source locator sent",
+            )
             assert description not in instructions and str(SKILL) not in instructions, (
                 prompt,
                 "user-invoked skill was advertised to the model",
@@ -1236,6 +1248,42 @@ def exercise(sink, peers, *, hosted, netns):
             SECTION.lstrip("\n") + "SMOKE_OFF_EXPLANATION",
             previous=(off_report,),
         )
+        # OMP replays fewer messages than the branch journal holds after an
+        # unpaired tool call or /clear; the source must be located in that replay.
+        step(
+            rpc,
+            "Write dangling.txt and report it.",
+            Path("dangling.txt"),
+            "SMOKE_PAIRED",
+        )
+        calling = next(
+            entry
+            for entry in reversed(rpc.request("get_entries")["entries"])
+            if entry["type"] == "message"
+            and entry["message"].get("stopReason") == "toolUse"
+        )
+        navigation = rpc.request(
+            "navigate_tree", entryId=calling["id"], summarize=False
+        )
+        assert navigation["cancelled"] is False, navigation
+        dangling = "SMOKE_DANGLING_REPORT: Reported after an unpaired tool call."
+        step(rpc, "Report from the unfinished call.", dangling)
+        explicit(
+            rpc,
+            "/elivibe",
+            SECTION.lstrip("\n") + "SMOKE_DANGLING_EXPLANATION",
+            previous=(dangling,),
+        )
+        if OMP_VERSION != "19.2.1":  # clear_context arrived in OMP 19.3.0.
+            assert rpc.request("clear_context")["droppedCount"] > 0
+            cleared = "SMOKE_CLEARED_REPORT: Reported after /clear."
+            step(rpc, "Report after clearing the context.", cleared)
+            explicit(
+                rpc,
+                "/elivibe",
+                SECTION.lstrip("\n") + "SMOKE_CLEARED_EXPLANATION",
+                previous=(cleared,),
+            )
         for retired in ("model", "judge", "consent", "judge-consent"):
             output, _ = step(rpc, f"/elivibe {retired}")
             assert "retired" in output.lower() or "no longer" in output.lower(), (
@@ -1273,6 +1321,7 @@ def exercise(sink, peers, *, hosted, netns):
         "user-edits.txt",
         "source.txt",
         "light.txt",
+        "dangling.txt",
         "full.txt",
     }
     assert (

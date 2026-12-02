@@ -29,6 +29,8 @@ For the standalone skill, OMP skill entry point or Pi skill, name the handoff or
 
 Manual and Off control automatic explanations within the active plugin; they do not disable or uninstall it. To remove its commands from new sessions, [disable or uninstall the OMP plugin](installation.md#omp-plugin).
 
+In the staged v3.1.1 OMP correction, `/elivibe more` can refuse after a Codex WebSocket explanation that finished following a blocked tool call. Ask a focused follow-up, or [switch OMP to SSE and run a fresh explanation](integration.md#omp-codex-websocket-and-more). Changing transport does not make the earlier answer eligible.
+
 Light and Full add instructions to ordinary turns, not a separate judgment or model request. Your selected depth applies in both modes. An explicit explanation or `more` is another ordinary turn using the active OMP model and conversation; it can include more context than the report alone. Say “skip eliVibe for this reply” or ask for an exact output format to keep that reply free of a supplement. The report is the source account; eliVibe does not approve actions or independently verify conclusions.
 
 <a id="unreleased-cli-actions"></a>

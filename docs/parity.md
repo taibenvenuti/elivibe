@@ -6,7 +6,7 @@
 
 ## Current feature matrix
 
-**Pi is a published v3.1.0 release-archive route, not a capability-parity integration.** The [Pi 1.7.0 terminal route](installation.md#pi-terminal) (Linux x64, archive only; no npm or Git install) adds one local status command to the portable skill. Its deterministic capability evidence and blocked live teaching gate (HTTP 401) are separate from the other hosts' evidence, and no upgrade path or parity is claimed.
+**Pi is a published v3.1.0 release-archive route, not a capability-parity integration.** The [Pi 1.7.0 terminal route](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal) (Linux x64, archive only; no npm or Git install) adds one local status command to the portable skill. Its deterministic capability evidence and blocked live teaching gate (HTTP 401) are separate from the other hosts' evidence, and no upgrade path or parity is claimed.
 
 Evidence is Linux x64 only. Public acquisition checked signed `v3.1.0` at [`f2022196`](https://github.com/taibenvenuti/elivibe/tree/f2022196d4f7f9b5c4cc765f76bf993cef33eb36), the four GitHub release assets and the published npm tarball. The [2026-11-29 native checkpoint](https://github.com/taibenvenuti/elivibe/blob/71ee19532f49fd5e16a8577ef7e9919f1d8b005e/docs/parity.md) remains historical evidence for unchanged behavior; see the [corrections](review-corrections.md) for later source handling, packaging and efficiency checks. Status applies to the named capability, surface and evidence pin. Rows below the published routes summarize scoped qualification, not a retest of every capability after publication:
 
@@ -40,7 +40,7 @@ The two Codex upstream contracts (trusted native skill selection for scoped veto
 |---|---|
 | Explicit teaching and follow-up | **L** `/skill:elivibe [question]` expands the canonical skill into an ordinary Pi model turn. Scripted replies verified that the handoff stayed intact and the explanation replayed on follow-up and resume. **U** Automatic teaching, tracked source binding, persistent eliVibe preferences, a dedicated `more` action and a native veto. |
 | Local controls | **V** The terminal `/elivibe-status` hint made no model request and did not add session content. RPC verified discovery and zero-call handling, not terminal rendering on other clients. |
-| Install and lifecycle | **L** Native local-directory install/removal in a private profile, with reload, restart, reinstall and unrelated-resource checks. The [published release route](installation.md#pi-terminal) uses the extracted directory, unregistered before change or removal, not direct tarball input. **N** Public-profile acquisition checks, project-scoped trust prompts and advancement or rollback via `pi update`. |
+| Install and lifecycle | **L** Native local-directory install/removal in a private profile, with reload, restart, reinstall and unrelated-resource checks. The [published v3.1.0 route](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal) uses the extracted directory, unregistered before change or removal, not direct tarball input. **N** Public-profile acquisition checks, project-scoped trust prompts and advancement or rollback via `pi update`. |
 | Live teaching | **N** The preliminary route returned HTTP 401 before a source handoff. Scripted transport and paired measurements do not establish live answers, provider usage, or human learning. |
 
 See the [pinned Pi evidence](pi-terminal.md), including [context and replay measurements](pi-terminal.md#context-cost-on-the-wire). The package does not isolate teaching from the model or take over Pi's permissions.
@@ -204,4 +204,4 @@ claude plugin marketplace add 'taibenvenuti/elivibe#feat/cross-harness-parity' -
 claude plugin install elivibe@elivibe-marketplace --scope local
 ```
 
-Confirm the exact draft commit before comparing bytes; a moving branch is not a release pin. Claude Mod admission remains subject to its native workspace, plugin, and managed policies. The Codex draft had no hooks; the independent hook fixture required normal trust. Use [current installation and migration instructions](installation.md), not these draft commands, for the published release.
+Confirm the exact draft commit before comparing bytes; a moving branch is not a release pin. Claude Mod admission remains subject to its native workspace, plugin, and managed policies. The Codex draft had no hooks; the independent hook fixture required normal trust. Use the [published v3.1.0 installation and migration guide](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md), not these draft commands.

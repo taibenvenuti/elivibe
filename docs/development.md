@@ -16,7 +16,7 @@ This sets up locked Python and Node **development** dependencies and checksum-ve
 
 ## Native OMP smoke
 
-Use the [official OMP 19.2.1 Linux x64 binary](https://github.com/can1357/oh-my-pi/releases/download/v19.2.1/omp-linux-x64), SHA-256 `e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca`, Python 3.14, and working unprivileged bubblewrap namespaces. [CI](../.github/workflows/ci.yml) supplies the exact checkout's packages. To exercise the candidate built in the [release instructions](release.md#version-and-contents), use the same shell variables and full source SHA:
+Use the [official OMP 19.2.1 Linux x64 binary](https://github.com/can1357/oh-my-pi/releases/download/v19.2.1/omp-linux-x64), SHA-256 `e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca`, Python 3.14, and working unprivileged bubblewrap namespaces. The smoke also accepts the official 19.3.0 (`426c08121237d300912ae86359bc3d5c56feb52e0b8b2159d7ec782468faed96`) and 19.4.0 (`2f1c455f5c29d349608971fbb0f2b188e94868924fd447ef5107ac43209463f5`) binaries; from 19.3.0 it also explains a report after `/clear`. [CI](../.github/workflows/ci.yml) supplies the exact checkout's packages. To exercise the candidate built in the [release instructions](release.md#version-and-contents), use the same shell variables and full source SHA:
 
 ```sh
 git archive --format=tar.gz --output="$output/source.tar.gz" "$sha"
