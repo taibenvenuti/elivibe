@@ -21,7 +21,7 @@ An existing handoff stays at its original message. The new assistant response is
 
 Bare and `more` answer different questions. Bare selects the latest applicable completed ordinary answer. After a separately admitted explicit explanation, `more` uses that answer and **its own** retained source, not an unrelated intervening reply. In v3.0.0, an eligible Light/Full turn identifies a *whole answer*, not a separately identified lesson. Deepening that answer keeps the complete account, including caveats after any apparent lesson heading. The model must not assume teaching occurred, discard a suffix, or treat interpretation as proof.
 
-OMP can replay fewer messages than it saves, for example after `/clear` or an unpaired tool call. In the [staged v3.1.1 OMP correction](status.md#unreleased-omp-source-location-bug-fix), the adapter locates the selected message in the context OMP prepares for each request. If the message is missing or not uniquely identifiable, or a retry in the same turn would locate it differently, the request is refused before teaching. The adapter does not reconstruct missing evidence.
+OMP can replay fewer messages than it saves, for example after `/clear` or an unpaired tool call. With the [v3.1.1 OMP correction](status.md#omp-source-location-bug-fix), the adapter locates the selected message in the context OMP prepares for each request. If the message is missing or not uniquely identifiable, or a retry in the same turn would locate it differently, the request is refused before teaching. The adapter does not reconstruct missing evidence. Deliberate selection of an earlier retained report remains separate work.
 
 With this correction, finding the source is not enough for `more`. The adapter must put its locator in the trusted system policy for the request that produced **that completed answer**. A tool call and its continuation can belong to the same explanation turn but produce different assistant messages. Confirmation from the first request does not carry over. Without proof for the completed answer, `more` refuses rather than selecting an older explanation. An unchanged placeholder asks the model not to guess; if something removed it, there is no evidence even that this fallback reached the model.
 
@@ -31,7 +31,7 @@ During an explicit explanation the adapter vetoes tools at OMP's `tool_call` hoo
 
 ### OMP Codex WebSocket and `more`
 
-In the staged v3.1.1 correction, a Codex explanation can arrive after a blocked tool call on WebSocket but still be ineligible for `/elivibe more`: OMP's continuation has the tool result, not the teaching instruction that locates the handoff. The tool is still blocked, ordinary follow-ups still work, and WebSocket explanations that finish without that continuation can still seed `more`. [Published v3.1.0 behaved differently](status.md#unreleased-omp-source-location-bug-fix).
+In v3.1.1, a Codex explanation can arrive after a blocked tool call on WebSocket but still be ineligible for `/elivibe more`: OMP's chained continuation has the tool result, not the teaching instruction that locates the handoff. The tool is still blocked, ordinary follow-ups still work, and WebSocket explanations that finish without that continuation can still seed `more`. [Published v3.1.0 allowed `more` after that continuation](status.md#omp-source-location-bug-fix).
 
 If you just want to go deeper, ask a follow-up in chat or use `/elivibe explain <question>` with the relevant non-sensitive facts. To use source-bound `/elivibe more` after a valid tool continuation, switch OMP's Codex transport to SSE. Add this to OMP's active agent `config.yml` (normally `~/.omp/agent/config.yml`; for a named profile, `~/.omp/profiles/<name>/agent/config.yml`). If that agent already uses `config.yaml`, edit it instead. Keep any existing `providers` entries:
 
@@ -63,7 +63,9 @@ The skill asks the model not to use tools just to explain. It adds neither permi
 
 <a id="unreleased-candidate-integrations"></a>
 
-## Published v3.1.0 integrations
+<a id="published-v310-integrations"></a>
+
+## Published integrations
 
 | Host | Packaged route | Boundary |
 |---|---|---|

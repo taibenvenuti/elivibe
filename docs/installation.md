@@ -2,7 +2,7 @@
 
 Start with the host you already use and its usual model access. No separate eliVibe account, build, or manual clone is needed. Install **one** copy per host: a plugin or the [standalone skill](#standalone-skill). If you already have a copy, [update or remove it](#update-roll-back-or-uninstall) instead of adding a second one.
 
-These instructions are staged for **v3.1.1** on Linux x64. Use each pin only once its channel is public: the [tagged source on GitHub](https://github.com/taibenvenuti/elivibe/blob/v3.1.1/README.md) for Codex and Claude Code catalog installs and OMP Git installs, the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1) for archives, or the [npm registry version](https://registry.npmjs.org/elivibe/3.1.1) for OMP's npm package. To install the published release now or roll back, use the [v3.1.0 guide](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md). The [status ledger](status.md) records verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
+These instructions install **v3.1.1** on Linux x64. Codex and Claude Code use the catalogs at the [signed GitHub tag](https://github.com/taibenvenuti/elivibe/tree/v3.1.1); OMP can use that tag, the [npm package](https://registry.npmjs.org/elivibe/3.1.1) or its offline archive. Download archives and checksums from the [GitHub release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1). The [status ledger](status.md) records verification results. None of these routes is a [vendor-directory listing](compatibility.md#cli-marketplaces-versus-vendor-directories).
 
 ## Codex
 
@@ -50,7 +50,7 @@ OMP's standalone binary embeds the package-manager runtime; no separate Python, 
 
 ## Verify and link an offline archive
 
-Once the v3.1.1 GitHub release is public, download [elivibe-omp-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-omp-3.1.1.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). Keep both files together, including if you transfer them to an offline machine. On Linux/WSL, open a shell in that download directory and run:
+Download [elivibe-omp-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-omp-3.1.1.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). Keep both files together, including if you transfer them to an offline machine. On Linux/WSL, open a shell in that download directory and run:
 
 ```sh
 checksum=$(awk '$2 == "elivibe-omp-3.1.1.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
@@ -82,9 +82,9 @@ A profile is not a sandbox. Use the [native smoke procedure](development.md#nati
 
 ## Pi terminal
 
-Use the **Pi 1.7.0** terminal on Linux x64; the v3.1.0 release qualification used Node 24.21.0. The GitHub release archive is the only supported Pi route: do not install from npm or Git, and do not pass the tarball, repository root or OMP npm package to `pi install`. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
+Use the **Pi 1.7.0** terminal on Linux x64 with Node 24.21.0, the runtime used for release verification. The GitHub release archive is the only supported Pi route: do not install from npm or Git, and do not pass the tarball, repository root or OMP npm package to `pi install`. Pi runs the package's extension code in-process. Use only a verified copy you trust. Do not mix the package with a standalone eliVibe skill in the same profile.
 
-Once the v3.1.1 GitHub release is public, download [elivibe-pi-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-pi-3.1.1.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). To verify the release in a separate isolated profile, follow the [isolated procedure](pi-terminal.md#install-the-candidate-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
+Download [elivibe-pi-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-pi-3.1.1.tar.gz) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). To verify the release in a separate isolated profile, follow the [isolated procedure](pi-terminal.md#install-the-archive-in-an-isolated-profile) instead. For normal use, run this from the download directory:
 
 ```sh
 checksum=$(awk '$2 == "elivibe-pi-3.1.1.tar.gz" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&
@@ -185,7 +185,7 @@ For contributors qualifying a candidate rather than installing a public release,
 
 ### Standalone ZIP
 
-Once the v3.1.1 GitHub release is public, download [elivibe-3.1.1.zip](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-3.1.1.zip) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). Keep both files for reinstall. On Linux/WSL, run this from the download directory, outside skill discovery:
+Download [elivibe-3.1.1.zip](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-3.1.1.zip) and its matching [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS). Keep both files for reinstall. On Linux/WSL, run this from the download directory, outside skill discovery:
 
 ```sh
 checksum=$(awk '$2 == "elivibe-3.1.1.zip" { line = $0; count++ } END { if (count != 1) exit 1; print line }' SHA256SUMS) &&

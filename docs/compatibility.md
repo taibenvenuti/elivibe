@@ -1,14 +1,27 @@
 # eliVibe compatibility
 
-eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. [Installation](installation.md) stages the GPL-3.0-only [v3.1.1 release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1); the pin is not evidence of public acquisition. The published v3.1.0 checks used OMP 19.2.1, Claude Code 2.1.332 and Codex 0.172.0 on Linux x64. See [status](status.md) for exact identities and the [host feature matrix](parity.md#current-feature-matrix) for capabilities and evidence limits.
+eliVibe adapts to your coding agent, providing the richest learning experience its native capabilities support. [Installation](installation.md) uses the GPL-3.0-only [v3.1.1 release](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1). See [status](status.md) for exact identities and the [host feature matrix](parity.md#current-feature-matrix) for capabilities and evidence limits.
+
+## Tested combinations at v3.1.1
+
+These public-release checks used Linux x64 and isolated profiles. Model requests went to scripted loopback fixtures, not live providers.
+
+| Host | Public route and observed behavior |
+|---|---|
+| OMP 19.2.1 | The public npm package, pinned GitHub tag, and downloaded OMP archive passed native installation, discovery, representative invocation and removal. The standalone ZIP passed discovery, explicit skill use and removal in a separate project. |
+| Codex CLI 0.172.0 | The signed-tag Git marketplace exposed `$elivibe:explain` and `$elivibe:more`. Both actions and ordinary continuation were exercised before scoped plugin and marketplace removal. |
+| Claude Code CLI 2.1.332 | The local-scope signed-tag Git marketplace exposed both actions. With the Mod admitted, the SDK fixture exercised local `status`, bound `explain` and `more`, and ordinary continuation before scoped removal. This did not repeat terminal picker or managed-policy qualification. |
+| Pi 1.7.0 terminal | The extracted GitHub release archive passed native registration, status, explicit skill routing, resume and removal. Reinstall and rollback by replacing the registration with the corresponding extracted directory were exercised; this is not `pi update` support. |
+
+These checks do not qualify every feature again, Codex or Claude standalone ZIP installation, vendor-directory listings, other platforms or client surfaces, or live teaching.
+
+**OMP source-location correction in v3.1.1:** after `/clear` or after returning to an unfinished tool call, v3.1.0 could refuse to explain a retained report with "The selected handoff changed during preparation". On v3.1.0, the workaround is to paste the report into an `/elivibe` question. v3.1.1 locates the report in the context OMP actually sends. See [the correction evidence](status.md#omp-source-location-bug-fix) for tested host and provider combinations and the [chained Codex WebSocket limitation](integration.md#omp-codex-websocket-and-more).
 
 ## v3.1.0 addition: Pi terminal
 
 The [Pi 1.7.0 qualification](pi-terminal.md) is limited to Linux x64 and a user-scoped native local directory in an isolated profile. The package adds the explicit `/skill:elivibe [question]` invocation and `/elivibe-status`, a local terminal hint. Scripted requests exercised the inline explanation path, follow-up, ordinary tools and resume. There is no automatic teaching, native source binding, saved eliVibe preferences or scoped tool veto. A live provider attempt returned HTTP 401 before the initial handoff; no live Pi teaching or explanation was observed.
 
-The [staged v3.1.1 archive route](installation.md#pi-terminal) verifies and extracts `elivibe-pi-3.1.1.tar.gz` into a persistent directory before passing it to `pi install`, and unregisters that directory before any change or removal. It is the only Pi route, as in v3.1.0. Do not infer support for other platforms or client surfaces, the tarball, repository root, npm or Git installs, Pi package-manager upgrade/rollback, or parity with the other hosts from the v3.1.0 evidence.
-
-**OMP source-location correction in staged v3.1.1:** after `/clear` or after returning to an unfinished tool call, published v3.1.0 could refuse to explain a retained report with "The selected handoff changed during preparation". On v3.1.0, the workaround is to paste the report into an `/elivibe` question. The correction locates the report in the context OMP actually sends; see [status](status.md) for the scope and evidence.
+The [Pi archive route](installation.md#pi-terminal) verifies and extracts the versioned tarball into a persistent directory before passing it to `pi install`, and unregisters that directory before any change or removal. It is the only supported Pi route. No support is claimed for direct tarball or repository-root install, npm or Git installation, Pi package-manager upgrade/rollback, other platforms or client surfaces, or parity with the other hosts.
 
 ## Tested combinations at v3.0.0
 

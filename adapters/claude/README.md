@@ -2,7 +2,7 @@
 
 eliVibe explains how the pieces of a technical handoff fit together, why they matter, and what the available evidence leaves open. It preserves the original handoff and does not verify the work independently.
 
-These v3.1.1 commands are staged for use from your project directory once the GitHub tag is public.
+Install v3.1.1 from your project directory:
 
 ```sh
 claude plugin marketplace add 'taibenvenuti/elivibe#v3.1.1' --scope local &&
