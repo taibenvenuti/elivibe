@@ -1,6 +1,6 @@
 # Pi terminal qualification
 
-**Pi slice 1 is complete: v3.1.0 ships the terminal package as a public GitHub release archive only, with no npm or other registry route.** Engineering and live teaching are separate gates. The deterministic results below qualify the package; they are separate from the historical [preliminary checkpoint](https://github.com/taibenvenuti/elivibe/tree/6653daef71b06be532b6553fb3e8cbb3b606d21b), which recorded HTTP 401 before the model produced the source handoff. That attempt provides no live explanation, follow-up, or teaching-quality result. It does not invalidate deterministic routing evidence or prevent qualifying a native package. Neither type of evidence measures human learning.
+**Pi slice 1 shipped in [v3.1.0](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.0). The terminal package is available in [v3.1.1](https://github.com/taibenvenuti/elivibe/releases/tag/v3.1.1) as a GitHub release archive only, with no npm or other registry route.** Engineering and live teaching are separate gates. The deterministic results below qualify the package; they are separate from the historical [preliminary checkpoint](https://github.com/taibenvenuti/elivibe/tree/6653daef71b06be532b6553fb3e8cbb3b606d21b), which recorded HTTP 401 before the model produced the source handoff. That attempt provides no live explanation, follow-up, or teaching-quality result. It does not invalidate deterministic routing evidence or prevent qualifying a native package. Neither type of evidence measures human learning.
 
 ## Pins and standalone route
 
@@ -45,11 +45,13 @@ No evidence established that the rejected route's authentication changed. To unb
 
 Pi's [package contract](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/packages.md) declares extensions and skills in `package.json#pi`. Its [extension loader](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/extensions/loader.ts) runs executable code in-process. Project trust is not a sandbox. An explicit skill selection does not grant permission to install or run an extension. A pinned reinstall is not proof that `pi update` advances pins.
 
-The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The package uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [v3.1.0 archive instructions](https://github.com/taibenvenuti/elivibe/blob/v3.1.0/docs/installation.md#pi-terminal) use the local-directory route for the public GitHub release archive; no other acquisition route is established.
+The [dispatch path](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/src/core/agent-session.ts) handles a registered command before inference. The package uses only `ctx.ui.notify` to show a transient terminal hint; it never submits a prompt or changes session state. Teaching follows the canonical `/skill:elivibe [question]` path and stays inline. The [archive instructions](installation.md#pi-terminal) use the local-directory route for the public GitHub release archive; no other acquisition route is established.
 
-### Install the candidate archive in an isolated profile
+<a id="install-the-candidate-archive-in-an-isolated-profile"></a>
 
-Use Pi 1.7.0. Set `version` to the exact version under test. Run from the directory containing the archive and its matching checksum manifest, either retained from the same signed build before publication or downloaded from the same GitHub release afterward:
+### Install the archive in an isolated profile
+
+Use Pi 1.7.0. Download [elivibe-pi-3.1.1.tar.gz](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/elivibe-pi-3.1.1.tar.gz) and [SHA256SUMS](https://github.com/taibenvenuti/elivibe/releases/download/v3.1.1/SHA256SUMS) from the same GitHub release, then run from the download directory. When testing a different release or rehearsing a candidate, set `version` to the exact version under test and use the matching archive and manifest:
 
 ```sh
 version=3.1.1
@@ -78,9 +80,11 @@ The local source is registered by path, not copied. Keep the extracted directory
 
 Restart Pi with the same profile to check removal. In pinned Pi 1.7.0, startup consumes `--agent-dir` before dispatching package commands. The package parser does not accept `--offline`, so install and remove use `PI_OFFLINE=1` instead. Neither the personal profile nor the checkout is the target of install, run, or remove. Do not pass the repository root or the published OMP npm package to Pi. Git and npm installs are separate routes and are not qualified here.
 
-The local candidate passed install, reload, restart, reinstall and removal in disposable profiles. On cold start Pi itself initialized profile files; invoking status showed the hint with no model request or new session. In the already initialized profile, status and reload left configuration and session bytes unchanged. Status was absent from the model-bound requests and the saved conversation during a scripted handoff and explicit teaching turn. The original report, expanded skill turn and scripted lesson persisted and resumed normally. Unrelated skill and extension resources remained active; install and removal changed only the package list. This does not qualify project-scoped trust prompts or other client surfaces for status rendering.
+The local v3.1.0 candidate passed install, reload, restart, reinstall and removal in disposable profiles. On cold start Pi itself initialized profile files; invoking status showed the hint with no model request or new session. In the already initialized profile, status and reload left configuration and session bytes unchanged. Status was absent from the model-bound requests and the saved conversation during a scripted handoff and explicit teaching turn. The original report, expanded skill turn and scripted lesson persisted and resumed normally. Unrelated skill and extension resources remained active; install and removal changed only the package list. This does not qualify project-scoped trust prompts or other client surfaces for status rendering.
 
 Native RPC discovery counted exactly one `skill:elivibe` and one `elivibe-status`, both from the installed user-scoped package. A separate scripted ordinary turn made two loopback requests and executed Pi's real `write` tool; only the inert fixture was created, the native tool result persisted, and neither request contained eliVibe instructions.
+
+The public v3.1.1 archive was checked against the published manifest, then exercised in isolated Pi 1.7.0 profiles on Linux x64 with Node 24.21.0. Scripted checks covered explicit skill routing, local status, ordinary continuation, rollback to the retained v3.1.0 archive, and removal without disturbing unrelated resources. This verifies the public archive route, not live teaching.
 
 ## Why skill instructions replay
 
