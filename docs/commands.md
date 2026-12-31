@@ -20,12 +20,16 @@ For the standalone skill, OMP skill entry point or Pi skill, name the handoff or
 | `/elivibe` | Ask for a distinct explanation of the latest applicable handoff. Default mode is **Manual**: nothing is added automatically. |
 | `/elivibe Why isn't a passing checksum enough?` | Ask a specific question. `/elivibe explain` and `/elivibe explain <question>` also work; use the latter if the question starts with a command word. |
 | `/elivibe more` | Go deeper on the latest applicable eliVibe explanation. Its original handoff must still be available. If it isn't, supply the relevant non-sensitive facts in a self-contained `/elivibe explain <question>` and follow up in the same conversation. |
+| `/elivibe evaluate` | Unreleased OMP source prototype: start an optional one-question exam from the latest retained technical handoff. |
+| `/elivibe evaluate <answer>` | Submit your own answer to the current question. The question and original handoff must both still be reliably bound. |
 | `/elivibe light` | For later tasks on this session branch, teach only when a meaningful gap warrants it. |
 | `/elivibe full` | For later tasks on this session branch, explain meaningful technical handoffs after the ordinary report. |
 | `/elivibe manual` or `/elivibe off` | Disable automatic explanations. Explicit commands still work in both modes (and in Light and Full). `/elivibe mode <mode>` is an equivalent setter. |
 | `/elivibe depth auto`, `brief`, or `detailed` | Fit the explanation to the task, focus on the key distinction, or show connected concepts and consequences. `adaptive` is an alias for `auto`, the default. |
 | `/elivibe status` or `/elivibe help` | Inspect settings or command usage without asking the model. |
 | `/elivibe settings` | Open the terminal mode/depth picker. Cancel to leave settings unchanged. If the picker is unavailable, use the text commands shown instead. |
+
+The unreleased exam prototype is OMP-native only; no `/elivibe:evaluate` or `$elivibe:evaluate` packaged action is provided on Claude Code or Codex. The question turn requests no answer key, hints or score. Submit an answer explicitly with `/elivibe evaluate <answer>`; another ordinary conversation turn abandons the current question. Each attempt assesses demonstrated understanding of one question, not improvement, retention, or independent verification. The active model supplies the question and assessment, so their content and quality are guidance, not deterministic grading. The existing OMP explicit-turn tool veto and source proof apply; unavailable or unconfirmed context is refused. No separate learner profile or score store is created. Start a fresh question when ready.
 
 Manual and Off control automatic explanations within the active plugin; they do not disable or uninstall it. To remove its commands from new sessions, [disable or uninstall the OMP plugin](installation.md#omp-plugin).
 
