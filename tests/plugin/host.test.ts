@@ -258,6 +258,94 @@ test("explicit requests work in Off and Full and use attributed ordinary context
   assert.match(h.notices.at(-1)!, /full mode/);
 });
 
+test("opt-in exam uses the registered OMP command, binds question and handoff, and vetoes tools", async () => {
+  const h = host();
+  h.answer();
+  await h.command("off");
+  assert.deepEqual(h.complete("eva"), [{ value: "evaluate", label: "evaluate" }]);
+  const question = "What does this check establish about deployment, and what does it not establish?";
+  h.send = text => {
+    h.start(text);
+    assert.equal(h.emit("tool_call")?.block, true);
+    assert.match(h.policy(), /opt-in exam.*Ask exactly one short question.*Do not reveal the answer, hints, grading criteria or any score/s);
+    h.answer(question);
+    h.end();
+  };
+  await h.command("evaluate");
+  assert.match(h.policy(), /selected source is assistant message 1/);
+  assert.equal(h.submissions.at(-1)?.prompt, "/elivibe evaluate");
+  assert.equal(h.requests.length, 1);
+  h.send = text => {
+    h.start(text);
+    assert.equal(h.emit("tool_call")?.block, true);
+    assert.match(h.policy(), /opt-in exam.*Assess only that answer.*do not grade.*Do not claim this demonstrates learning/s);
+    h.answer("Partial: the fixture covered its test case, not deployment.");
+    h.end();
+  };
+  await h.command("evaluate The fixture passed.");
+  assert.match(h.policy(), /selected source is assistant message 1.*selected exam question is assistant message 2/s);
+  assert.equal(h.submissions.at(-1)?.prompt, "/elivibe evaluate The fixture passed.");
+  assert.equal(h.requests.length, 2);
+  await h.command("evaluate Another answer");
+  assert.equal(h.requests.length, 2);
+  assert.match(h.notices.at(-1)!, /No active eliVibe question/);
+  h.send = text => { h.start(text); h.answer(explanation); h.end(); };
+  await h.command();
+  assert.match(h.policy(), /explicit explanation.*selected source is assistant message 1/s);
+});
+
+test("exam refuses missing or unconfirmed context and cannot activate on unrelated turns", async () => {
+  const h = host();
+  await h.command("evaluate");
+  assert.match(h.notices.at(-1)!, /No completed handoff/);
+  await h.command("evaluate An answer");
+  assert.match(h.notices.at(-1)!, /No active eliVibe question/);
+  assert.equal(h.requests.length, 0);
+  h.answer();
+  await h.command("full");
+  h.start("Explain why the evaluation failed");
+  assert.doesNotMatch(h.policy(), /opt-in exam/);
+  h.answer("The issue was an unrelated check.");
+  h.end();
+  h.failApplied = true;
+  await h.command("evaluate");
+  const count = h.requests.length;
+  await h.command("evaluate An answer");
+  assert.equal(h.requests.length, count);
+  assert.match(h.notices.at(-1)!, /No active eliVibe question/);
+  h.failApplied = false;
+  await h.command("evaluate");
+  h.start("Skip eliVibe for this reply");
+  assert.doesNotMatch(h.policy(), /opt-in exam/);
+  assert.equal(h.emit("tool_call"), undefined);
+  h.answer("Okay.");
+  h.end();
+  const after = h.requests.length;
+  await h.command("evaluate An answer");
+  assert.equal(h.requests.length, after);
+  assert.match(h.notices.at(-1)!, /No active eliVibe question/);
+});
+
+test("exam answer requires the original source and question on the current retained branch", async () => {
+  const h = host();
+  h.answer();
+  const prior = [...h.branch];
+  await h.command("evaluate");
+  const exam = [...h.branch];
+  const questionId = exam.findLast(entry => entry.type === "message" && entry.message?.role === "assistant")!.id;
+  h.switchBranch(prior);
+  await h.command("evaluate Answer on another branch");
+  assert.match(h.notices.at(-1)!, /No active eliVibe question/);
+  h.switchBranch([...exam, { id: "compact", type: "compaction", firstKeptEntryId: questionId }]);
+  await h.command("evaluate Answer after source compaction");
+  assert.match(h.notices.at(-1)!, /No active eliVibe question/);
+  assert.equal(h.requests.length, 1);
+  h.switchBranch(exam);
+  await h.command("evaluate Answer on original branch");
+  assert.match(h.policy(), /selected source is assistant message 1.*selected exam question is assistant message 2/s);
+  assert.equal(h.requests.length, 2);
+});
+
 test("More keeps the source through repeated explanations, follow-up, and branch replay", async () => {
   const h = host();
   h.answer();

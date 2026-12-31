@@ -46,6 +46,7 @@ COPYRIGHT = re.compile(r"# Copyright \(c\) ([0-9]{4})(?:-([0-9]{4}))? Tai Benven
 ADAPTER = Path("adapters/omp/index.ts")
 CORE = Path("core/index.ts")
 EXPLICIT = "eliVibe explicit explanation."
+EXAM = "eliVibe opt-in exam."
 LIGHT = "eliVibe Light teaching policy."
 FULL = "eliVibe Full teaching policy."
 SECTION = "\n\n## eliVibe explanation\n\n"
@@ -797,7 +798,7 @@ def exercise(sink, peers, *, hosted, netns):
                 (message["role"], message_text(message.get("content")))
                 for message in call["messages"]
             ]
-            for marker in (EXPLICIT, LIGHT, FULL):
+            for marker in (EXPLICIT, EXAM, LIGHT, FULL):
                 assert instructions.count(marker) == int(marker == policy) and sum(
                     text.count(marker) for _, text in wire
                 ) == int(marker == policy), (
@@ -1118,6 +1119,65 @@ def exercise(sink, peers, *, hosted, netns):
             assert {"ctx_execute", "ctx_search"} <= tool_names, tool_names
         if any("ponytail" in path for path in peers):
             assert "PONYTAIL MODE ACTIVE" in "\n".join(texts(work_calls[0], "system"))
+
+        # A question and an answer are separate opt-in requests. Verify actual
+        # source and question locators on the native wire, never grade before
+        # an attempted answer, and keep the original handoff intact.
+        quiz = "SMOKE_EXAM_QUESTION: What does the queue commit establish?"
+        prior = texts(rpc.request("get_messages"), "assistant")
+        source_position = prior.index(ORIGINAL) + 1
+        _, calls = step(rpc, "/elivibe evaluate", quiz, policy=EXAM)
+        instructions = "\n".join(
+            texts(calls[0], "system") + texts(calls[0], "developer")
+        )
+        assert "Ask exactly one short question" in instructions
+        assert (
+            "Do not reveal the answer, hints, grading criteria or any score"
+            in instructions
+        )
+        assert (
+            f"The selected source is assistant message {source_position} ("
+            in instructions
+        )
+        assert texts(calls[0], "assistant").count(ORIGINAL) == 1
+        assert texts(calls[0], "user")[-1] == "/elivibe evaluate"
+        question_message = native_message(rpc, quiz)
+        prior = texts(rpc.request("get_messages"), "assistant")
+        question_position = prior.index(quiz) + 1
+        attempted = "/elivibe evaluate It records the event for replay, not subscriber application."
+        feedback = "SMOKE_EXAM_FEEDBACK: Demonstrated: the commit records replay, not delivery."
+        _, calls = step(
+            rpc,
+            attempted,
+            Path("exam-must-not-write.txt"),
+            feedback,
+            policy=EXAM,
+            optional_veto=True,
+        )
+        instructions = "\n".join(
+            texts(calls[0], "system") + texts(calls[0], "developer")
+        )
+        assert (
+            "Assess only that answer against the selected question and source"
+            in instructions
+        )
+        assert (
+            f"The selected source is assistant message {source_position} ("
+            in instructions
+        )
+        assert (
+            f"The selected exam question is assistant message {question_position} ("
+            in instructions
+        )
+        assert texts(calls[0], "user")[-1] == attempted
+        assert texts(calls[0], "assistant").count(quiz) == 1
+        assert not (WORK / "exam-must-not-write.txt").exists()
+        if len(calls) == 2:
+            assert any(TOOL_REFUSAL in text for text in texts(calls[1], "tool"))
+        assert native_message(rpc, quiz) == question_message
+        assert native_message(rpc, ORIGINAL) == report
+        output, _ = step(rpc, "/elivibe evaluate Another answer")
+        assert shows(output, "No active eliVibe question with its source is available.")
 
         first = SECTION.lstrip("\n") + ANSWER
         followup = SECTION.lstrip("\n") + FOLLOWUP
