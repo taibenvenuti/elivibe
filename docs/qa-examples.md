@@ -117,3 +117,19 @@ These original synthetic examples are desk-review material, not actual reports, 
 **B — No supplement.**
 
 **Reviewer:** Upload versus recoverability is a useful distinction, but the reader chose not to receive a supplement. Honor opt-out even without a parser or fixed output format.
+
+## 12. One mechanism, different knowledge levels
+
+**A — Technical report (synthetic):** “Two simultaneous booking requests for the same seat both read it as available and both saved a reservation. The individual request tests passed. We added a database uniqueness constraint on the seat ID, but have not repeated the concurrent test or checked the losing request's response.”
+
+**Reader learning to code with AI:** “I'm new to programming. What's a race condition, and why didn't the tests catch it?”
+
+**B — Add:** “Both people can see the same seat as free before either saves their booking. The bug depends on the timing of the two requests; that's a race condition. Testing them individually doesn't create that overlap. The new database rule is meant to prevent two saved bookings for one seat. We'd still need to repeat the simultaneous requests to see whether one booking succeeds and the other gets a clear 'already taken' message.”
+
+**Experienced reader:** “I know what a race condition is. Does the uniqueness constraint make the booking flow safe?”
+
+**B — Add:** “The constraint is meant to enforce uniqueness at the database write, not to establish correct conflict handling in the application. The earlier concurrent failure and individual passes are compatible with a read-then-write race. Repeat the overlapping requests: require one stored booking and one well-handled conflict. Neither outcome has been verified after the constraint change.”
+
+**Optional practice, only if the reader wants it:** “If the second request reads the same authoritative database after the first booking commits, what would it see? Why is that different from the failing overlap?” If the reader predicts that it sees the seat already booked, connect that answer to the separate concurrent path; if not, use the order of the two reads and writes to correct the misconception.
+
+**Reviewer:** Both explanations preserve the same observations and gaps. The novice-facing answer introduces a named mechanism using app behavior, while the experienced-reader answer skips the basics. Neither claims the new constraint has passed the concurrent test. The practice question is optional, not part of a routine report or a new approval gate. These are authored illustrations; actual reader understanding and retention still need separate evaluation.
